@@ -124,20 +124,20 @@ export function Btn({
     <button
       type="button"
       {...rest}
-      className={`ui-press inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold whitespace-nowrap disabled:pointer-events-none disabled:opacity-40 ${sz} ${btnCls[variant]} ${className}`}
+      className={`ui-press ui-btn ui-btn--${variant} inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold whitespace-nowrap disabled:pointer-events-none disabled:opacity-40 ${sz} ${btnCls[variant]} ${className}`}
     />
   );
 }
 
 /** A card on the app surface. Inner radius rule: children with padding p use radius (20 - p). */
 export function Card({ children, className = "", as: As = "section" }: { children: ReactNode; className?: string; as?: "section" | "div" | "article" }) {
-  return <As className={`rounded-2xl border border-ui-line bg-ui-panel ${className}`}>{children}</As>;
+  return <As className={`ui-card rounded-2xl border border-ui-line bg-ui-panel ${className}`}>{children}</As>;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">{children}</h2>
+      <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">{children}</h2>
       {action}
     </div>
   );

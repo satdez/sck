@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Lock, Wallet } from "lucide-react";
+import { Download, Lock, Wallet } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { agreedBrief, dealMoney, fanNet, fmtDay, inr, latestBrief, settled } from "@/lib/solo/money";
@@ -8,6 +8,8 @@ import { RAIL, railIndex, STAGE_LABEL, STAGE_TONE } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
 import type { Stage } from "@/lib/solo/types";
 import { PageHero } from "./page-hero";
+import { SkinHero } from "./money-heroes";
+import { useSkin } from "./skins";
 import { AppShell } from "./shell";
 import { BrandMark, Btn, Card, Chip, Empty, SectionTitle } from "./ui";
 
@@ -28,10 +30,7 @@ export function DealsScreen() {
   return (
     <AppShell role="creator">
       <div className="flex flex-col gap-8">
-        <PageHero
-          title="Deals"
-          body="Every collaboration from first brief to payout. Tap one to open its chat."
-        />
+        <PageHero title="Deals" />
         {deals.length === 0 && <Empty icon={<Wallet className="size-5" />} title="No deals yet" body="Deals start when a brand sends a brief in chat." />}
         {GROUPS.map((g) => {
           const rows = deals.filter((t) => g.stages.includes(t.stage));
@@ -108,15 +107,28 @@ export function PayoutsScreen() {
   const fanOrders = s.orders.filter(settled);
   const fanTotal = fanOrders.reduce((n, o) => n + fanNet(o, s.creator.plan), 0);
   const fanFees = fanOrders.reduce((n, o) => n + o.amount, 0) - fanTotal;
+  const skin = useSkin();
 
   return (
     <AppShell role="creator">
       <div className="flex flex-col gap-8">
-        <PageHero
-          title="Payouts"
-          body="Money from Solo deals. Escrowed funds are released after the brand approves and the posts go live."
-        />
+        <PageHero title="Payouts" />
 
+        {/* each app theme brings its own money view; Studio keeps the three plain cards */}
+        {skin.home !== "today" ? (
+          <div className="enter">
+            <SkinHero
+              kind={skin.home}
+              d={{
+                paid: total(paid) + fanTotal,
+                escrow: total(held),
+                active: s.threads.filter((t) => !["paid", "declined", "cancelled", "chat"].includes(t.stage)).length,
+                payoutTo: s.creator.payoutTo,
+                stages: s.threads.reduce<Partial<Record<Stage, number>>>((m, t) => ((m[t.stage] = (m[t.stage] ?? 0) + 1), m), {}),
+              }}
+            />
+          </div>
+        ) : (
         <div className="grid gap-3 sm:grid-cols-3">
           <Card className="p-4">
             <p className="text-[12.5px] font-semibold text-ui-muted">Paid to you</p>
@@ -137,6 +149,7 @@ export function PayoutsScreen() {
             <p className="mt-auto pt-2 text-[12px] text-ui-muted">UPI · usually within a day of release</p>
           </Card>
         </div>
+        )}
 
         {held.length > 0 && (
           <section className="flex flex-col gap-3">

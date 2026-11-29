@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, ChevronUp, Landmark, RotateCcw, SlidersHorizontal, UserRound } from "lucide-react";
+import { Building2, ChevronUp, Landmark, RotateCcw, SlidersHorizontal, UserRound } from "@/components/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
@@ -425,11 +425,20 @@ function Dial({ role, brandName, onPick, onReset, onPrefs, dragRef, h, side }: {
         if (e.button !== 0) return;
         dragged.current = false;
         start.current = { x: e.clientX, y: e.clientY };
-        e.currentTarget.setPointerCapture(e.pointerId);
+        // no pointer capture yet: capturing here retargets the click to the dial,
+        // so a plain tap on an item would never reach its button
       }}
       onPointerMove={(e) => {
         if (!start.current) return;
         if (!dragged.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) < 8) return;
+        if (!dragged.current) {
+          // it's a slide now: keep the pointer even if it leaves the dial
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            /* pointer already gone */
+          }
+        }
         dragged.current = true;
         track(e.clientX, e.clientY);
       }}

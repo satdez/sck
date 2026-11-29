@@ -12,25 +12,29 @@ import {
   Palette,
   PenLine,
   QrCode,
-  SlidersHorizontal,
   Smartphone,
   type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+  type CSSProperties,
+} from "react";
 import { toast } from "sonner";
 import { checkSlug, publish } from "@/app/actions";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
 import { ShareSheet } from "@/components/share-sheet";
-import { SoloLogo, SoloMark } from "@/components/solo-logo";
+import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";
 import { SAMPLE } from "@/lib/sample";
 import { resolveTheme } from "@/lib/themes";
 import type { Portfolio } from "@/lib/types";
 import { ContentPanel } from "./content-panel";
 import { DesignPanel } from "./design-panel";
 import { IPhoneFrame } from "./iphone-frame";
-import { PreferencesPanel } from "./preferences-panel";
 import { Segmented } from "./ui";
 import { useUiPrefs } from "./use-ui-prefs";
 
@@ -59,17 +63,27 @@ function freshDraft(): Portfolio {
   return { ...structuredClone(SAMPLE), slug: "" };
 }
 
-type SlugState = { status: "idle" | "checking" | "ok" | "bad"; reason?: string };
-type Tab = "content" | "design" | "prefs";
+type SlugState = {
+  status: "idle" | "checking" | "ok" | "bad";
+  reason?: string;
+};
+type Tab = "content" | "design";
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "content", label: "Content", icon: PenLine },
   { id: "design", label: "Design", icon: Palette },
-  { id: "prefs", label: "Preferences", icon: SlidersHorizontal },
 ];
 
 /* Icon rail (the "Rail" navigation preference). */
-function Rail({ tab, onTab, side }: { tab: Tab; onTab: (t: Tab) => void; side: "left" | "right" }) {
+function Rail({
+  tab,
+  onTab,
+  side,
+}: {
+  tab: Tab;
+  onTab: (t: Tab) => void;
+  side: "left" | "right";
+}) {
   return (
     <nav
       aria-label="Editor sections"
@@ -88,8 +102,10 @@ function Rail({ tab, onTab, side }: { tab: Tab; onTab: (t: Tab) => void; side: "
             aria-current={on ? "page" : undefined}
             onClick={() => onTab(t.id)}
             className={`relative grid size-9 place-items-center rounded-lg transition-colors duration-150 ${
-              on ? "text-ui-ink" : "text-ui-muted hover:bg-ui-sunken hover:text-ui-ink"
-            } ${t.id === "prefs" ? "mt-auto" : ""}`}
+              on
+                ? "text-ui-ink"
+                : "text-ui-muted hover:bg-ui-sunken hover:text-ui-ink"
+            }`}
           >
             {on && (
               <motion.span
@@ -114,11 +130,19 @@ export default function Editor() {
     // arriving from the landing page's "Claim" field: use that name
     const claimed = new URLSearchParams(window.location.search).get("slug");
     if (claimed) {
-      return { ...base, slug: claimed.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30) };
+      return {
+        ...base,
+        slug: claimed
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, "")
+          .slice(0, 30),
+      };
     }
     return base;
   });
-  const [published, setPublished] = useState<Portfolio | null>(() => readLS<Portfolio>(PUBLISHED_KEY));
+  const [published, setPublished] = useState<Portfolio | null>(() =>
+    readLS<Portfolio>(PUBLISHED_KEY),
+  );
   const [tab, setTab] = useState<Tab>("content");
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [slugState, setSlugState] = useState<SlugState>({ status: "idle" });
@@ -132,7 +156,8 @@ export default function Editor() {
 
   // tidy the URL after taking the claimed name (in an effect: initializers can run twice)
   useEffect(() => {
-    if (window.location.search.includes("slug=")) window.history.replaceState(null, "", "/editor");
+    if (window.location.search.includes("slug="))
+      window.history.replaceState(null, "", "/editor");
   }, []);
 
   // autosave draft (debounced)
@@ -140,19 +165,6 @@ export default function Editor() {
     const t = setTimeout(() => writeLS(DRAFT_KEY, draft), 300);
     return () => clearTimeout(t);
   }, [draft]);
-
-  // Ctrl/⌘ + , opens Preferences, like most desktop apps
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === ",") {
-        e.preventDefault();
-        setTab("prefs");
-        setMobileView("edit");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   // live subdomain availability
   const ownerSlug = published?.slug;
@@ -163,7 +175,10 @@ export default function Editor() {
     const t = setTimeout(async () => {
       setSlugState({ status: "checking" });
       const r = await checkSlug(slug, ownerSlug);
-      if (alive) setSlugState(r.ok ? { status: "ok" } : { status: "bad", reason: r.reason });
+      if (alive)
+        setSlugState(
+          r.ok ? { status: "ok" } : { status: "bad", reason: r.reason },
+        );
     }, 350);
     return () => {
       alive = false;
@@ -173,11 +188,15 @@ export default function Editor() {
 
   const dirty = useMemo(() => {
     if (!published) return true;
-    const strip = ({ publishedAt, ...rest }: Portfolio) => (void publishedAt, rest);
+    const strip = ({ publishedAt, ...rest }: Portfolio) => (
+      void publishedAt,
+      rest
+    );
     return JSON.stringify(strip(published)) !== JSON.stringify(strip(draft));
   }, [draft, published]);
 
-  const canPublish = !!draft.slug && slugState.status === "ok" && dirty && !publishing;
+  const canPublish =
+    !!draft.slug && slugState.status === "ok" && dirty && !publishing;
 
   const onPublish = () =>
     startPublish(async () => {
@@ -192,20 +211,29 @@ export default function Editor() {
       writeLS(PUBLISHED_KEY, next);
       toast.success("Published", {
         description: `${r.slug}.sck.bio is live`,
-        action: { label: "View", onClick: () => window.open(`/${r.slug}`, "_blank") },
+        action: {
+          label: "View",
+          onClick: () => window.open(`/${r.slug}`, "_blank"),
+        },
       });
     });
 
-  const slugHint =
-    !draft.slug ? "Pick your link" :
-    slugState.status === "checking" ? "Checking…" :
-    slugState.status === "ok" ? "Available" :
-    slugState.status === "bad" ? slugState.reason : "";
+  const slugHint = !draft.slug
+    ? "Pick your link"
+    : slugState.status === "checking"
+      ? "Checking…"
+      : slugState.status === "ok"
+        ? "Available"
+        : slugState.status === "bad"
+          ? slugState.reason
+          : "";
 
   const right = prefs.side === "right";
 
   return (
-    <MotionConfig reducedMotion={prefs.motion === "reduced" ? "always" : "user"}>
+    <MotionConfig
+      reducedMotion={prefs.motion === "reduced" ? "always" : "user"}
+    >
       <div className="ed flex h-dvh flex-col" {...ui.rootProps}>
         {/* ───────── top bar ───────── */}
         <header className="ed-top flex h-14 shrink-0 items-center gap-3 border-b border-ui-line bg-ui-panel px-3 lg:px-4">
@@ -220,12 +248,14 @@ export default function Editor() {
             <span className="hidden xl:inline">Kit</span>
           </Link>
           <span aria-hidden className="hidden h-5 w-px bg-ui-line sm:block" />
-          <Link href="/kit" aria-label="Solo Creator Kit home" className="ui-press flex shrink-0 items-center">
-            {/* solo wordmark + the 3D Creator Kit ribbon, side by side to fit the bar */}
-            <span className="logo-chip hidden items-center gap-1.5 sm:inline-flex">
-              <SoloLogo height={19} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo/12-imported-group-12.svg" alt="Creator Kit" width={284} height={178} className="h-8 w-auto" draggable={false} />
+          <Link
+            href="/kit"
+            aria-label="Solo Creator Kit home"
+            className="ui-press flex shrink-0 items-center"
+          >
+            {/* in the app the mark is just "solo" (coin o), as in the Solo top bar; the lockup is for the landing page */}
+            <span className="hidden -translate-y-1 items-center sm:inline-flex">
+              <SoloCoinWordmark height={24} />
             </span>
             {/* phones: just the bolt mark, so the page address gets the room */}
             <SoloMark className="size-8 sm:hidden" />
@@ -235,10 +265,15 @@ export default function Editor() {
             <label
               htmlFor="slug"
               className={`flex h-10 min-w-0 flex-1 cursor-text items-center rounded-xl sm:h-9 sm:flex-none border bg-ui-sunken pr-2.5 pl-2.5 text-sm transition-colors ${
-                slugState.status === "bad" && draft.slug ? "border-red-500/50" : "border-ui-line focus-within:border-ui-ink/40"
+                slugState.status === "bad" && draft.slug
+                  ? "border-red-500/50"
+                  : "border-ui-line focus-within:border-ui-ink/40"
               }`}
             >
-              <Globe className="mr-2 size-3.5 shrink-0 text-ui-muted" strokeWidth={1.75} />
+              <Globe
+                className="mr-2 size-3.5 shrink-0 text-ui-muted"
+                strokeWidth={1.75}
+              />
               <input
                 id="slug"
                 value={draft.slug}
@@ -246,7 +281,10 @@ export default function Editor() {
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(e) => {
-                  const slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30);
+                  const slug = e.target.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]/g, "")
+                    .slice(0, 30);
                   setDraft((d) => ({ ...d, slug }));
                   setSlugState({ status: slug ? "checking" : "idle" });
                 }}
@@ -256,14 +294,28 @@ export default function Editor() {
                 className="max-w-[16ch] min-w-[2ch] bg-transparent text-[16px] font-medium outline-none placeholder:text-ui-muted/60 sm:text-sm"
               />
               {/* same size as the name it completes: 16px on phones (no iOS zoom on focus), 14px from sm */}
-              <span className="text-[16px] text-ui-muted sm:text-sm">.sck.bio</span>
-              <span className="ml-2 hidden items-center sm:flex" aria-live="polite" title={slugHint}>
-                {slugState.status === "checking" && <LoaderCircle className="size-4 animate-spin text-ui-muted" />}
-                {slugState.status === "ok" && draft.slug && <CircleCheck className="size-4 text-green-600" />}
-                {slugState.status === "bad" && draft.slug && <CircleAlert className="size-4 text-red-500" />}
+              <span className="text-[16px] text-ui-muted sm:text-sm">
+                .sck.bio
+              </span>
+              <span
+                className="ml-2 hidden items-center sm:flex"
+                aria-live="polite"
+                title={slugHint}
+              >
+                {slugState.status === "checking" && (
+                  <LoaderCircle className="size-4 animate-spin text-ui-muted" />
+                )}
+                {slugState.status === "ok" && draft.slug && (
+                  <CircleCheck className="size-4 text-green-600" />
+                )}
+                {slugState.status === "bad" && draft.slug && (
+                  <CircleAlert className="size-4 text-red-500" />
+                )}
               </span>
             </label>
-            <span className="hidden text-xs text-ui-muted xl:inline">{slugHint}</span>
+            <span className="hidden text-xs text-ui-muted xl:inline">
+              {slugHint}
+            </span>
           </div>
 
           <div className="hidden lg:block">
@@ -273,8 +325,16 @@ export default function Editor() {
               value={device}
               onChange={(v) => ui.set("device", v)}
               options={[
-                { value: "mobile", label: <Smartphone className="size-3.5" />, title: "Phone preview" },
-                { value: "desktop", label: <Monitor className="size-3.5" />, title: "Desktop preview" },
+                {
+                  value: "mobile",
+                  label: <Smartphone className="size-3.5" />,
+                  title: "Phone preview",
+                },
+                {
+                  value: "desktop",
+                  label: <Monitor className="size-3.5" />,
+                  title: "Desktop preview",
+                },
               ]}
             />
           </div>
@@ -286,17 +346,30 @@ export default function Editor() {
                   href={`/${published.slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  title={dirty ? "Your live page is behind this draft. Publish to update it." : "Open your live page"}
+                  title={
+                    dirty
+                      ? "Your live page is behind this draft. Publish to update it."
+                      : "Open your live page"
+                  }
                   className="ui-press relative hidden h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink md:inline-flex"
                 >
                   <ExternalLink className="size-4" /> View live
                   {/* draft is ahead of what's live: say so, instead of silently opening old content */}
-                  {dirty && <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#f5a524]" aria-label="Unpublished changes" />}
+                  {dirty && (
+                    <span
+                      className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#f5a524]"
+                      aria-label="Unpublished changes"
+                    />
+                  )}
                 </a>
                 <ShareSheet
                   slug={published.slug}
                   trigger={
-                    <button type="button" aria-label="Share" className="ui-press grid size-9 place-items-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink">
+                    <button
+                      type="button"
+                      aria-label="Share"
+                      className="ui-press grid size-9 place-items-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink"
+                    >
                       <QrCode className="size-4" />
                     </button>
                   }
@@ -322,7 +395,8 @@ export default function Editor() {
                 >
                   {publishing ? (
                     <>
-                      <LoaderCircle className="size-4 animate-spin" /> Publishing
+                      <LoaderCircle className="size-4 animate-spin" />{" "}
+                      Publishing
                     </>
                   ) : !published ? (
                     "Publish"
@@ -341,8 +415,12 @@ export default function Editor() {
           </div>
         </header>
 
-        <div className={`flex min-h-0 flex-1 ${right ? "flex-row-reverse" : ""}`}>
-          {prefs.nav === "rail" && <Rail tab={tab} onTab={setTab} side={prefs.side} />}
+        <div
+          className={`flex min-h-0 flex-1 ${right ? "flex-row-reverse" : ""}`}
+        >
+          {prefs.nav === "rail" && (
+            <Rail tab={tab} onTab={setTab} side={prefs.side} />
+          )}
 
           {/* ───────── side panel ───────── */}
           <aside
@@ -351,7 +429,9 @@ export default function Editor() {
             }`}
             style={{ "--pw": `${prefs.width}px` } as CSSProperties}
           >
-            <div className={`border-b border-ui-line p-3 ${prefs.nav === "rail" ? "lg:hidden" : ""}`}>
+            <div
+              className={`border-b border-ui-line p-3 ${prefs.nav === "rail" ? "lg:hidden" : ""}`}
+            >
               <Segmented
                 id="tab"
                 value={tab}
@@ -362,7 +442,7 @@ export default function Editor() {
                   label: (
                     <>
                       <t.icon className="size-3.5" />
-                      <span className={t.id === "prefs" ? "sr-only" : ""}>{t.label}</span>
+                      <span>{t.label}</span>
                     </>
                   ),
                 }))}
@@ -382,18 +462,24 @@ export default function Editor() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16, ease: EASE }}
                 >
-                  {tab === "content" && <ContentPanel draft={draft} onChange={setDraft} />}
+                  {tab === "content" && (
+                    <ContentPanel draft={draft} onChange={setDraft} />
+                  )}
                   {tab === "design" && (
                     <DesignPanel
                       theme={draft.theme}
-                      glowSrc={draft.profile.banner.type === "image" && draft.profile.banner.url ? draft.profile.banner.url : draft.profile.avatar}
+                      glowSrc={
+                        draft.profile.banner.type === "image" &&
+                        draft.profile.banner.url
+                          ? draft.profile.banner.url
+                          : draft.profile.avatar
+                      }
                       onChange={(theme) => setDraft((d) => ({ ...d, theme }))}
                     />
                   )}
-                  {tab === "prefs" && <PreferencesPanel api={ui} />}
                 </motion.div>
               </AnimatePresence>
-              {tab !== "prefs" && (
+              {
                 <button
                   type="button"
                   onClick={() => {
@@ -404,12 +490,14 @@ export default function Editor() {
                 >
                   Reset to demo content
                 </button>
-              )}
+              }
             </div>
           </aside>
 
           {/* ───────── preview ───────── */}
-          <main className={`ed-canvas ${mobileView === "preview" ? "flex" : "hidden"} min-w-0 flex-1 items-start justify-center overflow-hidden bg-ui-sunken lg:flex`}>
+          <main
+            className={`ed-canvas ${mobileView === "preview" ? "flex" : "hidden"} min-w-0 flex-1 items-start justify-center overflow-hidden bg-ui-sunken lg:flex`}
+          >
             {/* phones get a plain full-bleed preview; desktop gets device frames */}
             <div className="ed-mprev size-full overflow-y-auto lg:hidden">
               <PortfolioView portfolio={draft} className="min-h-full" />
@@ -475,8 +563,22 @@ export default function Editor() {
               value={mobileView}
               onChange={setMobileView}
               options={[
-                { value: "edit", label: <><PenLine className="size-3.5" /> Edit</> },
-                { value: "preview", label: <><Eye className="size-3.5" /> Preview</> },
+                {
+                  value: "edit",
+                  label: (
+                    <>
+                      <PenLine className="size-3.5" /> Edit
+                    </>
+                  ),
+                },
+                {
+                  value: "preview",
+                  label: (
+                    <>
+                      <Eye className="size-3.5" /> Preview
+                    </>
+                  ),
+                },
               ]}
             />
           </div>

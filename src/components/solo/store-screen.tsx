@@ -72,10 +72,7 @@ export function StoreScreen() {
     <AppShell role="creator">
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Store</h1>
-            <p className="mt-1 max-w-[56ch] text-sm text-pretty text-ui-muted">What fans buy from your shop. Paid into the same wallet as brand deals.</p>
-          </div>
+          <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Store</h1>
           <div className="flex gap-2">
             {/* phones: an icon, so New offer is the one big button; wider: the labelled link */}
             <Link

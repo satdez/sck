@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { COIN_MS } from "@/lib/coin-motion";
 
 // The bolt circle from the Solo mark. Same artwork and motion as the bolt "o" in the logo (see .coin in globals.css).
@@ -10,6 +10,12 @@ const D =
 /** An inline "o" that is the Solo bolt coin: is tossed shortly after load, again every 4 to 5 seconds, and on hover or tap. Sized in em so it sits in the type. */
 export function CoinO() {
   const el = useRef<HTMLSpanElement>(null);
+  // unique gradient ids per coin: with fixed ids, a second logo (e.g. inside a display:none sidebar) owns the
+  // gradients, and `url(#id)` then paints nothing in the visible one
+  const uid = useId().replace(/:/g, "");
+  const face = `coinOFace-${uid}`;
+  const rim = `coinORim-${uid}`;
+  const sheen = `coinOSheen-${uid}`;
   const replay = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -49,29 +55,29 @@ export function CoinO() {
     <span ref={el} aria-hidden className="hl play cg coin-o" onPointerEnter={() => replay.current()} onClick={() => replay.current()}>
       <svg viewBox="42 13 36 36" className="block size-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="coinOFace" gradientUnits="userSpaceOnUse" x1="42" y1="13" x2="78" y2="49">
+          <linearGradient id={face} gradientUnits="userSpaceOnUse" x1="42" y1="13" x2="78" y2="49">
             <stop stopColor="#C4FF85" />
             <stop offset="0.5" stopColor="#96FF43" />
             <stop offset="1" stopColor="#74D82A" />
           </linearGradient>
-          <linearGradient id="coinORim" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="49">
+          <linearGradient id={rim} gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="49">
             <stop stopColor="#6FBE2A" />
             <stop offset="0.22" stopColor="#C2FB7A" />
             <stop offset="0.5" stopColor="#4F9A1C" />
             <stop offset="0.82" stopColor="#37710F" />
             <stop offset="1" stopColor="#5EA224" />
           </linearGradient>
-          <radialGradient id="coinOSheen" gradientUnits="userSpaceOnUse" cx="50.6" cy="21.6" r="18.7">
+          <radialGradient id={sheen} gradientUnits="userSpaceOnUse" cx="50.6" cy="21.6" r="18.7">
             <stop stopColor="#fff" stopOpacity="0.38" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
         </defs>
         <g className="coin">
           {[-2, -1, 0, 1, 2].map((k) => (
-            <path key={k} className="coin-rim" style={{ ["--k" as string]: k }} d={D} fill="url(#coinORim)" fillRule="evenodd" clipRule="evenodd" />
+            <path key={k} className="coin-rim" style={{ ["--k" as string]: k }} d={D} fill={`url(#${rim})`} fillRule="evenodd" clipRule="evenodd" />
           ))}
-          <path className="coin-face" d={D} fill="url(#coinOFace)" fillRule="evenodd" clipRule="evenodd" />
-          <path className="coin-face" d={D} fill="url(#coinOSheen)" fillRule="evenodd" clipRule="evenodd" />
+          <path className="coin-face" d={D} fill={`url(#${face})`} fillRule="evenodd" clipRule="evenodd" />
+          <path className="coin-face" d={D} fill={`url(#${sheen})`} fillRule="evenodd" clipRule="evenodd" />
         </g>
       </svg>
     </span>

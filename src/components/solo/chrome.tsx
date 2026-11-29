@@ -3,14 +3,15 @@
 import { useEffect } from "react";
 import { toneById, toneTokens, UI_FONTS } from "../editor/prefs";
 import { loadUiPrefs } from "../editor/use-ui-prefs";
+import { skinTokens } from "./skins";
 
-const ATTRS = ["data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner"] as const;
+const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner"] as const;
 
 /**
  * Applies the editor's chrome preferences (tone, corners, font, button style, density,
  * motion) to the whole Solo app, so /kit, /inbox, /brand and /admin look and feel exactly
  * like /editor. Set on <html> so sheets rendered in portals pick them up too.
- * Tweak them in the editor: Preferences (Ctrl/⌘ + ,).
+ * Set them on the Solo Preferences page (opened from the role dial); the editor reads the same saved prefs.
  */
 export function ChromePrefs() {
   useEffect(() => {
@@ -28,12 +29,15 @@ export function ChromePrefs() {
         "--ui-r-s": `${Math.max(3, r - 4)}px`,
         "--ui-r-l": `${r + 6}px`,
         "--ui-font": UI_FONTS.find((f) => f.id === p.font)?.css ?? "",
+        // the app theme's own tokens win over the tone's (bg, ink, radii, heading face…)
+        ...skinTokens(p.skin, dark),
       };
       keys.forEach((k) => root.style.removeProperty(k));
       keys = Object.keys(vars);
       keys.forEach((k) => root.style.setProperty(k, vars[k]));
       root.style.colorScheme = dark ? "dark" : "light";
       root.classList.add("ed");
+      root.setAttribute("data-ui-skin", p.skin);
       root.setAttribute("data-ui-dark", String(dark));
       root.setAttribute("data-ui-button", p.button);
       root.setAttribute("data-ui-density", p.density);

@@ -1,0 +1,125 @@
+"use client";
+
+import { haptic } from "@/lib/haptics";
+import { Check } from "../icons";
+import type { UiPrefsApi } from "../editor/use-ui-prefs";
+import { SKINS, type Skin } from "./skins";
+
+/** A small drawing of each theme's layout: where navigation lives and the kind of surfaces it uses. */
+function SkinArt({ s }: { s: Skin }) {
+  const a = s.art;
+  const radius = s.id === "vault" ? 1 : s.id === "fluid" ? 8 : 4;
+  const bar = (w: string, o = 0.18) => <span className="block h-1.5 rounded-full" style={{ width: w, background: a.ink, opacity: o }} />;
+  const card = (rows: [string, number][]) => (
+    <span
+      className="flex flex-col gap-1 p-1.5"
+      style={{
+        background: a.panel,
+        borderRadius: radius,
+        border: s.id === "fluid" ? "none" : `1px solid ${a.line}`,
+        boxShadow: s.id === "fluid" ? "0 4px 10px -4px rgb(0 0 0/.18)" : undefined,
+      }}
+    >
+      {rows.map(([w, o], i) => (
+        <span key={i}>{bar(w, o)}</span>
+      ))}
+    </span>
+  );
+  const body = (
+    <span className="flex min-w-0 flex-1 flex-col gap-1.5 p-2">
+      {card([
+        ["55%", 0.35],
+        ["80%", 0.12],
+      ])}
+      {card([
+        ["70%", 0.2],
+        ["45%", 0.1],
+      ])}
+    </span>
+  );
+
+  return (
+    <span className="relative flex h-[104px] overflow-hidden rounded-[10px] shadow-[0_0_0_1px_var(--ui-line)]" style={{ background: a.bg }}>
+      {s.frame === "sidebar" ? (
+        <>
+          <span className="flex w-[30%] flex-col gap-1 p-1.5" style={{ background: a.panel, borderRight: `1px solid ${a.line}` }}>
+            <span className="mb-1 block h-1.5 w-6 rounded-full" style={{ background: "#96ff43" }} />
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="block h-2 rounded-[2px]" style={{ background: i === 0 ? a.line : "transparent" }}>
+                <span className="mt-[3px] ml-1 block h-1 w-8 rounded-full" style={{ background: a.ink, opacity: i === 0 ? 0.6 : 0.2 }} />
+              </span>
+            ))}
+          </span>
+          {body}
+        </>
+      ) : (
+        <span className="flex min-w-0 flex-1 flex-col">
+          {s.frame === "bar" ? (
+            <span className="flex h-4 items-center gap-1.5 px-2" style={{ background: a.panel, borderBottom: `1px solid ${a.line}` }}>
+              <span className="block h-1.5 w-5 rounded-full" style={{ background: "#96ff43" }} />
+              {s.nav === "underline" ? (
+                <span className="flex gap-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="block h-[3px] w-3" style={{ background: a.ink, opacity: i ? 0.3 : 0.9 }} />
+                  ))}
+                </span>
+              ) : (
+                <span className="flex gap-0.5 rounded-[3px] p-[1.5px]" style={{ background: a.line }}>
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="block h-2 w-4 rounded-[2px]" style={{ background: i ? "transparent" : a.panel }} />
+                  ))}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span className="h-2" />
+          )}
+          {body}
+          {s.frame === "dock" && (
+            <span className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-[3px]" style={{ background: a.panel, boxShadow: "0 3px 8px -2px rgb(0 0 0/.25)" }}>
+              <span className="block h-2.5 w-7 rounded-full" style={{ background: a.ink }} />
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="size-2.5 rounded-full" style={{ background: a.ink, opacity: 0.15 }} />
+              ))}
+            </span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function SkinPicker({ api }: { api: UiPrefsApi }) {
+  const { prefs, patch } = api;
+  const current = SKINS.find((s) => s.id === prefs.skin) ?? SKINS[0];
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Theme</h2>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {SKINS.map((s) => {
+          const on = s.id === current.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                haptic("pick");
+                // the theme brings its own mode, tone, type, corners and icons; fine-tune below
+                patch({ ...s.prefs, skin: s.id });
+              }}
+              className={`ui-press relative flex flex-col gap-2.5 rounded-2xl bg-ui-panel p-2.5 text-left ${on ? "shadow-[inset_0_0_0_2px_var(--ui-ink)]" : "shadow-[inset_0_0_0_1px_var(--ui-line)] hover:shadow-[inset_0_0_0_1px_var(--ui-ink)]"}`}
+            >
+              <SkinArt s={s} />
+              <span className="flex items-center justify-between gap-2 px-0.5 pb-0.5 text-[14px] font-semibold">
+                {s.name}
+                {on && <Check className="size-4 shrink-0" strokeWidth={2.4} />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

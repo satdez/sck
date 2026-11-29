@@ -1,7 +1,7 @@
 import { SAMPLE } from "../sample";
 import type { Brief, SoloState } from "./types";
 
-const yt = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+const yt = (id: string) => `/demo/work/yt-${id}.jpg`;
 
 /**
  * Demo world for the prototype. Brands are real (logos from their sites) for a realistic demo; the creator, contacts, fans,

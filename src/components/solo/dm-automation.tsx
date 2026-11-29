@@ -164,13 +164,11 @@ function blankRule(): DmRule {
 
 const TEMPLATES: {
   title: string;
-  body: string;
   icon: typeof Link2;
   make: () => DmRule;
 }[] = [
   {
     title: "Send a link",
-    body: "Comment LINK, get the link",
     icon: Link2,
     make: () => ({
       ...blankRule(),
@@ -182,7 +180,6 @@ const TEMPLATES: {
   },
   {
     title: "Sell in the DM",
-    body: "Comment, pay by UPI, get the file",
     icon: ShoppingBag,
     make: () => ({
       ...blankRule(),
@@ -195,7 +192,6 @@ const TEMPLATES: {
   },
   {
     title: "Grow followers",
-    body: "Ask for a follow first",
     icon: UserPlus,
     make: () => ({
       ...blankRule(),
@@ -207,7 +203,6 @@ const TEMPLATES: {
   },
   {
     title: "Brand deal code",
-    body: "Tracked, reported to the brand",
     icon: BadgeCheck,
     make: () => ({
       ...blankRule(),
@@ -263,7 +258,6 @@ function PageHead({ action }: { action?: ReactNode }) {
   return (
     <PageHero
       title="DM automation"
-      body="Someone comments a keyword, Solo DMs them your link, product or brand code. See every rupee it brings in, not just DMs sent."
       action={action}
     />
   );
@@ -286,22 +280,17 @@ function Connect() {
           </span>
           <div>
             <h2 className="font-heading text-2xl font-semibold tracking-tight">Connect {handle}</h2>
-            <p className="mt-1 max-w-[46ch] text-sm text-pretty text-ui-muted">
-              Takes about 30 seconds. You need an Instagram Creator or Business account, which is free to switch to in Instagram settings.
-            </p>
+            <p className="mt-1 text-sm text-ui-muted">Needs a Creator or Business account.</p>
           </div>
           <ol className="flex flex-col gap-3 text-[14px]">
             {[
-              ["Log in with Instagram", "On Meta's own screen. Solo never sees your password."],
-              ["Allow comments and messages", "So Solo can see keywords and reply in your DMs."],
-              ["Pick a post and a keyword", "Your first automation is live in under a minute."],
-            ].map(([t, b], i) => (
+              "Log in with Instagram",
+              "Allow comments and messages",
+              "Pick a post and a keyword",
+            ].map((t, i) => (
               <li key={t} className="flex gap-3">
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ui-sunken text-[12px] font-bold tabular-nums">{i + 1}</span>
-                <span>
-                  <span className="font-semibold">{t}</span>
-                  <span className="block text-[13px] text-ui-muted">{b}</span>
-                </span>
+                <span className="font-semibold">{t}</span>
               </li>
             ))}
           </ol>
@@ -310,7 +299,7 @@ function Connect() {
               <PlatformGlyph platform="instagram" className="size-4" /> Connect Instagram
             </Btn>
             <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ui-muted">
-              <ShieldCheck className="size-3.5" /> Official Meta API, no password sharing
+              <ShieldCheck className="size-3.5" /> Official Meta API
             </span>
           </div>
         </div>
@@ -331,7 +320,7 @@ function ConnectSheet({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title="Allow Solo on Instagram"
-      description="This is Meta's permission screen. You can remove access any time in Instagram settings."
+      description="Remove access any time in Instagram settings."
       footer={
         <Btn
           size="lg"
@@ -427,7 +416,7 @@ function Overview({ onOpen }: { onOpen: (r: DmRule, fresh: boolean) => void }) {
             </SectionTitle>
             {rules.length === 0 && (
               <Card>
-                <Empty icon={<MessageCircleReply className="size-5" />} title="No automations yet" body="Start from a template below. It takes under a minute." />
+                <Empty icon={<MessageCircleReply className="size-5" />} title="No automations yet" body="Start from a template below." />
               </Card>
             )}
             <div className="flex flex-col gap-2.5">
@@ -438,7 +427,7 @@ function Overview({ onOpen }: { onOpen: (r: DmRule, fresh: boolean) => void }) {
           </section>
 
           <section className="flex flex-col gap-3">
-            <SectionTitle>Start from a template</SectionTitle>
+            <SectionTitle>Templates</SectionTitle>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {TEMPLATES.map((t) => (
                 <button
@@ -450,10 +439,7 @@ function Overview({ onOpen }: { onOpen: (r: DmRule, fresh: boolean) => void }) {
                   <span className="grid size-9 place-items-center rounded-xl bg-ui-sunken">
                     <t.icon className="size-4" />
                   </span>
-                  <span>
-                    <span className="block text-[14px] font-semibold">{t.title}</span>
-                    <span className="block text-[12.5px] text-pretty text-ui-muted">{t.body}</span>
-                  </span>
+                  <span className="block text-[14px] font-semibold">{t.title}</span>
                 </button>
               ))}
             </div>
@@ -462,7 +448,6 @@ function Overview({ onOpen }: { onOpen: (r: DmRule, fresh: boolean) => void }) {
 
         {shown && (
           <div className="hidden flex-col gap-3 lg:sticky lg:top-24 lg:flex lg:self-start">
-            <p className="text-[12px] font-semibold text-ui-muted">What your follower sees · {shown.name}</p>
             <PhoneSim rule={shown} autoplay />
           </div>
         )}
@@ -528,7 +513,6 @@ function Totals({ earned, sales, sent, tapped, follows, emails }: { earned: numb
             <div key={t.label} className="flex flex-col gap-0.5 bg-ui-panel px-4 py-3">
               <span className="text-[12px] font-semibold text-ui-muted">{t.label}</span>
               <span className="font-heading text-[17px] font-semibold tabular-nums">{t.value}</span>
-              <span className="text-[11.5px] text-ui-muted">{t.note}</span>
             </div>
           ))}
         </div>
@@ -616,7 +600,7 @@ function RuleCard({ r, s, selected, onSelect, onEdit }: { r: DmRule; s: SoloStat
       {/* results: one quiet line, money gets the accent */}
       <div className="mx-3 flex items-center gap-3 border-t border-ui-line py-2.5 text-[12.5px]">
         {fresh ? (
-          <span className="flex-1 text-ui-muted">{r.on ? "Live · waiting for the first comment" : "Not sent yet. Switch it on to start."}</span>
+          <span className="flex-1 text-ui-muted">{r.on ? "Waiting for the first comment" : null}</span>
         ) : (
           <span className="flex min-w-0 flex-1 items-center gap-x-3 overflow-hidden whitespace-nowrap tabular-nums">
             <span>
@@ -654,14 +638,13 @@ function RuleCard({ r, s, selected, onSelect, onEdit }: { r: DmRule; s: SoloStat
 
 /* ───────────── 2 · builder ───────────── */
 
-function Step({ n, title, hint, children, aside }: { n: number; title: string; hint?: string; children: ReactNode; aside?: ReactNode }) {
+function Step({ n, title, children, aside }: { n: number; title: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <Card className="flex flex-col gap-4 p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ui-ink text-[13px] font-bold text-ui-bg tabular-nums">{n}</span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h2 className="font-heading text-[16px] leading-tight font-semibold">{title}</h2>
-          {hint && <p className="mt-1 text-[12.5px] text-pretty text-ui-muted">{hint}</p>}
         </div>
         {aside}
       </div>
@@ -670,7 +653,7 @@ function Step({ n, title, hint, children, aside }: { n: number; title: string; h
   );
 }
 
-function ToggleRow({ icon, title, body, on, onChange, pro }: { icon: ReactNode; title: string; body: string; on: boolean; onChange: (v: boolean) => void; pro?: boolean }) {
+function ToggleRow({ icon, title, body, on, onChange, pro }: { icon: ReactNode; title: string; body?: string; on: boolean; onChange: (v: boolean) => void; pro?: boolean }) {
   return (
     <div className="flex items-start gap-3 rounded-xl bg-ui-sunken p-3">
       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ui-panel">{icon}</span>
@@ -678,7 +661,7 @@ function ToggleRow({ icon, title, body, on, onChange, pro }: { icon: ReactNode; 
         <p className="flex items-center gap-2 text-[14px] font-semibold">
           {title} {pro && <ProChip />}
         </p>
-        <p className="text-[12.5px] text-pretty text-ui-muted">{body}</p>
+        {body && <p className="text-[12.5px] text-pretty text-ui-muted">{body}</p>}
       </div>
       <Switch on={on} onChange={onChange} label={title} />
     </div>
@@ -854,7 +837,6 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
           <Step
             n={2}
             title={r.trigger === "dm" ? "…and their message has" : r.trigger === "story" ? "…and their reply has" : "…and their comment has"}
-            hint="Capitals and extra words don't matter. “link pls 🙏” matches LINK."
           >
             <div className={`flex flex-wrap items-center gap-1.5 rounded-lg border border-ui-line bg-ui-panel p-1.5 ${r.anyWord ? "pointer-events-none opacity-40" : ""}`}>
               {r.keywords.map((k) => (
@@ -893,14 +875,13 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
               <ToggleRow
                 icon={<MessageCircle className="size-4" />}
                 title="Reply to every comment"
-                body="No keyword needed. Good for giveaways."
                 on={r.anyWord}
                 onChange={(v) => set({ anyWord: v })}
               />
               <ToggleRow
                 icon={<Sparkles className="size-4" />}
                 title="Smart match"
-                body="Also catches typos and Hinglish: “lnik”, “link bhejo”, “लिंक”."
+                body="Catches typos and Hinglish: “lnik”, “link bhejo”."
                 on={r.smartMatch}
                 onChange={(v) => gate(() => set({ smartMatch: v }))}
                 pro={!pro}
@@ -913,7 +894,6 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
             <Step
               n={3}
               title="Reply under their comment"
-              hint="Solo rotates these so your replies don't look copy-pasted. Public replies also lift the post's engagement."
               aside={
                 <Switch
                   on={r.publicReply.on}
@@ -988,7 +968,7 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
           )}
 
           {/* 4 opener */}
-          <Step n={publicOk ? 4 : 3} title="Send the first DM" hint="They tap the button to get the goods. That reply starts a real conversation, so your link isn't stuck in their message requests.">
+          <Step n={publicOk ? 4 : 3} title="Send the first DM">
             <Field label="Message">
               <textarea rows={2} className={fieldCls} value={r.opener.text} onChange={(e) => set({ opener: { ...r.opener, text: e.target.value } })} />
             </Field>
@@ -998,19 +978,17 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
           </Step>
 
           {/* 5 grow */}
-          <Step n={publicOk ? 5 : 4} title="Before you send it" hint="Optional. Both are free on Solo.">
+          <Step n={publicOk ? 5 : 4} title="Before you send it">
             <div className="flex flex-col gap-2">
               <ToggleRow
                 icon={<UserPlus className="size-4" />}
                 title="Ask for a follow"
-                body="If they don't follow you, Solo asks them to, checks, then sends it."
                 on={r.followGate}
                 onChange={(v) => set({ followGate: v })}
               />
               <ToggleRow
                 icon={<AtSign className="size-4" />}
                 title="Ask for their email"
-                body="Instagram fills it in with one tap. Saved to your audience for launches."
                 on={r.collectEmail}
                 onChange={(v) => set({ collectEmail: v })}
               />
@@ -1118,16 +1096,13 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
                     </button>
                   );
                 })}
-                <p className="text-[12.5px] text-pretty text-ui-muted">
-                  They pay by UPI without leaving Instagram. Solo sends the file or booking link in the same chat, and the money joins your Store payouts.
-                </p>
               </div>
             )}
 
             {r.deliver.kind === "deal" && (
               <div className="flex flex-col gap-3">
                 {deals.length === 0 ? (
-                  <p className="rounded-xl bg-ui-sunken p-3 text-[13px] text-ui-muted">No active deals. Brand deal links unlock when a brief is agreed in Inbox.</p>
+                  <p className="rounded-xl bg-ui-sunken p-3 text-[13px] text-ui-muted">No active deals yet.</p>
                 ) : (
                   deals.map((t) => {
                     const b = s.brands.find((x) => x.id === t.brandId)!;
@@ -1191,7 +1166,6 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
                     </Field>
                   </div>
                 )}
-                <p className="text-[12.5px] text-pretty text-ui-muted">Solo wraps the link so every tap is counted, then shares the numbers in your deal chat as proof of results.</p>
               </div>
             )}
           </Step>
@@ -1203,7 +1177,6 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
         </div>
 
         <div className="hidden flex-col gap-3 lg:sticky lg:top-24 lg:flex lg:self-start">
-          <p className="text-[12px] font-semibold text-ui-muted">Live preview · updates as you type</p>
           <PhoneSim rule={r} />
         </div>
       </div>
@@ -1233,7 +1206,7 @@ function PreviewFab({ rule }: { rule: DmRule }) {
         </span>
         Preview
       </button>
-      <Sheet open={open} onOpenChange={setOpen} title="What your follower sees" description="Plays the flow you're editing. Tap the buttons as your follower.">
+      <Sheet open={open} onOpenChange={setOpen} title="Preview">
         <PhoneSim rule={rule} autoplay compact controls />
       </Sheet>
     </>
@@ -1590,7 +1563,6 @@ function PhoneSim({ rule, autoplay, compact, controls }: { rule: DmRule; autopla
     if (waitingGate && label === waitingGate) setAt((n) => n + 1);
   };
 
-  const done = playing && shownCount >= script.length;
   const typing = playing && next?.who === "me" && !waitingGate;
 
   return (
@@ -1671,13 +1643,7 @@ function PhoneSim({ rule, autoplay, compact, controls }: { rule: DmRule; autopla
               <>
                 Tap <span className="font-semibold text-ui-ink">{waitingGate}</span> as {FAN.name}, or wait
               </>
-            ) : done ? (
-              "That's the whole flow."
-            ) : playing ? (
-              "Playing…"
-            ) : (
-              "The whole flow, start to finish."
-            )}
+            ) : null}
           </p>
           <Btn
             size="sm"

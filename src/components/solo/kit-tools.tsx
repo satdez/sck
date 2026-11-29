@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CalendarDays, ChevronRight, Coffee, FileText, MessageCircleReply, Package, PenLine, PhoneCall, Zap } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronRight, Coffee, FileText, MessageCircleReply, Package, PenLine, PhoneCall, Zap } from "@/components/icons";
 import Link from "next/link";
 import { fanNet, fmtSlot, inr, settled } from "@/lib/solo/money";
 import { useSolo } from "@/lib/solo/store";
@@ -49,19 +49,17 @@ export function KitTools() {
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
         {groups.map((g) => (
-          <section key={g.title} className="flex min-w-0 flex-col gap-2">
-            <h3 className="px-1 text-[12px] font-semibold text-ui-muted">{g.title}</h3>
+          // grouped by the two cards themselves; the tool names make a group title redundant
+          <section key={g.title} aria-label={g.title} className="flex min-w-0 flex-col">
             <Card className="divide-y divide-ui-line overflow-hidden">
               {g.tools.map((t) => (
                 <Link key={t.name} href={t.href} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-ui-sunken/60">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ui-sunken text-ui-ink">{t.icon}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-semibold">{t.name}</span>
-                    <span className="block truncate text-[13px] text-ui-muted">{t.body}</span>
+                    {/* live status, not a description: the name says what the tool is */}
+                    {t.meta && <span className={`block truncate text-[13px] tabular-nums ${t.alert ? "font-semibold text-[#b45309] dark:text-[#fbbf24]" : "text-ui-muted"}`}>{t.meta}</span>}
                   </span>
-                  {t.meta && (
-                    <span className={`hidden shrink-0 text-[12.5px] font-semibold tabular-nums sm:block ${t.alert ? "text-[#b45309] dark:text-[#fbbf24]" : "text-ui-muted"}`}>{t.meta}</span>
-                  )}
                   <ChevronRight className="size-4 shrink-0 text-ui-muted transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
               ))}

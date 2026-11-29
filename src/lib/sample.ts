@@ -1,6 +1,6 @@
 import type { Portfolio } from "./types";
 
-const yt = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+const yt = (id: string) => `/demo/work/yt-${id}.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 /**
@@ -20,12 +20,12 @@ export const SAMPLE: Portfolio = {
   profile: {
     name: "Arun Maini",
     handle: "@Mrwhosetheboss",
-    avatar:
-      "https://yt3.googleusercontent.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s800-c-k-c0x00ffffff-no-rj",
+    // local copy: the Google image host intermittently refuses hotlinked requests
+    avatar: "/demo/people/arun-channel.jpg",
     banner: {
       type: "image",
       // full 16:9 banner artwork (not the 6:1 desktop crop), so square/wide covers both work
-      url: "https://yt3.googleusercontent.com/LMWJHfAWq4USLdbuHfbJv4r6HtCl7YM6O63sVL3j0xLjyLBaAjc_5KocBtUAiqJjZJqmpVwnnw=w1600",
+      url: "/demo/work/channel-banner.jpg",
     },
     bio: "Let's build the greatest tech community on the planet 🌏",
     tags: ["Tech", "Smartphones", "Gadgets", "Explainers"],

@@ -21,8 +21,12 @@ function load() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
   try {
-    const raw = localStorage.getItem(KEY);
+    let raw = localStorage.getItem(KEY);
     if (raw) {
+      // saved states from before images went local still point at hotlinked hosts
+      raw = raw
+        .replaceAll("https://yt3.googleusercontent.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s800-c-k-c0x00ffffff-no-rj", "/demo/people/arun-channel.jpg")
+        .replace(/https:\/\/i\.ytimg\.com\/vi\/([\w-]+)\/maxresdefault\.jpg/g, "/demo/work/yt-$1.jpg");
       const s = JSON.parse(raw) as SoloState;
       if (s.v === SEED.v) state = s;
     }

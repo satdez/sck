@@ -8,7 +8,15 @@ import { readableInk } from "@/lib/themes";
 
 export type UiMode = "light" | "dark" | "system";
 
+/** App themes for the Solo app: each one is a whole look (tokens, type, frame layout, home). See solo/skins.ts. */
+export const SKIN_IDS = ["studio", "vault", "fluid", "precision"] as const;
+export type SkinId = (typeof SKIN_IDS)[number];
+
 export interface UiPrefs {
+  skin: SkinId;
+  /** icon pack for the app chrome (see components/icons.tsx); weight applies to Phosphor */
+  icons: "lucide" | "phosphor" | "iconoir";
+  iconWeight: "thin" | "light" | "regular" | "bold" | "fill" | "duotone";
   mode: UiMode;
   tone: string;
   accent: string | null; // null = the tone's accent
@@ -26,6 +34,9 @@ export interface UiPrefs {
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
+  skin: "studio",
+  icons: "lucide",
+  iconWeight: "regular",
   mode: "system",
   tone: "solo",
   accent: null,
@@ -174,6 +185,9 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
     else if (typeof v === "string") out[k] = v;
   }
   if (!TONES.some((t) => t.id === out.tone)) out.tone = DEFAULT_PREFS.tone;
+  if (!SKIN_IDS.includes(out.skin as SkinId)) out.skin = DEFAULT_PREFS.skin;
+  if (!["lucide", "phosphor", "iconoir"].includes(out.icons as string)) out.icons = DEFAULT_PREFS.icons;
+  if (!["thin", "light", "regular", "bold", "fill", "duotone"].includes(out.iconWeight as string)) out.iconWeight = DEFAULT_PREFS.iconWeight;
   return out as unknown as UiPrefs;
 }
 

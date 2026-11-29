@@ -11,6 +11,7 @@ import {
   UI_FONTS,
   type UiPrefs,
 } from "./prefs";
+import { skinTokens } from "../solo/skins";
 
 const KEY = "sck.ui.v1";
 const FONT_MIGRATED = "sck.ui.font-inter";
@@ -77,10 +78,13 @@ export function useUiPrefs() {
       "--ui-r-s": `${Math.max(3, r - 4)}px`,
       "--ui-r-l": `${r + 6}px`,
       "--ui-font": UI_FONTS.find((f) => f.id === prefs.font)?.css,
+      // the app theme's tokens (bg, ink, radii, heading/display faces), same as ChromePrefs applies in the Solo app
+      ...skinTokens(prefs.skin, dark),
       colorScheme: dark ? "dark" : "light",
     } as CSSProperties;
     return {
       style,
+      "data-ui-skin": prefs.skin,
       "data-ui-dark": dark ? "true" : "false",
       "data-ui-button": prefs.button,
       "data-ui-density": prefs.density,

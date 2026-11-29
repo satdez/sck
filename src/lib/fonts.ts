@@ -23,6 +23,20 @@ const gilroy = localFont({
   variable: "--f-gilroy",
   display: "swap",
 });
+// LT Remark (files in public/LTRemark-V2001-2): the display serif for the Vault app theme.
+const remark = localFont({
+  src: [
+    { path: "../../public/LTRemark-V2001-2/LTRemark-Regular.otf", weight: "400", style: "normal" },
+    { path: "../../public/LTRemark-V2001-2/LTRemark-Italic.otf", weight: "400", style: "italic" },
+    { path: "../../public/LTRemark-V2001-2/LTRemark-Bold.otf", weight: "700", style: "normal" },
+    { path: "../../public/LTRemark-V2001-2/LTRemark-BoldItalic.otf", weight: "700", style: "italic" },
+    { path: "../../public/LTRemark-V2001-2/LTRemark-Black.otf", weight: "900", style: "normal" },
+    { path: "../../public/LTRemark-V2001-2/LTRemark-BlackItalic.otf", weight: "900", style: "italic" },
+  ],
+  variable: "--f-remark",
+  display: "swap",
+  preload: false,
+});
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--f-grotesk", preload: false });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-bricolage", preload: false });
 const serif = Instrument_Serif({
@@ -35,6 +49,6 @@ const serif = Instrument_Serif({
 const dmsans = DM_Sans({ subsets: ["latin"], variable: "--f-dmsans", preload: false });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", preload: false });
 
-export const fontVariables = [geist, inter, gilroy, grotesk, bricolage, serif, dmsans, mono]
+export const fontVariables = [geist, inter, gilroy, remark, grotesk, bricolage, serif, dmsans, mono]
   .map((f) => f.variable)
   .join(" ");
