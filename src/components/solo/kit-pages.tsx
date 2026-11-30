@@ -9,8 +9,7 @@ import { openThread, useSolo } from "@/lib/solo/store";
 import type { Stage } from "@/lib/solo/types";
 import { PageHero } from "./page-hero";
 import { SkinHero } from "./money-heroes";
-import { ShaderArt } from "./art/shader-art";
-import { useArtOn, useSkin } from "./skins";
+import { useSkin } from "./skins";
 import { AppShell } from "./shell";
 import { BrandMark, Btn, Card, Chip, Empty, SectionTitle } from "./ui";
 
@@ -109,7 +108,6 @@ export function PayoutsScreen() {
   const fanTotal = fanOrders.reduce((n, o) => n + fanNet(o, s.creator.plan), 0);
   const fanFees = fanOrders.reduce((n, o) => n + o.amount, 0) - fanTotal;
   const skin = useSkin();
-  const art = useArtOn();
 
   return (
     <AppShell role="creator">
@@ -133,8 +131,6 @@ export function PayoutsScreen() {
         ) : (
         <div className="grid gap-3 sm:grid-cols-3">
           <Card className="relative overflow-hidden p-4">
-            {/* a small fan of spectrum tucked into the corner */}
-            {art && <ShaderArt kind="spectrum" className="absolute right-0 bottom-0 h-full w-[34%] opacity-80 [mask-image:linear-gradient(90deg,transparent,#000_60%)]" />}
             <p className="relative text-[12.5px] font-semibold text-ui-muted">Paid to you</p>
             <p className="relative mt-2 font-heading text-[28px] leading-none font-semibold tabular-nums">{inr(total(paid) + fanTotal)}</p>
             <p className="relative mt-2 text-[12px] text-ui-muted">
