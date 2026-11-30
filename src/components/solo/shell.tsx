@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Home, Inbox, Landmark, MessageCircleReply, PenLine, ShieldCheck, ShoppingBag, Wallet, Briefcase } from "@/components/icons";
+import { Building2, Home, Inbox, Landmark, MessageCircleReply, PenLine, ShieldCheck, ShoppingBag, UserRound, Wallet, Briefcase } from "@/components/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,7 +15,7 @@ import { BrandMark, CreatorMark, VerifiedBadge } from "./ui";
 
 /** anim: the icon's own move when its tab turns active on the phone tab bar, Vault theme only (see .tab-ico in globals.css) */
 type TabAnim = "hop" | "drop" | "rock" | "swing" | "flip" | "pop";
-type NavItem = { href: string; label: string; icon: typeof Home; badge?: number; short?: string; desktopOnly?: boolean; anim?: TabAnim };
+type NavItem = { href: string; label: string; icon: typeof Home; badge?: number; short?: string; desktopOnly?: boolean; anim?: TabAnim; /** other paths that light this tab */ also?: string[] };
 
 function useNav(role: Role): NavItem[] {
   const unreadCreator = useSolo((s) => s.threads.reduce((n, t) => n + (t.unread.creator > 0 ? 1 : 0), 0));
@@ -358,7 +358,7 @@ function BottomTabs({ nav, path }: { nav: NavItem[]; path: string }) {
     <nav className="kb-hide skin-tabs fixed inset-x-0 bottom-0 z-30 border-t border-ui-line bg-ui-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <div className="mx-auto flex max-w-md">
         {nav.filter((n) => !n.desktopOnly).map((n) => {
-          const active = isActive(path, n.href);
+          const active = isActive(path, n.href) || !!n.also?.some((h) => path.startsWith(h));
           const Icon = n.icon;
           return (
             <Link
@@ -486,7 +486,15 @@ export function SoloFrame({ children }: { children: ReactNode }) {
       {children}
 
       <RoleSwitch />
-      <BottomTabs nav={nav} path={path} />
+      {/* Vault phones: Profile takes the Payouts tab; payouts live inside the profile page */}
+      <BottomTabs
+        nav={
+          skin.id === "vault" && role === "creator"
+            ? nav.map((n) => (n.href === "/kit/payouts" ? { href: "/kit/profile", label: "Profile", icon: UserRound, anim: "pop", also: ["/kit/payouts"] } : n))
+            : nav
+        }
+        path={path}
+      />
     </div>
   );
 }

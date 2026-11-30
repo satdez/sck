@@ -6,13 +6,15 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { ArrowUpRight, ChevronRight } from "@/components/icons";
+import { agreedBrief, dealMoney, fanNet, inr, settled } from "@/lib/solo/money";
 import { useSolo } from "@/lib/solo/store";
 import { AppShell } from "./shell";
+import { useSkin } from "./skins";
 import { VerifiedSeal } from "./verified-seal";
 import { BrandMark, Btn, Card, Chip, CreatorMark, SectionTitle } from "./ui";
 
 /** One line of the profile: label on the left, value on the right; a link row gets a chevron. */
-function Row({ label, value, href, external }: { label: string; value: ReactNode; href?: string; external?: boolean }) {
+function Row({ label, value, href, external, className = "" }: { label: string; value: ReactNode; href?: string; external?: boolean; className?: string }) {
   const body = (
     <>
       <span className="shrink-0 text-[13.5px] text-ui-muted">{label}</span>
@@ -22,7 +24,7 @@ function Row({ label, value, href, external }: { label: string; value: ReactNode
       </span>
     </>
   );
-  const cls = "flex min-h-[52px] items-center gap-4 px-4 py-3";
+  const cls = `flex min-h-[52px] items-center gap-4 px-4 py-3 ${className}`;
   if (!href) return <div className={cls}>{body}</div>;
   return (
     <Link href={href} target={external ? "_blank" : undefined} className={`${cls} transition-colors hover:bg-ui-sunken focus-visible:bg-ui-sunken focus-visible:outline-none`}>
@@ -31,9 +33,9 @@ function Row({ label, value, href, external }: { label: string; value: ReactNode
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className={`flex flex-col gap-2.5 ${className}`}>
       <SectionTitle>{title}</SectionTitle>
       <Card className="divide-y divide-ui-line overflow-hidden">{children}</Card>
     </section>
@@ -45,6 +47,15 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
   const creator = useSolo((s) => s.creator);
   const brand = useSolo((s) => s.brands.find((b) => b.id === s.brandSelf));
   const router = useRouter();
+  const skin = useSkin();
+  // Vault phones have no Payouts tab (Profile took its place), so the money summary lives here
+  const payoutsHere = role === "creator" && skin.id === "vault";
+  const threads = useSolo((s) => s.threads);
+  const orders = useSolo((s) => s.orders);
+  const payout = (stages: string[]) =>
+    threads.filter((t) => stages.includes(t.stage)).reduce((n, t) => n + dealMoney(agreedBrief(t)!.budget, creator.plan).payout, 0);
+  const paidTotal = payout(["paid"]) + orders.filter(settled).reduce((n, o) => n + fanNet(o, creator.plan), 0);
+  const escrowTotal = payout(["production", "review", "approved", "live", "dispute"]);
 
   const signOut = () => {
     toast("Signed out", { description: "See you soon." });
@@ -93,8 +104,17 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
         ) : (
           <Group title="Account">
             <Row label="Your page" value={`${creator.slug}.sck.bio`} href={`/${creator.slug}`} external />
-            <Row label="Payouts to" value={<span className="font-mono">{creator.payoutTo}</span>} href="/kit/payouts" />
+            <Row label="Payouts to" value={<span className="font-mono">{creator.payoutTo}</span>} href="/kit/payouts" className={payoutsHere ? "max-md:hidden" : ""} />
             <Row label="Identity" value={creator.idVerified ? "Verified" : "Not verified"} />
+          </Group>
+        )}
+
+        {payoutsHere && (
+          <Group title="Payouts" className="md:hidden">
+            <Row label="Paid to you" value={<span className="tabular-nums">{inr(paidTotal)}</span>} />
+            <Row label="In escrow" value={<span className="tabular-nums">{inr(escrowTotal)}</span>} />
+            <Row label="Paid to" value={<span className="font-mono">{creator.payoutTo}</span>} />
+            <Row label="History and invoices" value="All payouts" href="/kit/payouts" />
           </Group>
         )}
 
