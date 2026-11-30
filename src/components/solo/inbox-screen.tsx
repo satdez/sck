@@ -37,7 +37,7 @@ export function ChatScreen({ viewer }: { viewer: "creator" | "brand" }) {
 
   return (
     <AppShell role={viewer} bleed>
-      <div className="chat-frame flex h-[calc(100dvh-57px-58px-env(safe-area-inset-bottom))] min-h-0 md:h-[calc(100dvh-57px)]">
+      <div className="chat-frame flex h-[calc(100dvh-var(--bar-h)-var(--tabs-h)-env(safe-area-inset-bottom))] min-h-0 md:h-[calc(100dvh-var(--bar-h))]">
         {/* list */}
         <div className={`w-full shrink-0 flex-col border-r border-ui-line transition-[width] duration-200 ease-out lg:flex ${listOpen ? "lg:w-[320px]" : "lg:w-[72px]"} ${active ? "hidden" : "flex"}`}>
           <div className={`flex items-center justify-between gap-3 pt-4 pb-2 px-4 ${slim ? "lg:justify-center lg:px-0" : ""}`}>

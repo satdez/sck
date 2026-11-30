@@ -817,15 +817,24 @@ button.tile:active {
 }
 /* Vault notch: a 45° cut at both foot corners instead of a curve. The inner fill's cut is ~0.6px smaller so the
    hairline stays 1px thick along the diagonal (1px inset x (2 - √2)). */
+/* app top bar height (56px row + 1px border); pages that fill the screen (chats) subtract it.
+   Vault slims it on phones: 44px row, a 34px notch, a 24px Edit. */
+:root { --bar-h: 57px; --tabs-h: 59px; }
+/* phone tab bar: 58px tabs + 1px border; Vault and Studio's glowing tabs are 62px */
+:root:is([data-ui-skin="vault"], [data-ui-skin="studio"]) { --tabs-h: 63px; }
+@media (max-width: 767px) {
+  :root[data-ui-skin="vault"] { --bar-h: 45px; }
+  [data-ui-skin="vault"] .bar-row { height: 44px; }
+}
 .notch-cut {
-  --c: 10px;
+  --c: 9px;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)));
 }
-.notch-cut--in { --c: 9.4px; }
+.notch-cut--in { --c: 8.4px; }
 .notch-rim--cut { padding: 0; -webkit-mask: none; mask: none; }
 .notch-edit { filter: drop-shadow(1px 1px 0 var(--pop-edge)) drop-shadow(1px 1px 0 var(--pop-edge)) drop-shadow(1px 1px 0 var(--pop-edge)); transition: transform 120ms ease-in-out, filter 120ms ease-in-out; }
 .notch-edit:active { transform: translate(3px, 3px); filter: none; }
-.notch-edit__face { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.notch-edit__face { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
 @keyframes notch-rim {
   from { background-position: 0% 0; }
   to { background-position: 100% 0; }

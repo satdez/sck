@@ -128,7 +128,7 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
 
   if (skin === "vault")
     return (
-      <div className="notch-cut relative mr-0 ml-3 flex h-[42px] min-w-0 flex-1 items-center gap-2 self-start bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
+      <div className="notch-cut relative mr-0 ml-3 flex h-[34px] min-w-0 flex-1 items-center gap-2 self-start bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
         {/* hangs from the top edge: straight sides, a 45° cut at each foot corner, a brushed-metal hairline fading
             out toward the bar. The rim is a chamfered sheet with an inner chamfered fill, leaving a 1px edge. */}
         <span aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_5%,#000_60%)]">
@@ -141,9 +141,9 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
         </Link>
         {/* Edit: its bottom-right is cut at 45° like the notch's foot; the 3px NeoPOP edge is stacked drop-shadows
             so it follows the cut (a box-shadow can't) */}
-        <Link {...edit} className="notch-edit relative size-7 shrink-0">
+        <Link {...edit} className="notch-edit relative size-6 shrink-0">
           <span className="notch-edit__face notch-mono grid size-full place-items-center bg-ui-ink text-ui-bg">
-            <PenLine className="size-[18px]" />
+            <PenLine className="size-[15px]" />
           </span>
         </Link>
       </div>
@@ -474,7 +474,7 @@ export function SoloFrame({ children }: { children: ReactNode }) {
       <ChromePrefs />
       {/* top bar: same build as the editor's (h-14 panel bar, Solo × Creator Kit lockup, sliding nav) */}
       <header className="ed-top kb-hide-md skin-bar sticky top-0 z-30 border-b border-ui-line bg-ui-panel/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-0 px-3 sm:px-5 md:gap-4">
+        <div className="bar-row mx-auto flex h-14 max-w-6xl items-center gap-0 px-3 sm:px-5 md:gap-4">
           <HomeLogo role={role} />
           <BarNav nav={nav} path={path} look={skin.nav} />
           {role === "creator" && <MobileNotch skin={skin.id} />}
