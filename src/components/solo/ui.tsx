@@ -1,9 +1,10 @@
 "use client";
 
-import { BadgeCheck, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Tone } from "@/lib/solo/stages";
 import type { Brand } from "@/lib/solo/types";
+import { VerifiedSeal } from "./verified-seal";
 
 /* Shared primitives for the Solo app chrome. Built on the --ui-* tokens (light/dark follow the OS). */
 
@@ -64,8 +65,9 @@ export function CreatorMark({ name, src, size = 40 }: { name: string; src?: stri
 export function VerifiedBadge({ v, compact }: { v: Brand["verification"]; compact?: boolean }) {
   if (v === "verified")
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#3b82f6]/12 px-1.5 py-0.5 text-[11px] font-semibold text-[#2563eb] dark:text-[#7aa7ff]" title="Verified by Solo">
-        <BadgeCheck className="size-3.5" />
+      // the gold rosette seal (see /logo); with text when there's room
+      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-ui-ink" title="Verified by Solo">
+        <VerifiedSeal size={compact ? 17 : 16} title="Verified by Solo" />
         {!compact && "Verified"}
       </span>
     );

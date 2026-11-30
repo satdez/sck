@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ArrowUpRight, ChevronRight } from "@/components/icons";
 import { useSolo } from "@/lib/solo/store";
 import { AppShell } from "./shell";
+import { VerifiedSeal } from "./verified-seal";
 import { BrandMark, Btn, Card, Chip, CreatorMark, SectionTitle } from "./ui";
 
 /** One line of the profile: label on the left, value on the right; a link row gets a chevron. */
@@ -65,7 +66,13 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
             <p className="mt-0.5 truncate text-sm text-ui-muted">{isBrand ? `${brand.category} · ${brand.handle}` : `${creator.handle} · ${creator.niche}`}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-1.5 sm:justify-start">
               {isBrand ? (
-                <Chip tone={brand.verification === "verified" ? "good" : "neutral"}>{brand.verification === "verified" ? "Verified brand" : brand.verification === "pending" ? "Verification in review" : "Not verified"}</Chip>
+                brand.verification === "verified" ? (
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold">
+                    <VerifiedSeal size={20} /> Verified brand
+                  </span>
+                ) : (
+                  <Chip>{brand.verification === "pending" ? "Verification in review" : "Not verified"}</Chip>
+                )
               ) : (
                 <>
                   <Chip tone={creator.plan === "pro" ? "good" : "neutral"}>{creator.plan === "pro" ? "Pro" : "Free plan"}</Chip>

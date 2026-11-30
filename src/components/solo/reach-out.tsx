@@ -1,6 +1,7 @@
 "use client";
 
-import { BadgeCheck, Lock, MessageCircle } from "lucide-react";
+import { Lock, MessageCircle } from "lucide-react";
+import { VerifiedSeal } from "./verified-seal";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Drawer } from "vaul";
@@ -100,7 +101,7 @@ export function ReachOut({ name, trigger }: { name: string; trigger: ReactNode }
               </button>
               <ul className="mt-1 flex flex-col gap-2 rounded-xl bg-ui-sunken p-3 text-[12.5px] text-ui-muted">
                 <li className="flex items-start gap-2">
-                  <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-[#2563eb]" /> Verified brands go straight to {first}&apos;s inbox. New brands land in Requests and can start {WEEKLY_CHAT_LIMIT} new chats a week.
+                  <span className="mt-px"><VerifiedSeal size={15} /></span> Verified brands go straight to {first}&apos;s inbox. New brands land in Requests and can start {WEEKLY_CHAT_LIMIT} new chats a week.
                 </li>
                 <li className="flex items-start gap-2">
                   <Lock className="mt-0.5 size-3.5 shrink-0" /> Deals paid through Solo are held in escrow until the work is approved.

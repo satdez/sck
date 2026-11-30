@@ -1,6 +1,7 @@
 "use client";
 
 import { BadgeCheck, Check, Clock, CreditCard, FileText, Video } from "lucide-react";
+import { VerifiedSeal } from "./verified-seal";
 import Link from "next/link";
 import { useState } from "react";
 import { submitVerification, useSolo } from "@/lib/solo/store";
@@ -10,7 +11,7 @@ import { Btn, Card, Chip } from "./ui";
 
 const LEVELS = [
   { key: "basic", name: "Basic", how: "Work email or phone OTP", gets: ["Message creators", "Lands in their Requests", "5 new chats a week"] },
-  { key: "verified", name: "Verified by Solo", how: "GST, a person check, payment on file", gets: ["Blue badge on every message", "Straight to the creator's inbox", "50 new chats a week"] },
+  { key: "verified", name: "Verified by Solo", how: "GST, a person check, payment on file", gets: ["Gold badge on every message", "Straight to the creator's inbox", "50 new chats a week"] },
   { key: "trusted", name: "Trusted", how: "Earned: 3+ deals paid on time", gets: ["“Pays on time” label", "Shown first to creators", "Faster payout terms"] },
 ] as const;
 
@@ -36,7 +37,8 @@ export function BrandVerify() {
             <Card key={l.key} className={`flex flex-col gap-3 p-4 ${i === level ? "shadow-[0_0_0_2px_var(--ui-ink)]" : ""}`}>
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 font-heading text-[15px] font-semibold">
-                  {i > 0 && <BadgeCheck className={`size-4 ${i === 1 ? "text-[#2563eb]" : "text-[#16a34a]"}`} />}
+                  {i === 1 && <VerifiedSeal size={18} />}
+                  {i === 2 && <BadgeCheck className="size-4 text-[#16a34a]" />}
                   {l.name}
                 </p>
                 {i === level && <Chip tone="accent">You</Chip>}
@@ -57,7 +59,7 @@ export function BrandVerify() {
         {brand.verification === "verified" ? (
           <Card className="flex flex-col items-start gap-3 p-5">
             <p className="flex items-center gap-2 font-heading text-lg font-semibold">
-              <BadgeCheck className="size-5 text-[#2563eb]" /> {brand.name} is Verified by Solo
+              <VerifiedSeal size={24} /> {brand.name} is Verified by Solo
             </p>
             <p className="text-sm text-ui-muted">Your chats go straight to creators&apos; inboxes. {brand.paidOnTime} deals paid on time so far.</p>
             <Link href="/brand" className="ui-press inline-flex h-10 items-center rounded-xl bg-ui-ink px-4 text-sm font-semibold text-ui-bg">
