@@ -37,6 +37,7 @@ import { DesignPanel } from "./design-panel";
 import { IPhoneFrame } from "./iphone-frame";
 import { Segmented } from "./ui";
 import { useUiPrefs } from "./use-ui-prefs";
+import { localizeDemoAssets } from "@/lib/demo-assets";
 
 const DRAFT_KEY = "sck.draft.v1";
 const PUBLISHED_KEY = "sck.published.v1";
@@ -45,7 +46,8 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 function readLS<T>(key: string): T | null {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
+    // old drafts still point at YouTube's CDN, which no longer serves them
+    return raw ? (JSON.parse(localizeDemoAssets(raw)) as T) : null;
   } catch {
     return null;
   }

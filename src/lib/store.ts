@@ -4,6 +4,7 @@ import { cacheTag } from "next/cache";
 import path from "path";
 import { SAMPLE } from "./sample";
 import type { Portfolio } from "./types";
+import { localizeDemoAssets } from "./demo-assets";
 
 /**
  * Prototype persistence: one JSON file per published page in /data/pages.
@@ -25,7 +26,7 @@ type Stored = Portfolio | { movedTo: string };
 
 async function read(slug: string): Promise<Stored | null> {
   try {
-    return JSON.parse(await fs.readFile(path.join(DIR, `${normalizeSlug(slug)}.json`), "utf8")) as Stored;
+    return JSON.parse(localizeDemoAssets(await fs.readFile(path.join(DIR, `${normalizeSlug(slug)}.json`), "utf8"))) as Stored;
   } catch {
     return null;
   }
