@@ -11,8 +11,8 @@ import { useSyncExternalStore } from "react";
 import { DEFAULT_PREFS, normalizePrefs, prefsFromSearch, type SkinId, type UiPrefs } from "../editor/prefs";
 
 export type Frame = "bar" | "sidebar" | "dock";
-export type NavLook = "pill" | "underline";
-export type HomeHero = "today" | "vault" | "focus" | "console";
+export type NavLook = "pill" | "underline" | "plain";
+export type HomeHero = "today" | "vault" | "focus" | "console" | "quad" | "invite";
 
 export interface Skin {
   id: SkinId;
@@ -88,6 +88,47 @@ export const SKINS: Skin[] = [
     },
     art: { bg: "#08090a", panel: "#0f1011", ink: "#f7f8f8", accent: "#96ff43", line: "#222326" },
   },
+  // after ClickUp: four-colour light behind frosted glass panels, Plus Jakarta Sans, heavy tight headings
+  {
+    id: "glass",
+    name: "Glass",
+    frame: "bar",
+    nav: "pill",
+    home: "quad",
+    prefs: { icons: "phosphor", iconWeight: "bold", mode: "system", tone: "koyla", accent: "#72ce85", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    tokens: {
+      light: { "--ui-bg": "#f6f5fa", "--ui-panel": "#ffffff", "--ui-sunken": "#efedf5", "--ui-line": "#e4e1ee", "--ui-ink": "#1f1d2b", "--ui-muted": "#6c6a7c", "--ui-accent": "#72ce85", "--ui-accent-ink": "#0f2416" },
+      dark: { "--ui-bg": "#0e0d14", "--ui-panel": "#1a1824", "--ui-sunken": "#232030", "--ui-line": "#2d2a3b", "--ui-ink": "#f4f2fa", "--ui-muted": "#9a97ab", "--ui-accent": "#72ce85", "--ui-accent-ink": "#0f2416" },
+      any: {
+        // the quad accent: a green (money), b violet, c rose, d yellow
+        "--q-a": "#72ce85",
+        "--q-b": "#d37af4",
+        "--q-c": "#ed4c6f",
+        "--q-d": "#f2c92d",
+        "--ui-font": "var(--f-jakarta), var(--f-inter), system-ui, sans-serif",
+        "--font-heading": "var(--f-jakarta), var(--f-inter), system-ui, sans-serif",
+        "--ui-r": "14px",
+        "--ui-r-s": "10px",
+        "--ui-r-l": "20px",
+      },
+    },
+    art: { bg: "#f6f5fa", panel: "#ffffff", ink: "#1f1d2b", accent: "#72ce85", line: "#e4e1ee" },
+  },
+  // after Luma: quiet white cards on soft grey, black buttons, plain text nav, a narrow column, payouts as an invite
+  {
+    id: "invite",
+    name: "Invite",
+    frame: "bar",
+    nav: "plain",
+    home: "invite",
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "system", tone: "koyla", accent: "#131517", font: "inter", corner: "10", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    tokens: {
+      light: { "--ui-bg": "#f4f5f6", "--ui-panel": "#ffffff", "--ui-sunken": "#ebeced", "--ui-line": "#e3e4e6", "--ui-ink": "#131517", "--ui-muted": "#737577", "--ui-accent": "#131517", "--ui-accent-ink": "#ffffff" },
+      dark: { "--ui-bg": "#131517", "--ui-panel": "#1c1e20", "--ui-sunken": "#25272a", "--ui-line": "#2c2e31", "--ui-ink": "#ffffff", "--ui-muted": "#939597", "--ui-accent": "#ffffff", "--ui-accent-ink": "#131517" },
+      any: { "--font-heading": "var(--f-inter), system-ui, sans-serif", "--ui-r": "12px", "--ui-r-s": "8px", "--ui-r-l": "16px", "--glow": "#ff9a6b" },
+    },
+    art: { bg: "#f4f5f6", panel: "#ffffff", ink: "#131517", accent: "#131517", line: "#e3e4e6" },
+  },
 ];
 
 export const skinById = (id: string | undefined) => SKINS.find((s) => s.id === id) ?? SKINS[0];
@@ -102,14 +143,16 @@ export function skinTokens(id: string, dark: boolean): Record<string, string> {
 
 const KEY = "sck.ui.v1";
 
-function readSkin(): SkinId {
+function readPrefs(): UiPrefs {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return normalizePrefs({ ...stored, ...prefsFromSearch(window.location.search) }).skin;
+    return normalizePrefs({ ...stored, ...prefsFromSearch(window.location.search) });
   } catch {
-    return DEFAULT_PREFS.skin;
+    return DEFAULT_PREFS;
   }
 }
+const readSkin = (): SkinId => readPrefs().skin;
+const readArt = () => readPrefs().art === "on";
 
 function subscribe(cb: () => void) {
   const onStorage = (e: StorageEvent) => e.key === KEY && cb();
@@ -124,4 +167,9 @@ function subscribe(cb: () => void) {
 export function useSkin(): Skin {
   const id = useSyncExternalStore(subscribe, readSkin, () => DEFAULT_PREFS.skin);
   return skinById(id);
+}
+
+/** Whether the art layer is on (Preferences › Art). Off during SSR, so art only ever appears after hydration. */
+export function useArtOn(): boolean {
+  return useSyncExternalStore(subscribe, readArt, () => false);
 }

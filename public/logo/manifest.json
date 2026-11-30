@@ -2,21 +2,162 @@
   {
     "slug": "01-current-lockup",
     "name": "Current lockup (baseline)",
-    "note": "Today's lockup, kept as the reference: stacked Gilroy in a white box, lime bolt on the edge."
+    "note": "Today's lockup, kept as the reference: stacked Gilroy in a white box, lime bolt on the edge.",
+    "group": "Shortlist",
+    "bg": "dark"
   },
   {
     "slug": "02-single-line",
     "name": "Single line",
-    "note": "One line of Gilroy SemiBold, with the bolt as a small mark after the period."
+    "note": "One line of Gilroy SemiBold, with the bolt as a small mark after the period.",
+    "group": "Shortlist",
+    "bg": "dark"
   },
   {
     "slug": "11-imported-solo-c-k-01",
     "name": "Imported: solo-c-k-01",
-    "note": "Your file from Downloads. Plays: solo pops in, the CREATOR slab slides in from the lower right, then the KIT block slides in from the lower left and both settle into place."
+    "note": "Your file from Downloads. Plays: solo pops in, the CREATOR slab slides in from the lower right, then the KIT block slides in from the lower left and both settle into place.",
+    "group": "Shortlist",
+    "bg": "dark"
   },
   {
     "slug": "12-imported-group-12",
     "name": "Imported: Group 12",
-    "note": "Your file from Downloads. Plays: the CREATOR slab slides in from the lower right, then the KIT block slides in from the lower left and both settle into place."
+    "note": "Your file from Downloads. Plays: the CREATOR slab slides in from the lower right, then the KIT block slides in from the lower left and both settle into place.",
+    "group": "Shortlist",
+    "bg": "dark"
+  },
+  {
+    "slug": "20-solo-lime",
+    "name": "solo, lime",
+    "note": "The wordmark alone in brand lime. The bolt is cut out of the o, so it shows whatever sits behind it.",
+    "bg": "dark",
+    "group": "Wordmark: solo"
+  },
+  {
+    "slug": "21-solo-white",
+    "name": "solo, white",
+    "note": "One colour, white: for dark photos, video overlays and dark UI.",
+    "bg": "dark",
+    "group": "Wordmark: solo"
+  },
+  {
+    "slug": "22-solo-black",
+    "name": "solo, black",
+    "note": "One colour, black: for light backgrounds, print and documents.",
+    "bg": "light",
+    "group": "Wordmark: solo"
+  },
+  {
+    "slug": "23-solo-on-lime",
+    "name": "solo, black on lime",
+    "note": "Black on a lime field: the loud version, for stickers and social tiles.",
+    "bg": "lime",
+    "group": "Wordmark: solo"
+  },
+  {
+    "slug": "24-mark-lime",
+    "name": "Mark, lime",
+    "note": "The o with the bolt cut through it. Holds up at avatar and favicon size.",
+    "bg": "dark",
+    "group": "Mark: the o"
+  },
+  {
+    "slug": "25-mark-white",
+    "name": "Mark, white",
+    "note": "The mark in one colour, white.",
+    "bg": "dark",
+    "group": "Mark: the o"
+  },
+  {
+    "slug": "26-mark-black",
+    "name": "Mark, black",
+    "note": "The mark in one colour, black.",
+    "bg": "light",
+    "group": "Mark: the o"
+  },
+  {
+    "slug": "27-icon-lime",
+    "name": "App icon, lime tile",
+    "note": "Black mark on a lime rounded square: app icon, avatar, social profile.",
+    "bg": "dark",
+    "group": "Mark: the o"
+  },
+  {
+    "slug": "28-icon-black",
+    "name": "App icon, black tile",
+    "note": "Lime mark on a black rounded square.",
+    "bg": "light",
+    "group": "Mark: the o"
+  },
+  {
+    "slug": "29-icon-white",
+    "name": "App icon, white tile",
+    "note": "Black mark on a white rounded square, for light app grids.",
+    "bg": "dark",
+    "group": "Mark: the o"
+  },
+  {
+    "slug": "30-lockup-black",
+    "name": "Lockup, black",
+    "note": "The baseline lockup in one ink. CREATOR KIT is cut out of the box, so the paper shows through.",
+    "bg": "light",
+    "group": "Lockups, mono"
+  },
+  {
+    "slug": "31-lockup-white",
+    "name": "Lockup, white",
+    "note": "The same lockup in white, for dark backgrounds.",
+    "bg": "dark",
+    "group": "Lockups, mono"
+  },
+  {
+    "slug": "32-line-black",
+    "name": "Single line, black",
+    "note": "One line, one ink. The safest version for invoices, contracts and email footers.",
+    "bg": "light",
+    "group": "Lockups, mono"
+  },
+  {
+    "slug": "33-line-white",
+    "name": "Single line, white",
+    "note": "One line in white, for dark backgrounds.",
+    "bg": "dark",
+    "group": "Lockups, mono"
+  },
+  {
+    "slug": "34-line-on-lime",
+    "name": "Single line, black on lime",
+    "note": "Black on a lime field, for banners and headers.",
+    "bg": "lime",
+    "group": "Lockups, mono"
+  },
+  {
+    "slug": "40-blocks-black",
+    "name": "Blocks, black",
+    "note": "The CREATOR KIT blocks in greys: black faces, white letters, and a mid-grey end cap where the lime was.",
+    "bg": "light",
+    "group": "3D blocks, mono"
+  },
+  {
+    "slug": "41-blocks-white",
+    "name": "Blocks, white",
+    "note": "White faces with black letters, for dark backgrounds.",
+    "bg": "dark",
+    "group": "3D blocks, mono"
+  },
+  {
+    "slug": "42-coin-blocks-black",
+    "name": "solo + blocks, black",
+    "note": "The full lockup with the coin o, in black and greys.",
+    "bg": "light",
+    "group": "3D blocks, mono"
+  },
+  {
+    "slug": "43-coin-blocks-white",
+    "name": "solo + blocks, white",
+    "note": "The full lockup in white and greys, for dark backgrounds.",
+    "bg": "dark",
+    "group": "3D blocks, mono"
   }
 ]

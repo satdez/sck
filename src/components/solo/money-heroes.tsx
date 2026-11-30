@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock } from "@/components/icons";
+import { Landmark, Lock, Wallet, Zap } from "@/components/icons";
 import { useEffect, useRef } from "react";
 import { inr } from "@/lib/solo/money";
 import { RAIL } from "@/lib/solo/stages";
@@ -106,6 +106,100 @@ function FluidHero({ d }: { d: HeroData }) {
   );
 }
 
+/* ───────── Glass (ClickUp) ───────── */
+
+const QUAD = ["var(--q-a)", "var(--q-b)", "var(--q-c)", "var(--q-d)"];
+
+/** Four frosted tiles, one per quad colour, then the deal pipeline striped in the same four. */
+function QuadHero({ d }: { d: HeroData }) {
+  const tiles = [
+    { k: "Paid to you", v: <CountUp value={d.paid} />, Icon: Wallet },
+    { k: "In escrow", v: <CountUp value={d.escrow} />, Icon: Lock },
+    { k: "Active deals", v: String(d.active), Icon: Zap },
+    { k: "Paid out to", v: d.payoutTo, Icon: Landmark },
+  ];
+  const segs = RAIL.map((r) => ({ ...r, n: d.stages[r.key] ?? 0 })).filter((r) => r.n > 0);
+  const total = segs.reduce((n, s) => n + s.n, 0) || 1;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((t, i) => (
+          <div key={t.k} className="ui-card quad-tile relative min-w-0 overflow-hidden rounded-2xl border border-ui-line bg-ui-panel p-4" style={{ ["--q" as string]: QUAD[i] }}>
+            <span className="grid size-9 place-items-center rounded-xl" style={{ background: `color-mix(in oklab, ${QUAD[i]} 22%, transparent)`, color: `color-mix(in oklab, ${QUAD[i]} 70%, var(--ui-ink))` }}>
+              <t.Icon className="size-[18px]" />
+            </span>
+            <p className="mt-4 text-[13px] font-semibold text-ui-muted">{t.k}</p>
+            <p className="mt-0.5 truncate font-heading text-[clamp(1.25rem,4vw,1.6rem)] leading-tight font-extrabold tracking-[-0.03em] tabular-nums">{t.v}</p>
+          </div>
+        ))}
+      </div>
+      {segs.length > 0 && (
+        <div className="ui-card rounded-2xl border border-ui-line bg-ui-panel p-4">
+          <div className="flex h-2.5 gap-1">
+            {segs.map((s, i) => (
+              <span key={s.key} className="bar-fill h-full rounded-full" style={{ flex: s.n / total, background: QUAD[i % 4], ["--i" as string]: i }} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+            {segs.map((s, i) => (
+              <span key={s.key} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ui-muted">
+                <span className="size-2 rounded-full" style={{ background: QUAD[i % 4] }} />
+                {s.label} <span className="text-ui-ink tabular-nums">{s.n}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ───────── Invite (Luma) ───────── */
+
+/** Payouts as an event invite: a date tile, the amount as the title, the payout account as the "where". */
+function InviteHero({ d }: { d: HeroData }) {
+  const now = new Date();
+  const month = now.toLocaleString("en-IN", { month: "short" }).toUpperCase();
+  return (
+    <div className="ui-card invite-card relative overflow-hidden rounded-2xl border border-ui-line bg-ui-panel">
+      <div className="relative flex gap-4 p-5 sm:gap-5 sm:p-6">
+        <span className="flex w-12 shrink-0 flex-col self-start overflow-hidden bg-ui-panel rounded-lg text-center shadow-[inset_0_0_0_1px_var(--ui-line)] sm:w-14">
+          <span className="bg-ui-sunken py-0.5 text-[10px] font-semibold tracking-[0.06em] text-ui-muted">{month}</span>
+          <span className="py-1 text-[20px] leading-none font-semibold tabular-nums sm:py-1.5 sm:text-[22px]">{now.getDate()}</span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-medium text-ui-muted">Paid to you</p>
+          <p className="mt-0.5 font-heading text-[clamp(1.9rem,7vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.025em]">
+            <CountUp value={d.paid} />
+          </p>
+          <ul className="mt-4 flex flex-col gap-2.5 text-[14px]">
+            <li className="flex items-center gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg shadow-[inset_0_0_0_1px_var(--ui-line)]">
+                <Lock className="size-4 text-ui-muted" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-medium tabular-nums">{inr(d.escrow)} on the way</span>
+                <span className="block text-[12.5px] text-ui-muted">
+                  {d.active} active {d.active === 1 ? "deal" : "deals"} · released when the brand approves
+                </span>
+              </span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg shadow-[inset_0_0_0_1px_var(--ui-line)]">
+                <Landmark className="size-4 text-ui-muted" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{d.payoutTo}</span>
+                <span className="block text-[12.5px] text-ui-muted">Payout account</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────── Precision (Linear / Vercel) ───────── */
 
 function ConsoleHero({ d }: { d: HeroData }) {
@@ -180,5 +274,7 @@ export function SkinHero({
 }) {
   if (kind === "vault") return <VaultHero d={d} />;
   if (kind === "focus") return <FluidHero d={d} />;
+  if (kind === "quad") return <QuadHero d={d} />;
+  if (kind === "invite") return <InviteHero d={d} />;
   return <ConsoleHero d={d} />;
 }

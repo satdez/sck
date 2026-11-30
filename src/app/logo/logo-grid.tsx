@@ -14,7 +14,18 @@ const TONES = [
   { name: "Slate", a: "#212327", b: "#33363c" },
 ];
 
-export type LogoVariation = { slug: string; name: string; note: string; svg: string; animatable?: boolean };
+export type LogoVariation = {
+  slug: string;
+  name: string;
+  note: string;
+  svg: string;
+  /** The same logo with Creator Kit in Instrument Serif, when there is one. */
+  svgSerif?: string;
+  animatable?: boolean;
+  /** Stage colour the logo is drawn for. */
+  bg?: "dark" | "light" | "lime";
+  group?: string;
+};
 
 // Per-element motion. Every animated piece carries --i (its order), so the
 // stagger runs letter by letter. Transforms sit on paths, not on wrapper groups,
@@ -31,7 +42,14 @@ const CSS = `
 .logo-name { font-size: 15px; font-weight: 600; flex: 1; }
 .logo-note { margin: 0; font-size: 13px; color: #9a9a9a; line-height: 1.45; }
 .logo-stage { background: #0b0b0b; border-radius: 12px; min-height: 168px; display: grid; place-items: center; padding: 28px 20px; overflow: hidden; }
+.logo-stage[data-bg="light"] { background: #ffffff; }
+.logo-stage[data-bg="lime"] { background: #96FF43; }
+.logo-section { max-width: 1100px; margin: 36px auto 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #9a9a9a; }
+.logo-section:first-of-type { margin-top: 8px; }
 .logo-stage > svg { width: 100%; max-width: 440px; height: auto; display: block; overflow: visible; }
+/* small marks are capped by height so a square icon does not fill the card */
+.logo-stage[data-size="wordmark"] > svg { max-width: 260px; }
+.logo-stage[data-size="mark"] > svg { max-width: 112px; }
 .logo-actions { display: flex; gap: 8px; }
 .logo-btn { appearance: none; border: 1px solid #2c2c2c; background: #1c1c1c; color: #f2f2f2; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; text-decoration: none; }
 .logo-btn:hover { background: #242424; }
@@ -72,7 +90,8 @@ const CSS = `
 }
 `;
 
-function LogoCard({ v, tone }: { v: LogoVariation; tone: (typeof TONES)[number] }) {
+function LogoCard({ v, tone, serif }: { v: LogoVariation; tone: (typeof TONES)[number]; serif: boolean }) {
+  const useSerif = serif && !!v.svgSerif;
   const [run, setRun] = useState(0);
   const playing = run > 0;
   return (
@@ -85,8 +104,10 @@ function LogoCard({ v, tone }: { v: LogoVariation; tone: (typeof TONES)[number] 
       <div
         key={run}
         className={`logo-stage${playing ? " play" : ""}`}
+        data-bg={v.bg ?? "dark"}
+        data-size={v.group === "Mark: the o" ? "mark" : v.group === "Wordmark: solo" ? "wordmark" : undefined}
         style={{ ["--blk-a" as string]: tone.a, ["--blk-b" as string]: tone.b }}
-        dangerouslySetInnerHTML={{ __html: v.svg }}
+        dangerouslySetInnerHTML={{ __html: useSerif ? v.svgSerif! : v.svg }}
       />
       <div className="logo-actions">
         {v.animatable !== false && (
@@ -94,7 +115,7 @@ function LogoCard({ v, tone }: { v: LogoVariation; tone: (typeof TONES)[number] 
             {playing ? "Replay" : "Play animation"}
           </button>
         )}
-        <a className="logo-btn" href={`/logo/${v.slug}.svg`} download>
+        <a className="logo-btn" href={`/logo/${v.slug}${useSerif ? "-serif" : ""}.svg`} download>
           Download SVG
         </a>
       </div>
@@ -158,6 +179,14 @@ function CoinCard() {
 
 export function LogoGrid({ variations }: { variations: LogoVariation[] }) {
   const [toneIx, setToneIx] = useState(1); // Graphite: the home logo
+  const [serif, setSerif] = useState(true); // Creator Kit in Instrument Serif
+  // Keep manifest order; each group starts where its first variation appears.
+  const byGroup = new Map<string, LogoVariation[]>();
+  for (const v of variations) {
+    const g = v.group ?? "Shortlist";
+    byGroup.set(g, [...(byGroup.get(g) ?? []), v]);
+  }
+  const groups = [...byGroup];
   return (
     <main className="logo-page">
       <CoinFavicon />
@@ -165,9 +194,20 @@ export function LogoGrid({ variations }: { variations: LogoVariation[] }) {
       <header className="logo-head">
         <h1>Solo logo exploration</h1>
         <p>
-          The shortlist for the Creator Kit lockup. Every letter is its own path so each one can animate; press Play on a card to see it.
+          The shortlist for the Creator Kit lockup, then the wordmark, the mark and app icons, and one-colour black and white versions of each. Every letter is its own path so each one can animate; press Play on a card to see it.
         </p>
       </header>
+      <div className="logo-tones" role="group" aria-label="Typeface for Creator Kit">
+        {[
+          { label: "Creator Kit: Serif", on: true, font: "var(--f-serif), serif" },
+          { label: "Creator Kit: Sans", on: false, font: "inherit" },
+        ].map((o) => (
+          <button key={o.label} type="button" className="logo-tone" aria-pressed={serif === o.on} onClick={() => setSerif(o.on)} style={{ paddingLeft: 12 }}>
+            <span style={{ fontFamily: o.font, fontSize: 15 }}>Aa</span>
+            {o.label}
+          </button>
+        ))}
+      </div>
       <div className="logo-tones" role="group" aria-label="Block colour for the 3D logos">
         {TONES.map((t, i) => (
           <button key={t.name} type="button" className="logo-tone" aria-pressed={i === toneIx} onClick={() => setToneIx(i)}>
@@ -179,12 +219,19 @@ export function LogoGrid({ variations }: { variations: LogoVariation[] }) {
           </button>
         ))}
       </div>
-      <section className="logo-grid">
-        {variations.map((v) => (
-          <LogoCard key={v.slug} v={v} tone={TONES[toneIx]} />
-        ))}
-        <CoinCard />
-      </section>
+      {groups.map(([group, list], gi) => (
+        <section key={group} aria-labelledby={`g-${gi}`}>
+          <h2 id={`g-${gi}`} className="logo-section">
+            {group}
+          </h2>
+          <div className="logo-grid">
+            {list.map((v) => (
+              <LogoCard key={v.slug} v={v} tone={TONES[toneIx]} serif={serif} />
+            ))}
+            {gi === 0 && <CoinCard />}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

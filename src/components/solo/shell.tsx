@@ -185,6 +185,28 @@ function BarNav({ nav, path, look }: { nav: NavItem[]; path: string; look: NavLo
         })}
       </nav>
     );
+  if (look === "plain")
+    // Invite (Luma): icon + label as quiet text; the current one is simply full ink
+    return (
+      <nav aria-label="Sections" className="hidden items-center gap-5 md:flex md:pl-3">
+        {nav.map((n) => {
+          const active = isActive(path, n.href);
+          const Icon = n.icon;
+          return (
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={active ? "page" : undefined}
+              className={`inline-flex h-8 items-center gap-1.5 text-[14px] font-medium transition-colors duration-150 ${active ? "text-ui-ink" : "text-ui-muted hover:text-ui-ink"}`}
+            >
+              <Icon className="size-4" strokeWidth={1.9} />
+              <span className="hidden lg:inline">{n.label}</span>
+              {!!n.badge && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ui-accent px-1 text-[10px] font-bold text-ui-accent-ink tabular-nums">{n.badge}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+    );
   return (
     <nav aria-label="Sections" className="hidden items-center gap-0.5 rounded-xl bg-ui-sunken p-1 md:flex">
       {nav.map((n) => {

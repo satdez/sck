@@ -4,6 +4,8 @@ import { BadgeCheck, Clock } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Tone } from "@/lib/solo/stages";
 import type { Brand } from "@/lib/solo/types";
+import { Burst } from "./art/burst";
+import { useArtOn } from "./skins";
 
 /* Shared primitives for the Solo app chrome. Built on the --ui-* tokens (light/dark follow the OS). */
 
@@ -143,10 +145,12 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   );
 }
 
+/** With the art layer on, the icon gives way to a small Burst. */
 export function Empty({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
+  const art = useArtOn();
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>
+    <div className="burst-host flex flex-col items-center gap-2 px-6 py-12 text-center">
+      {art ? <Burst size={104} className="-my-3" /> : <span className="grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>}
       <p className="font-semibold">{title}</p>
       <p className="max-w-[32ch] text-sm text-pretty text-ui-muted">{body}</p>
     </div>

@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { openThread, useSolo } from "@/lib/solo/store";
 import type { Thread } from "@/lib/solo/types";
 import { Segmented } from "../editor/ui";
+import { ShaderArt } from "./art/shader-art";
 import { AppShell } from "./shell";
+import { useArtOn } from "./skins";
 import { ThreadList } from "./thread-list";
 import { ThreadView } from "./thread-view";
 import { Empty } from "./ui";
@@ -18,6 +20,7 @@ export function ChatScreen({ viewer }: { viewer: "creator" | "brand" }) {
   const brandSelf = useSolo((s) => s.brandSelf);
   const openId = useSolo((s) => s.open[viewer]);
   const [tab, setTab] = useState<"inbox" | "requests">("inbox");
+  const art = useArtOn();
 
   const mine = viewer === "brand" ? all.filter((t) => t.brandId === brandSelf) : all;
   const inbox = mine.filter((t) => viewer === "brand" || t.folder === "inbox").sort((a, b) => latest(b) - latest(a));
@@ -68,9 +71,24 @@ export function ChatScreen({ viewer }: { viewer: "creator" | "brand" }) {
           {active ? (
             <ThreadView key={active.id} thread={active} viewer={viewer} onBack={() => openThread(viewer, null)} />
           ) : (
-            <div className="grid flex-1 place-items-center">
-              <Empty icon={<MessageSquareDashed className="size-5" />} title="Pick a chat" body="Briefs, drafts and payments all happen inside the chat." />
-            </div>
+            art ? (
+              // a pane of refracting glass; the light source drifts toward the pointer
+              <div className="grid flex-1 place-items-center p-8">
+                <div className="flex w-full max-w-[420px] flex-col items-center gap-4 text-center">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#060508] shadow-[0_0_0_1px_var(--ui-line)]">
+                    <ShaderArt kind="prism" className="absolute inset-0 size-full" />
+                  </div>
+                  <div>
+                    <p className="font-semibold">Pick a chat</p>
+                    <p className="mx-auto mt-1 max-w-[32ch] text-sm text-pretty text-ui-muted">Briefs, drafts and payments all happen inside the chat.</p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid flex-1 place-items-center">
+                <Empty icon={<MessageSquareDashed className="size-5" />} title="Pick a chat" body="Briefs, drafts and payments all happen inside the chat." />
+              </div>
+            )
           )}
         </div>
       </div>

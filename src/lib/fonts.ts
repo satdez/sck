@@ -5,6 +5,7 @@ import {
   Geist_Mono,
   Inter,
   Instrument_Serif,
+  Plus_Jakarta_Sans,
   Space_Grotesk,
 } from "next/font/google";
 import localFont from "next/font/local";
@@ -46,9 +47,11 @@ const serif = Instrument_Serif({
   variable: "--f-serif",
   preload: false,
 });
+// Plus Jakarta Sans: the Glass app theme (after ClickUp)
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--f-jakarta", preload: false });
 const dmsans = DM_Sans({ subsets: ["latin"], variable: "--f-dmsans", preload: false });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", preload: false });
 
-export const fontVariables = [geist, inter, gilroy, remark, grotesk, bricolage, serif, dmsans, mono]
+export const fontVariables = [geist, inter, gilroy, remark, grotesk, bricolage, serif, dmsans, jakarta, mono]
   .map((f) => f.variable)
   .join(" ");

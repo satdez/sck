@@ -8,13 +8,13 @@ import { SKINS, type Skin } from "./skins";
 /** A small drawing of each theme's layout: where navigation lives and the kind of surfaces it uses. */
 function SkinArt({ s }: { s: Skin }) {
   const a = s.art;
-  const radius = s.id === "vault" ? 1 : s.id === "fluid" ? 8 : 4;
+  const radius = s.id === "vault" ? 1 : s.id === "fluid" || s.id === "glass" ? 8 : s.id === "invite" ? 6 : 4;
   const bar = (w: string, o = 0.18) => <span className="block h-1.5 rounded-full" style={{ width: w, background: a.ink, opacity: o }} />;
   const card = (rows: [string, number][]) => (
     <span
       className="flex flex-col gap-1 p-1.5"
       style={{
-        background: a.panel,
+        background: s.id === "glass" ? "rgb(255 255 255/.6)" : a.panel,
         borderRadius: radius,
         border: s.id === "fluid" ? "none" : `1px solid ${a.line}`,
         boxShadow: s.id === "fluid" ? "0 4px 10px -4px rgb(0 0 0/.18)" : undefined,
@@ -39,7 +39,17 @@ function SkinArt({ s }: { s: Skin }) {
   );
 
   return (
-    <span className="relative flex h-[104px] overflow-hidden rounded-[10px] shadow-[0_0_0_1px_var(--ui-line)]" style={{ background: a.bg }}>
+    <span
+      className="relative flex h-[104px] overflow-hidden rounded-[10px] shadow-[0_0_0_1px_var(--ui-line)]"
+      style={{
+        background:
+          s.id === "glass"
+            ? `radial-gradient(60% 60% at 0% 0%, #d37af455, transparent 70%), radial-gradient(50% 55% at 100% 10%, #f2c92d4d, transparent 70%), radial-gradient(55% 55% at 100% 100%, #ed4c6f3d, transparent 70%), radial-gradient(60% 60% at 0% 100%, #72ce854d, transparent 70%), ${a.bg}`
+            : s.id === "invite"
+              ? `radial-gradient(70% 60% at 50% 0%, #ff9a6b33, transparent 70%), ${a.bg}`
+              : a.bg,
+      }}
+    >
       {s.frame === "sidebar" ? (
         <>
           <span className="flex w-[30%] flex-col gap-1 p-1.5" style={{ background: a.panel, borderRight: `1px solid ${a.line}` }}>
@@ -57,7 +67,7 @@ function SkinArt({ s }: { s: Skin }) {
           {s.frame === "bar" ? (
             <span className="flex h-4 items-center gap-1.5 px-2" style={{ background: a.panel, borderBottom: `1px solid ${a.line}` }}>
               <span className="block h-1.5 w-5 rounded-full" style={{ background: "#96ff43" }} />
-              {s.nav === "underline" ? (
+              {s.nav !== "pill" ? (
                 <span className="flex gap-1.5">
                   {[0, 1, 2].map((i) => (
                     <span key={i} className="block h-[3px] w-3" style={{ background: a.ink, opacity: i ? 0.3 : 0.9 }} />
@@ -96,7 +106,7 @@ export function SkinPicker({ api }: { api: UiPrefsApi }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Theme</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {SKINS.map((s) => {
           const on = s.id === current.id;
           return (

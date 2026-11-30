@@ -9,7 +9,8 @@ import { openThread, useSolo } from "@/lib/solo/store";
 import type { Stage } from "@/lib/solo/types";
 import { PageHero } from "./page-hero";
 import { SkinHero } from "./money-heroes";
-import { useSkin } from "./skins";
+import { ShaderArt } from "./art/shader-art";
+import { useArtOn, useSkin } from "./skins";
 import { AppShell } from "./shell";
 import { BrandMark, Btn, Card, Chip, Empty, SectionTitle } from "./ui";
 
@@ -108,6 +109,7 @@ export function PayoutsScreen() {
   const fanTotal = fanOrders.reduce((n, o) => n + fanNet(o, s.creator.plan), 0);
   const fanFees = fanOrders.reduce((n, o) => n + o.amount, 0) - fanTotal;
   const skin = useSkin();
+  const art = useArtOn();
 
   return (
     <AppShell role="creator">
@@ -127,6 +129,33 @@ export function PayoutsScreen() {
                 stages: s.threads.reduce<Partial<Record<Stage, number>>>((m, t) => ((m[t.stage] = (m[t.stage] ?? 0) + 1), m), {}),
               }}
             />
+          </div>
+        ) : art ? (
+          // the art layer's money view: the visible spectrum fans out of a dark corner that holds the total
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+            <div className="relative min-h-[250px] overflow-hidden rounded-2xl border border-ui-line bg-ui-panel sm:row-span-2 sm:min-h-[264px]">
+              <ShaderArt kind="spectrum" className="absolute inset-0 size-full" />
+              <div className="absolute right-0 bottom-0 flex flex-col items-end p-4 text-right text-white sm:p-5">
+                <p className="text-[12.5px] font-semibold text-white/60">Paid to you</p>
+                <p className="mt-1.5 font-heading text-[clamp(1.75rem,6vw,2.5rem)] leading-none font-semibold tracking-tight tabular-nums">{inr(total(paid) + fanTotal)}</p>
+                <p className="mt-2 text-[12px] leading-snug text-white/55 tabular-nums">
+                  Brand deals {inr(total(paid))}
+                  <br />
+                  Fan sales {inr(fanTotal)}
+                </p>
+              </div>
+            </div>
+            <Card className="p-4">
+              <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ui-muted">
+                <Lock className="size-3.5" /> In escrow
+              </p>
+              <p className="mt-2 font-heading text-[28px] leading-none font-semibold tabular-nums">{inr(total(held))}</p>
+            </Card>
+            <Card className="flex flex-col p-4">
+              <p className="text-[12.5px] font-semibold text-ui-muted">Paid to</p>
+              <p className="mt-2 truncate font-mono text-[15px] font-semibold">{s.creator.payoutTo}</p>
+              <p className="mt-auto pt-2 text-[12px] text-ui-muted">UPI · usually within a day of release</p>
+            </Card>
           </div>
         ) : (
         <div className="grid gap-3 sm:grid-cols-3">

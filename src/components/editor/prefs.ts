@@ -9,7 +9,7 @@ import { readableInk } from "@/lib/themes";
 export type UiMode = "light" | "dark" | "system";
 
 /** App themes for the Solo app: each one is a whole look (tokens, type, frame layout, home). See solo/skins.ts. */
-export const SKIN_IDS = ["studio", "vault", "fluid", "precision"] as const;
+export const SKIN_IDS = ["studio", "vault", "fluid", "precision", "glass", "invite"] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 export interface UiPrefs {
@@ -31,6 +31,8 @@ export interface UiPrefs {
   canvas: "dots" | "grid" | "plain";
   frame: "device" | "minimal";
   device: "mobile" | "desktop";
+  /** the art layer (components/solo/art): shader ribbons, spectrum, fluted glass, prism, burst, contours */
+  art: "on" | "off";
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
@@ -51,6 +53,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   canvas: "dots",
   frame: "device",
   device: "mobile",
+  art: "on",
 };
 
 /* ───────── tones ───────── */
@@ -188,6 +191,7 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (!SKIN_IDS.includes(out.skin as SkinId)) out.skin = DEFAULT_PREFS.skin;
   if (!["lucide", "phosphor", "iconoir"].includes(out.icons as string)) out.icons = DEFAULT_PREFS.icons;
   if (!["thin", "light", "regular", "bold", "fill", "duotone"].includes(out.iconWeight as string)) out.iconWeight = DEFAULT_PREFS.iconWeight;
+  if (out.art !== "on" && out.art !== "off") out.art = DEFAULT_PREFS.art;
   return out as unknown as UiPrefs;
 }
 
