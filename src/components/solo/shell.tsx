@@ -338,7 +338,7 @@ function HomeLogo({ role }: { role: Role }) {
   return (
     <Link href={role === "creator" ? "/kit" : role === "brand" ? "/brand" : "/admin"} aria-label="Solo home" className="ui-press flex shrink-0 items-center gap-2.5">
       {/* optical centre: the letters' x-height sits in the lower 70% of the box, so lift it */}
-      <span className="inline-flex -translate-y-1 items-center">
+      <span className="logo-lift inline-flex -translate-y-1 items-center">
         <SoloCoinWordmark height={24} hoverOnly />
       </span>
       {role !== "creator" && <span className="rounded-md bg-ui-sunken px-1.5 py-0.5 text-[11px] font-semibold tracking-[0.04em] text-ui-muted uppercase">{ROLE_LABEL[role]}</span>}

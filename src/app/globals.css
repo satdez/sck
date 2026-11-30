@@ -825,6 +825,8 @@ button.tile:active {
 @media (max-width: 767px) {
   :root[data-ui-skin="vault"] { --bar-h: 45px; }
   [data-ui-skin="vault"] .bar-row { height: 44px; }
+  /* in the slim bar the wordmark (l ascender to baseline) sits dead centre: 10px above and below */
+  [data-ui-skin="vault"] .bar-row .logo-lift { translate: none; }
 }
 .notch-cut {
   --c: 10px;
