@@ -108,9 +108,10 @@ function FluidHero({ d }: { d: HeroData }) {
 
 /* ───────── Glass (ClickUp) ───────── */
 
-const QUAD = ["var(--q-a)", "var(--q-b)", "var(--q-c)", "var(--q-d)"];
+/** Pipeline steps in one ink, stepping down in strength — no accent colours. */
+const SHADE = ["var(--ui-ink)", "color-mix(in oklab, var(--ui-ink) 55%, transparent)", "color-mix(in oklab, var(--ui-ink) 28%, transparent)", "color-mix(in oklab, var(--ui-ink) 14%, transparent)"];
 
-/** Four frosted tiles, one per quad colour, then the deal pipeline striped in the same four. */
+/** Four frosted tiles, then the deal pipeline as one ink in steps. */
 function QuadHero({ d }: { d: HeroData }) {
   const tiles = [
     { k: "Paid to you", v: <CountUp value={d.paid} />, Icon: Wallet },
@@ -123,9 +124,9 @@ function QuadHero({ d }: { d: HeroData }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t, i) => (
-          <div key={t.k} className="ui-card quad-tile relative min-w-0 overflow-hidden rounded-2xl border border-ui-line bg-ui-panel p-4" style={{ ["--q" as string]: QUAD[i] }}>
-            <span className="grid size-9 place-items-center rounded-xl" style={{ background: `color-mix(in oklab, ${QUAD[i]} 22%, transparent)`, color: `color-mix(in oklab, ${QUAD[i]} 70%, var(--ui-ink))` }}>
+        {tiles.map((t) => (
+          <div key={t.k} className="ui-card relative min-w-0 overflow-hidden rounded-2xl border border-ui-line bg-ui-panel p-4">
+            <span className="grid size-9 place-items-center rounded-xl text-ui-ink" style={{ background: "color-mix(in oklab, var(--ui-ink) 8%, transparent)" }}>
               <t.Icon className="size-[18px]" />
             </span>
             <p className="mt-4 text-[13px] font-semibold text-ui-muted">{t.k}</p>
@@ -137,13 +138,13 @@ function QuadHero({ d }: { d: HeroData }) {
         <div className="ui-card rounded-2xl border border-ui-line bg-ui-panel p-4">
           <div className="flex h-2.5 gap-1">
             {segs.map((s, i) => (
-              <span key={s.key} className="bar-fill h-full rounded-full" style={{ flex: s.n / total, background: QUAD[i % 4], ["--i" as string]: i }} />
+              <span key={s.key} className="bar-fill h-full rounded-full" style={{ flex: s.n / total, background: SHADE[i % 4], ["--i" as string]: i }} />
             ))}
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
             {segs.map((s, i) => (
               <span key={s.key} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ui-muted">
-                <span className="size-2 rounded-full" style={{ background: QUAD[i % 4] }} />
+                <span className="size-2 rounded-full" style={{ background: SHADE[i % 4] }} />
                 {s.label} <span className="text-ui-ink tabular-nums">{s.n}</span>
               </span>
             ))}

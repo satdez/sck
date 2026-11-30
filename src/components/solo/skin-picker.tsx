@@ -44,7 +44,7 @@ function SkinArt({ s }: { s: Skin }) {
       style={{
         background:
           s.id === "glass"
-            ? `radial-gradient(60% 60% at 0% 0%, #d37af455, transparent 70%), radial-gradient(50% 55% at 100% 10%, #f2c92d4d, transparent 70%), radial-gradient(55% 55% at 100% 100%, #ed4c6f3d, transparent 70%), radial-gradient(60% 60% at 0% 100%, #72ce854d, transparent 70%), ${a.bg}`
+            ? `radial-gradient(60% 60% at 0% 0%, rgb(0 0 0/.07), transparent 70%), radial-gradient(50% 55% at 100% 10%, rgb(0 0 0/.05), transparent 70%), radial-gradient(55% 55% at 100% 100%, rgb(0 0 0/.04), transparent 70%), radial-gradient(60% 60% at 0% 100%, rgb(0 0 0/.06), transparent 70%), ${a.bg}`
             : s.id === "invite"
               ? `radial-gradient(70% 60% at 50% 0%, #ff9a6b33, transparent 70%), ${a.bg}`
               : a.bg,

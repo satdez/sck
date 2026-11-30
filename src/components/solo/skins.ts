@@ -88,31 +88,28 @@ export const SKINS: Skin[] = [
     },
     art: { bg: "#08090a", panel: "#0f1011", ink: "#f7f8f8", accent: "#96ff43", line: "#222326" },
   },
-  // after ClickUp: four-colour light behind frosted glass panels, Plus Jakarta Sans, heavy tight headings
+  // after ClickUp: neutral black-grey, soft light behind frosted glass panels, Plus Jakarta Sans, heavy tight headings
   {
     id: "glass",
     name: "Glass",
     frame: "bar",
     nav: "pill",
     home: "quad",
-    prefs: { icons: "phosphor", iconWeight: "bold", mode: "system", tone: "koyla", accent: "#72ce85", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "phosphor", iconWeight: "bold", mode: "system", tone: "koyla", accent: "#96ff43", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
     tokens: {
-      light: { "--ui-bg": "#f6f5fa", "--ui-panel": "#ffffff", "--ui-sunken": "#efedf5", "--ui-line": "#e4e1ee", "--ui-ink": "#1f1d2b", "--ui-muted": "#6c6a7c", "--ui-accent": "#72ce85", "--ui-accent-ink": "#0f2416" },
-      dark: { "--ui-bg": "#0e0d14", "--ui-panel": "#1a1824", "--ui-sunken": "#232030", "--ui-line": "#2d2a3b", "--ui-ink": "#f4f2fa", "--ui-muted": "#9a97ab", "--ui-accent": "#72ce85", "--ui-accent-ink": "#0f2416" },
+      // softer contrast: text is an off-white / soft black, the page a lifted grey, never pure black or white
+      light: { "--ui-bg": "#efeff0", "--ui-panel": "#fbfbfb", "--ui-sunken": "#e8e8ea", "--ui-line": "#dfdfe1", "--ui-ink": "#2a2a2c", "--ui-muted": "#76767b", "--ui-accent": "#96ff43", "--ui-accent-ink": "#0b0b0b" },
+      dark: { "--ui-bg": "#151516", "--ui-panel": "#202022", "--ui-sunken": "#28282b", "--ui-line": "#313134", "--ui-ink": "#e4e4e6", "--ui-muted": "#98989d", "--ui-accent": "#96ff43", "--ui-accent-ink": "#0b0b0b" },
       any: {
-        // the quad accent: a green (money), b violet, c rose, d yellow
-        "--q-a": "#72ce85",
-        "--q-b": "#d37af4",
-        "--q-c": "#ed4c6f",
-        "--q-d": "#f2c92d",
         "--ui-font": "var(--f-jakarta), var(--f-inter), system-ui, sans-serif",
         "--font-heading": "var(--f-jakarta), var(--f-inter), system-ui, sans-serif",
-        "--ui-r": "14px",
-        "--ui-r-s": "10px",
-        "--ui-r-l": "20px",
+        // big, continuous corners (Apple's fluid language)
+        "--ui-r": "24px",
+        "--ui-r-s": "16px",
+        "--ui-r-l": "32px",
       },
     },
-    art: { bg: "#f6f5fa", panel: "#ffffff", ink: "#1f1d2b", accent: "#72ce85", line: "#e4e1ee" },
+    art: { bg: "#efeff0", panel: "#fbfbfb", ink: "#2a2a2c", accent: "#96ff43", line: "#dfdfe1" },
   },
   // after Luma: quiet white cards on soft grey, black buttons, plain text nav, a narrow column, payouts as an invite
   {

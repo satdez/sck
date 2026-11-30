@@ -57,13 +57,15 @@ export function KitTools() {
             <Card className="divide-y divide-ui-line overflow-hidden">
               {g.tools.map((t) => (
                 <Link key={t.name} href={t.href} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-ui-sunken/60">
-                  {art ? (
-                    <Contour hue={t.hue} className="size-10 shrink-0 rounded-xl">
-                      {t.icon}
-                    </Contour>
-                  ) : (
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ui-sunken text-ui-ink">{t.icon}</span>
-                  )}
+                  {/* contours bloom in on hover only (fine pointers); at rest the tile stays plain */}
+                  <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-ui-sunken text-ui-ink">
+                    {t.icon}
+                    {art && (
+                      <Contour hue={t.hue} className="absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                        {t.icon}
+                      </Contour>
+                    )}
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-semibold">{t.name}</span>
                     {/* live status, not a description: the name says what the tool is */}

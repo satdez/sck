@@ -74,9 +74,9 @@ export function ChatScreen({ viewer }: { viewer: "creator" | "brand" }) {
             art ? (
               // a pane of refracting glass; the light source drifts toward the pointer
               <div className="grid flex-1 place-items-center p-8">
-                <div className="flex w-full max-w-[420px] flex-col items-center gap-4 text-center">
+                <div className="flex w-full max-w-[260px] flex-col items-center gap-4 text-center">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#060508] shadow-[0_0_0_1px_var(--ui-line)]">
-                    <ShaderArt kind="prism" className="absolute inset-0 size-full" />
+                    <ShaderArt kind="prism" className="absolute inset-0 size-full opacity-70" />
                   </div>
                   <div>
                     <p className="font-semibold">Pick a chat</p>

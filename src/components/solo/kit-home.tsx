@@ -39,15 +39,7 @@ export function KitHome() {
       <div className="flex flex-col gap-8">
         {/* the kit leads: Home is where you open your tools. Money lives on Payouts. */}
         <div className="enter flex flex-col gap-5" style={{ ["--i" as string]: 0 }}>
-          {art ? (
-            // ribbons stream in from the right edge and dissolve into the page before they reach the title
-            <div className="relative -mx-4 flex h-[118px] items-end overflow-hidden px-4 pb-1 sm:mx-0 sm:h-[136px] sm:rounded-2xl sm:px-0">
-              <ShaderArt kind="ribbons" flip surface="--ui-bg" className="kit-ribbons absolute top-0 right-0 h-full w-full sm:w-[78%]" />
-              <h1 className="ui-title relative font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
-            </div>
-          ) : (
-            <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
-          )}
+          <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
           <KitTools />
         </div>
 
@@ -72,7 +64,7 @@ export function KitHome() {
               {todo.length === 0 ? (
                 art ? (
                   <div className="burst-host flex items-center gap-3 py-2 pr-5 pl-2">
-                    <Burst size={84} />
+                    <Burst size={56} />
                     <p className="text-sm text-ui-muted">You&apos;re all caught up.</p>
                   </div>
                 ) : (
@@ -109,9 +101,8 @@ export function KitHome() {
             <div className="pro-card relative overflow-hidden rounded-2xl border border-ui-line bg-[#0b0b0b] p-5 text-white">
               {art && (
                 <>
-                  <ShaderArt kind="reeded" className="absolute inset-0 size-full" />
-                  {/* the light moves; a scrim on the text side keeps the copy readable whatever frame it's on */}
-                  <span aria-hidden className="absolute inset-0 bg-[linear-gradient(100deg,rgb(0_0_0/0.72),rgb(0_0_0/0.4)_50%,transparent_80%)]" />
+                  {/* a quiet sliver of fluted glass at the far edge, well clear of the copy */}
+                  <ShaderArt kind="reeded" className="absolute inset-y-0 right-0 h-full w-[38%] opacity-25 [mask-image:linear-gradient(90deg,transparent,#000_75%)]" />
                 </>
               )}
               <p className="display relative max-w-[24ch] font-heading text-[22px] leading-tight font-semibold tracking-tight">

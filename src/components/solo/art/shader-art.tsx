@@ -38,14 +38,14 @@ export function ShaderArt({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
-  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const host = ref.current;
     if (!host) return;
     // a fresh canvas per run: a released context can't be revived, and StrictMode runs effects twice in dev
     const canvas = document.createElement("canvas");
-    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    // the fade-in lives on the canvas, so an opacity on the host (how quiet a placement is) still applies
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 900ms cubic-bezier(0.23,1,0.32,1)";
     host.appendChild(canvas);
     // failure is reported after the effect, not during it
     const fail = () => {
@@ -138,7 +138,7 @@ export function ShaderArt({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (first) {
         first = false;
-        setShown(true);
+        canvas.style.opacity = "1";
       }
     };
     const loop = (now: number) => {
@@ -203,5 +203,5 @@ export function ShaderArt({
   }, [kind, surface, flip, seed, pointer]);
 
   if (failed) return <div aria-hidden className={className} style={{ ...style, background: FALLBACK[kind], transform: flip ? "scaleX(-1)" : undefined }} />;
-  return <div ref={ref} aria-hidden className={`art-canvas ${shown ? "is-shown" : ""} ${className}`} style={style} />;
+  return <div ref={ref} aria-hidden className={`art-canvas ${className}`} style={style} />;
 }

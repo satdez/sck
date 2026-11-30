@@ -803,6 +803,9 @@ button.tile:active {
 
 /* Light theme: brand lime glows off white, so the app-bar wordmark (letters and coin) steps down a shade. */
 :root[data-ui-dark="false"] .solo-wm { filter: brightness(0.78) saturate(1.3); }
+/* Vault: the wordmark goes mono, solid ink (black on light, white on dark); the bolt stays a cut-out. */
+:root[data-ui-skin="vault"] .solo-wm { filter: brightness(0) invert(1); }
+:root[data-ui-skin="vault"][data-ui-dark="false"] .solo-wm { filter: brightness(0); }
 
 
 /* ───────────────── App themes (skins) ─────────────────
@@ -849,7 +852,7 @@ button.tile:active {
 }
 [data-ui-skin="vault"] .ui-btn--ghost:active,
 [data-ui-skin="vault"] .pop--ghost:active { box-shadow: inset 0 0 0 1px var(--ui-ink); }
-/* the money card: a slow sheen crosses it every 6s, like light on brushed metal */
+/* the money card: a faint corner glow, no moving sheen */
 .vault-card::before {
   content: "";
   position: absolute;
@@ -858,22 +861,6 @@ button.tile:active {
     radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--ui-ink) 7%, transparent), transparent 60%),
     linear-gradient(180deg, color-mix(in oklab, var(--ui-ink) 3%, transparent), transparent);
   pointer-events: none;
-}
-.vault-card::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  bottom: -50%;
-  left: -30%;
-  width: 22%;
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ui-ink) 9%, transparent), transparent);
-  transform: skewX(-20deg) translateX(-200%);
-  animation: vault-sheen 6s var(--ease-in-out) 1.2s infinite;
-  pointer-events: none;
-}
-@keyframes vault-sheen {
-  0% { transform: skewX(-20deg) translateX(-200%); }
-  35%, 100% { transform: skewX(-20deg) translateX(780%); }
 }
 
 /* ── Fluid: Family. Borderless cards on soft shadow, presses squish then overshoot. ── */
@@ -895,7 +882,7 @@ button.tile:active {
 [data-ui-skin="precision"] .ui-title { font-size: 24px; letter-spacing: -0.02em; }
 [data-ui-skin="precision"] .ui-btn { border-radius: var(--ui-r-s) !important; }
 
-/* ── Glass: ClickUp. Four colours of light sit far behind the app; panels are frosted glass over them. ── */
+/* ── Glass: ClickUp. Soft neutral light sits far behind the app; panels are frosted glass over it. ── */
 [data-ui-skin="glass"] .app { isolation: isolate; }
 [data-ui-skin="glass"] .app::before {
   content: "";
@@ -904,10 +891,10 @@ button.tile:active {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(42% 38% at 6% 4%, color-mix(in oklab, var(--q-b) 30%, transparent), transparent 72%),
-    radial-gradient(36% 34% at 96% 10%, color-mix(in oklab, var(--q-d) 26%, transparent), transparent 72%),
-    radial-gradient(38% 36% at 92% 94%, color-mix(in oklab, var(--q-c) 20%, transparent), transparent 72%),
-    radial-gradient(44% 40% at 4% 96%, color-mix(in oklab, var(--q-a) 26%, transparent), transparent 72%);
+    radial-gradient(42% 38% at 6% 4%, color-mix(in oklab, var(--ui-ink) 9%, transparent), transparent 72%),
+    radial-gradient(36% 34% at 96% 10%, color-mix(in oklab, var(--ui-ink) 6%, transparent), transparent 72%),
+    radial-gradient(38% 36% at 92% 94%, color-mix(in oklab, var(--ui-ink) 5%, transparent), transparent 72%),
+    radial-gradient(44% 40% at 4% 96%, color-mix(in oklab, var(--ui-ink) 7%, transparent), transparent 72%);
 }
 [data-ui-skin="glass"][data-ui-dark="true"] .app::before { opacity: 0.55; }
 [data-ui-skin="glass"] :is(.ui-card, .skin-bar) {
@@ -915,13 +902,17 @@ button.tile:active {
   -webkit-backdrop-filter: blur(22px) saturate(1.7);
   backdrop-filter: blur(22px) saturate(1.7);
   border-color: color-mix(in oklab, var(--ui-ink) 7%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 10px 30px -16px rgb(44 24 90 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 10px 30px -16px rgb(0 0 0 / 0.18);
 }
 [data-ui-skin="glass"][data-ui-dark="true"] :is(.ui-card, .skin-bar) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 10px 30px -16px rgb(0 0 0 / 0.6);
 }
 [data-ui-skin="glass"] .skin-bar { box-shadow: none; }
+/* Apple-style fluid corners: big radii, capsule buttons, continuous (squircle) curves where supported */
+[data-ui-skin="glass"] .ui-card { border-radius: var(--ui-r) !important; }
+[data-ui-skin="glass"] :is(.ui-btn, .ui-cta) { border-radius: 999px !important; }
 @supports (corner-shape: squircle) {
+  [data-ui-skin="glass"] .ui-card { corner-shape: superellipse(1.8); border-radius: calc(var(--ui-r) * 1.25) !important; }
   /* the message box: a continuous curve that holds as it grows taller */
   [data-ui-skin="glass"] .ui-field { corner-shape: squircle; border-radius: 26px !important; }
   [data-ui-skin="glass"] .ui-sq { corner-shape: squircle; }
@@ -929,17 +920,6 @@ button.tile:active {
 [data-ui-skin="glass"] .ui-title { font-weight: 800; letter-spacing: -0.035em; }
 [data-ui-skin="glass"] .ui-eyebrow { text-transform: none; letter-spacing: -0.005em; font-size: 13px; font-weight: 700; }
 [data-ui-skin="glass"] :is(h1, h2, h3):not(.portfolio *) { font-weight: 800; letter-spacing: -0.03em; }
-[data-ui-skin="glass"] .ui-cta { box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--q-a) 80%, transparent); }
-/* each money tile carries its colour as a soft light in its corner */
-.quad-tile::before {
-  content: "";
-  position: absolute;
-  inset: -40% -40% auto auto;
-  width: 80%;
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--q) 28%, transparent), transparent);
-  pointer-events: none;
-}
 
 /* ── Invite: Luma. Soft grey page, white cards with a hairline, one warm glow at the top, a narrow column. ── */
 [data-ui-skin="invite"] .app { isolation: isolate; }
@@ -970,10 +950,6 @@ button.tile:active {
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .vault-card::after { display: none; }
-}
-
 /* Tailwind compiles `font-heading` to a literal stack, so the theme's heading face (inline --font-heading)
    only reached h1/h2. Route the utility through the variable whenever a theme sets one. */
 [data-ui-skin]:not([data-ui-skin="studio"]) .font-heading:not(.portfolio *) { font-family: var(--font-heading); }
@@ -997,9 +973,8 @@ html[data-ui-motion="reduced"] .escrow-hatch { animation: none; }
    so nothing here runs then. Every animation is transform/opacity (or a registered property) and stops for
    reduced motion. */
 
-/* shader canvases fade in on their first frame */
-.art-canvas { display: block; opacity: 0; transition: opacity 900ms var(--ease-out); }
-.art-canvas.is-shown { opacity: 1; }
+/* shader hosts: the canvas inside fades itself in on its first frame (shader-art.tsx) */
+.art-canvas { display: block; }
 
 /* Burst: entrance (scale/rotate/translate) and idle loops (transform) live on different properties */
 .burst { overflow: visible; }
@@ -1064,19 +1039,11 @@ html[data-ui-dark="true"] .contour { box-shadow:
 @media (prefers-reduced-motion: reduce) {
   .burst-star, .burst-shoot, .burst-pill { animation: none; scale: 1; rotate: 0deg; translate: 0 0; opacity: 1; }
   .burst-spin, .burst-breathe { animation: none; }
-  .art-canvas, .contour { transition: none; }
+  .art-canvas canvas, .contour { transition: none !important; }
 }
 html[data-ui-motion="reduced"] :is(.burst-star, .burst-shoot, .burst-pill) { animation: none !important; scale: 1; rotate: 0deg; translate: 0 0; opacity: 1; }
 html[data-ui-motion="reduced"] :is(.burst-spin, .burst-breathe) { animation: none !important; }
 .contour.contour-lg { --ring: 4.5px; }
 @media (hover: hover) and (pointer: fine) {
   .group:hover .contour.contour-lg { --ring: 6px; }
-}
-/* Kit home banner: ribbons fade out leftward before the title; on phones they also lift clear of it */
-.kit-ribbons { mask-image: linear-gradient(90deg, transparent, #000 35%); }
-@media (max-width: 639px) {
-  .kit-ribbons {
-    mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, #000 45%, transparent 72%);
-    mask-composite: intersect;
-  }
 }

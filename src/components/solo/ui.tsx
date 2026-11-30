@@ -150,7 +150,7 @@ export function Empty({ icon, title, body }: { icon: ReactNode; title: string; b
   const art = useArtOn();
   return (
     <div className="burst-host flex flex-col items-center gap-2 px-6 py-12 text-center">
-      {art ? <Burst size={104} className="-my-3" /> : <span className="grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>}
+      {art ? <Burst size={64} className="-my-1.5" /> : <span className="grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>}
       <p className="font-semibold">{title}</p>
       <p className="max-w-[32ch] text-sm text-pretty text-ui-muted">{body}</p>
     </div>
