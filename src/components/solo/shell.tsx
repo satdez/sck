@@ -139,13 +139,12 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
           <LiveDot square />
           <SlugTicker slug={creator.slug} className="text-[10.5px] font-semibold tracking-[0.16em] uppercase" domain="text-ui-muted" />
         </Link>
-        <Link {...edit} className="pop pop--solid notch-mono relative grid size-7 shrink-0 place-items-center">
-          <PenLine className="size-[18px]" />
-        </Link>
-        {/* your profile lives in the notch too, so the whole bar is one piece (the bar's own avatar hides on phones) */}
-        <Link href="/kit/profile" aria-label="Your profile" className="ui-press relative shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={creator.avatar} alt="" className="size-7 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--ui-line)]" />
+        {/* Edit: its bottom-right is cut at 45° like the notch's foot; the 3px NeoPOP edge is stacked drop-shadows
+            so it follows the cut (a box-shadow can't) */}
+        <Link {...edit} className="notch-edit relative size-7 shrink-0">
+          <span className="notch-edit__face notch-mono grid size-full place-items-center bg-ui-ink text-ui-bg">
+            <PenLine className="size-[18px]" />
+          </span>
         </Link>
       </div>
     );

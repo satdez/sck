@@ -823,6 +823,9 @@ button.tile:active {
 }
 .notch-cut--in { --c: 9.4px; }
 .notch-rim--cut { padding: 0; -webkit-mask: none; mask: none; }
+.notch-edit { filter: drop-shadow(1px 1px 0 var(--pop-edge)) drop-shadow(1px 1px 0 var(--pop-edge)) drop-shadow(1px 1px 0 var(--pop-edge)); transition: transform 120ms ease-in-out, filter 120ms ease-in-out; }
+.notch-edit:active { transform: translate(3px, 3px); filter: none; }
+.notch-edit__face { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
 @keyframes notch-rim {
   from { background-position: 0% 0; }
   to { background-position: 100% 0; }
