@@ -7,8 +7,11 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { ArrowUpRight, ChevronRight } from "@/components/icons";
 import { agreedBrief, dealMoney, fanNet, inr, settled } from "@/lib/solo/money";
+import { STAGE_LABEL } from "@/lib/solo/stages";
 import { useSolo } from "@/lib/solo/store";
+import type { Stage } from "@/lib/solo/types";
 import { AppShell } from "./shell";
+import { SkinHero } from "./money-heroes";
 import { useSkin } from "./skins";
 import { VerifiedSeal } from "./verified-seal";
 import { BrandMark, Btn, Card, Chip, CreatorMark, SectionTitle } from "./ui";
@@ -52,10 +55,12 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
   const payoutsHere = role === "creator" && skin.id === "vault";
   const threads = useSolo((s) => s.threads);
   const orders = useSolo((s) => s.orders);
-  const payout = (stages: string[]) =>
-    threads.filter((t) => stages.includes(t.stage)).reduce((n, t) => n + dealMoney(agreedBrief(t)!.budget, creator.plan).payout, 0);
-  const paidTotal = payout(["paid"]) + orders.filter(settled).reduce((n, o) => n + fanNet(o, creator.plan), 0);
-  const escrowTotal = payout(["production", "review", "approved", "live", "dispute"]);
+  const brands = useSolo((s) => s.brands);
+  const HELD: Stage[] = ["production", "review", "approved", "live", "dispute"];
+  const owed = (t: (typeof threads)[number]) => dealMoney(agreedBrief(t)!.budget, creator.plan).payout;
+  const held = threads.filter((t) => HELD.includes(t.stage));
+  const paidTotal = threads.filter((t) => t.stage === "paid").reduce((n, t) => n + owed(t), 0) + orders.filter(settled).reduce((n, o) => n + fanNet(o, creator.plan), 0);
+  const escrowTotal = held.reduce((n, t) => n + owed(t), 0);
 
   const signOut = () => {
     toast("Signed out", { description: "See you soon." });
@@ -110,12 +115,39 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
         )}
 
         {payoutsHere && (
-          <Group title="Payouts" className="md:hidden">
-            <Row label="Paid to you" value={<span className="tabular-nums">{inr(paidTotal)}</span>} />
-            <Row label="In escrow" value={<span className="tabular-nums">{inr(escrowTotal)}</span>} />
-            <Row label="Paid to" value={<span className="font-mono">{creator.payoutTo}</span>} />
-            <Row label="History and invoices" value="All payouts" href="/kit/payouts" />
-          </Group>
+          // the Payouts page's own money card (pixel vault, total, escrow bar, UPI), then what's coming next
+          <section className="flex flex-col gap-2.5 md:hidden">
+            <SectionTitle>Payouts</SectionTitle>
+            {skin.home !== "today" && (
+              <SkinHero
+                kind={skin.home}
+                d={{
+                  paid: paidTotal,
+                  escrow: escrowTotal,
+                  active: threads.filter((t) => !["paid", "declined", "cancelled", "chat"].includes(t.stage)).length,
+                  payoutTo: creator.payoutTo,
+                  stages: threads.reduce<Partial<Record<Stage, number>>>((m, t) => ((m[t.stage] = (m[t.stage] ?? 0) + 1), m), {}),
+                }}
+              />
+            )}
+            <Card className="divide-y divide-ui-line overflow-hidden">
+              {held.length > 0 && <p className="px-4 pt-3 pb-2 text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Coming up</p>}
+                {held.slice(0, 2).map((t) => {
+                  const b = brands.find((x) => x.id === t.brandId)!;
+                  return (
+                    <div key={t.id} className="flex items-center gap-3 px-4 py-3">
+                      <BrandMark brand={b} size={34} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[14px] font-semibold">{b.name}</p>
+                        <p className="text-[12.5px] text-ui-muted">{STAGE_LABEL[t.stage]}</p>
+                      </div>
+                      <span className="font-semibold tabular-nums">{inr(owed(t))}</span>
+                    </div>
+                  );
+                })}
+              <Row label="History and invoices" value="All payouts" href="/kit/payouts" />
+            </Card>
+          </section>
         )}
 
         <Group title="App">
