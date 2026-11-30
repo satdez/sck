@@ -1412,3 +1412,20 @@ html[data-kb] .kb-hide { display: none !important; }
   --ui-r-l: 16px;
 }
 .lp-drift { height: calc(100lvh + var(--lp-drift)); }
+
+/* ── dropdowns: the native arrow hugs the right edge; draw our own chevron set in from it,
+   in the text colour so it follows every theme (light, dark, skins) ── */
+select.ed-input:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, color-mix(in oklab, currentColor 65%, transparent) 50%),
+    linear-gradient(135deg, color-mix(in oklab, currentColor 65%, transparent) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 15px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select.ed-input:not([multiple]):disabled { cursor: default; }

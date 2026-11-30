@@ -220,17 +220,17 @@ function Identity({ role }: { role: Role }) {
   const brand = useSolo((s) => s.brands.find((b) => b.id === s.brandSelf));
   if (role === "creator")
     return (
-      <span className="flex items-center gap-2.5">
+      <Link href="/kit/profile" aria-label="Your profile" className="ui-press flex items-center gap-2.5 rounded-full">
         <span className="hidden text-right leading-tight sm:block">
           <span className="block text-[13px] font-semibold whitespace-nowrap">{creator.name}</span>
           <span className="block text-[11px] text-ui-muted">{creator.plan === "pro" ? "Pro" : "Free plan"}</span>
         </span>
         <CreatorMark name={creator.name} src={creator.avatar} size={34} />
-      </span>
+      </Link>
     );
   if (role === "brand" && brand)
     return (
-      <span className="flex items-center gap-2.5">
+      <Link href="/brand/profile" aria-label="Your profile" className="ui-press flex items-center gap-2.5 rounded-full">
         <span className="hidden text-right leading-tight sm:block">
           <span className="flex items-center justify-end gap-1 text-[13px] font-semibold">
             {brand.name} <VerifiedBadge v={brand.verification} compact />
@@ -238,7 +238,7 @@ function Identity({ role }: { role: Role }) {
           <span className="block text-[11px] text-ui-muted">{brand.contact}</span>
         </span>
         <BrandMark brand={brand} size={34} />
-      </span>
+      </Link>
     );
   return (
     <span className="flex items-center gap-2 text-[13px] font-semibold">
