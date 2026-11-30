@@ -21,6 +21,7 @@ import {
   Coffee as PhCoffee,
   DownloadSimple as PhDownload,
   FileText as PhFileText,
+  Globe as PhGlobe,
   House as PhHouse,
   Lightning as PhLightning,
   LockSimple as PhLock,
@@ -53,6 +54,7 @@ import {
   Download as IoDownload,
   EditPencil as IoPencil,
   Flash as IoFlash,
+  Globe as IoGlobe,
   HalfMoon as IoMoon,
   HomeSimple as IoHome,
   Lock as IoLock,
@@ -83,6 +85,7 @@ import {
   Coffee as LuCoffee,
   Download as LuDownload,
   FileText as LuFileText,
+  Globe as LuGlobe,
   Home as LuHome,
   Inbox as LuInbox,
   Landmark as LuLandmark,
@@ -188,6 +191,7 @@ export const ICONS = {
   Coffee: [LuCoffee, PhCoffee, IoCoffee],
   Download: [LuDownload, PhDownload, IoDownload],
   FileText: [LuFileText, PhFileText, IoPage],
+  Globe: [LuGlobe, PhGlobe, IoGlobe],
   Home: [LuHome, PhHouse, IoHome],
   Inbox: [LuInbox, PhTray, IoInbox],
   Landmark: [LuLandmark, PhBank, IoBank],
@@ -220,6 +224,7 @@ export const ChevronUp = make("ChevronUp", ICONS.ChevronUp);
 export const Coffee = make("Coffee", ICONS.Coffee);
 export const Download = make("Download", ICONS.Download);
 export const FileText = make("FileText", ICONS.FileText);
+export const Globe = make("Globe", ICONS.Globe);
 export const Home = make("Home", ICONS.Home);
 export const Inbox = make("Inbox", ICONS.Inbox);
 export const Landmark = make("Landmark", ICONS.Landmark);

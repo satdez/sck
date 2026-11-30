@@ -133,6 +133,11 @@ export interface Palette {
 
 const NEUTRALS = ["--ui-bg", "--ui-panel", "--ui-sunken", "--ui-line", "--ui-ink", "--ui-muted"] as const;
 
+/** Solo green, #96ff43, as an OKLCH hue: the solid step lands exactly on the brand lime. Green palettes are always this, never another green. */
+const SOLO_GREEN: Hue = { h: 134.67, c: 0.2357, l: 0.9023 };
+/** palettes that were renamed, so a saved choice carries over */
+const LEGACY: Record<string, string> = { forest: "solo", mint: "solo", jade: "solo" };
+
 // The first palette of each theme is the theme as designed. Hues are OKLCH degrees; `l` is the solid step's lightness.
 export const PALETTES: Record<SkinId, Palette[]> = {
   studio: [
@@ -147,13 +152,13 @@ export const PALETTES: Record<SkinId, Palette[]> = {
     { id: "gold", name: "Gold", hue: { h: 85, c: 0.11, l: 0.78 }, tint: 0.008 },
     { id: "oxblood", name: "Oxblood", hue: { h: 25, c: 0.15, l: 0.58 }, tint: 0.012 },
     { id: "midnight", name: "Midnight", hue: { h: 265, c: 0.11, l: 0.76 }, tint: 0.014 },
-    { id: "jade", name: "Jade", hue: { h: 165, c: 0.11, l: 0.76 }, tint: 0.01 },
+    { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
   ],
   fluid: [
     { id: "mono", name: "Mono" },
     { id: "blush", name: "Blush", hue: { h: 5, c: 0.17, l: 0.68 }, tint: 0.012 },
     { id: "sky", name: "Sky", hue: { h: 255, c: 0.16, l: 0.64 }, tint: 0.012 },
-    { id: "mint", name: "Mint", hue: { h: 160, c: 0.14, l: 0.74 }, tint: 0.01 },
+    { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
     { id: "lilac", name: "Lilac", hue: { h: 295, c: 0.17, l: 0.66 }, tint: 0.012 },
   ],
   // Glass keeps its neutral greys (the frost depends on them); only the accent family changes
@@ -169,7 +174,7 @@ export const PALETTES: Record<SkinId, Palette[]> = {
     { id: "peach", name: "Peach" },
     { id: "rose", name: "Rose", hue: { h: 0, c: 0.17, l: 0.66 }, tint: 0.006 },
     { id: "ocean", name: "Ocean", hue: { h: 250, c: 0.15, l: 0.62 }, tint: 0.006 },
-    { id: "forest", name: "Forest", hue: { h: 155, c: 0.12, l: 0.62 }, tint: 0.006 },
+    { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
     { id: "dusk", name: "Dusk", hue: { h: 290, c: 0.16, l: 0.62 }, tint: 0.006 },
   ],
 };
@@ -177,7 +182,8 @@ export const PALETTES: Record<SkinId, Palette[]> = {
 export const palettesFor = (skin: string) => PALETTES[skinById(skin).id];
 export const paletteById = (skin: string, id: string | undefined) => {
   const list = palettesFor(skin);
-  return list.find((p) => p.id === id) ?? list[0];
+  const want = id && LEGACY[id] ? LEGACY[id] : id;
+  return list.find((p) => p.id === want) ?? list[0];
 };
 
 /** The bolt coin's face and rim, from the palette's hue (the default palettes keep the coin's original lime stops). */
@@ -218,7 +224,8 @@ export function skinTokens(id: string, dark: boolean, palette?: string, base: To
       "--ui-lip": s.lip,
       "--ui-brand": s.brand,
       "--ui-brand-ink": readableInk(s.brand),
-      ...coinStops(p.hue),
+      // Solo green keeps the coin's original hand-tuned lime stops
+      ...(p.hue === SOLO_GREEN ? {} : coinStops(p.hue)),
     });
     if (skin.id === "invite") out["--glow"] = s.solid;
   } else if (p.tokens && out["--ui-accent"]) {

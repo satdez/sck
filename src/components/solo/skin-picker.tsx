@@ -3,8 +3,7 @@
 import { haptic } from "@/lib/haptics";
 import { Check } from "../icons";
 import type { UiPrefsApi } from "../editor/use-ui-prefs";
-import { toneById, toneTokens } from "../editor/prefs";
-import { palettesFor, skinArt, SKINS, skinTokens, type Skin } from "./skins";
+import { skinArt, SKINS, skinTokens, type Skin } from "./skins";
 
 /** A small drawing of each theme's layout: where navigation lives and the kind of surfaces it uses. */
 function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
@@ -117,53 +116,6 @@ export function SkinPicker({ api }: { api: UiPrefsApi }) {
           );
         })}
       </div>
-      <PalettePicker api={api} skin={current} />
     </section>
-  );
-}
-
-/** Colour variations of the chosen theme. Each chip shows the page, a card on it and the accent, in the current mode. */
-function PalettePicker({ api, skin }: { api: UiPrefsApi; skin: Skin }) {
-  const { prefs, patch, dark } = api;
-  const list = palettesFor(skin.id);
-  const current = list.find((p) => p.id === prefs.palette) ?? list[0];
-
-  return (
-    <div className="flex flex-col gap-2 pt-1">
-      <h3 className="text-[13px] font-medium text-ui-muted">
-        {skin.name} palette
-      </h3>
-      <div role="radiogroup" aria-label={`${skin.name} palette`} className="flex flex-wrap gap-2">
-        {list.map((p, i) => {
-          const on = p.id === current.id;
-          const base = toneTokens(toneById(skin.prefs.tone ?? "solo"), dark, skin.prefs.accent ?? null);
-          const t = { ...base, ...skinTokens(skin.id, dark, p.id, base) };
-          return (
-            <button
-              key={p.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => {
-                haptic("pick");
-                patch({ palette: i === 0 ? "" : p.id });
-              }}
-              className={`ui-press flex items-center gap-2.5 rounded-[14px] bg-ui-panel py-1.5 pr-3.5 pl-1.5 text-[13px] font-semibold ${on ? "shadow-[inset_0_0_0_2px_var(--ui-ink)]" : "shadow-[inset_0_0_0_1px_var(--ui-line)] hover:shadow-[inset_0_0_0_1px_var(--ui-ink)]"}`}
-            >
-              {/* page → card → accent, nested so the swatch reads like the theme itself */}
-              <span
-                aria-hidden
-                className="relative flex size-8 items-end justify-end overflow-hidden rounded-[9px] p-1"
-                style={{ background: t["--ui-bg"], boxShadow: `inset 0 0 0 1px ${t["--ui-line"]}` }}
-              >
-                <span className="absolute top-1 left-1 h-3 w-4 rounded-[3px]" style={{ background: t["--ui-panel"], boxShadow: `0 0 0 1px ${t["--ui-line"]}` }} />
-                <span className="relative size-3 rounded-full" style={{ background: t["--ui-accent"], boxShadow: `0 0 0 1.5px ${t["--ui-bg"]}` }} />
-              </span>
-              {p.name}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }

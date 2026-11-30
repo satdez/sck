@@ -1,19 +1,21 @@
 "use client";
 
-import { Building2, Home, Inbox, Landmark, MessageCircleReply, ShieldCheck, ShoppingBag, Wallet, Briefcase } from "@/components/icons";
+import { Building2, Home, Inbox, Landmark, MessageCircleReply, PenLine, ShieldCheck, ShoppingBag, Wallet, Briefcase } from "@/components/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { useSolo } from "@/lib/solo/store";
 import type { Role } from "@/lib/solo/types";
-import { SoloCoinWordmark, SoloLinkMark } from "../solo-logo";
+import { SoloCoinWordmark } from "../solo-logo";
 import { ChromePrefs } from "./chrome";
 import { RoleSwitch } from "./role-switch";
-import { useSkin, type NavLook } from "./skins";
+import { useSkin, type NavLook, type Skin } from "./skins";
 import { BrandMark, CreatorMark, VerifiedBadge } from "./ui";
 
-type NavItem = { href: string; label: string; icon: typeof Home; badge?: number; short?: string; desktopOnly?: boolean };
+/** anim: the icon's own move when its tab turns active on the phone tab bar, Vault theme only (see .tab-ico in globals.css) */
+type TabAnim = "hop" | "drop" | "rock" | "swing" | "flip" | "pop";
+type NavItem = { href: string; label: string; icon: typeof Home; badge?: number; short?: string; desktopOnly?: boolean; anim?: TabAnim };
 
 function useNav(role: Role): NavItem[] {
   const unreadCreator = useSolo((s) => s.threads.reduce((n, t) => n + (t.unread.creator > 0 ? 1 : 0), 0));
@@ -24,17 +26,17 @@ function useNav(role: Role): NavItem[] {
   );
   if (role === "creator")
     return [
-      { href: "/kit", label: "Home", icon: Home },
-      { href: "/inbox", label: "Inbox", icon: Inbox, badge: unreadCreator },
-      { href: "/kit/deals", label: "Deals", icon: Briefcase },
-      { href: "/kit/store", label: "Store", icon: ShoppingBag, badge: storeTodo },
-      { href: "/kit/payouts", label: "Payouts", icon: Wallet },
+      { href: "/kit", label: "Home", icon: Home, anim: "hop" },
+      { href: "/inbox", label: "Inbox", icon: Inbox, badge: unreadCreator, anim: "drop" },
+      { href: "/kit/deals", label: "Deals", icon: Briefcase, anim: "rock" },
+      { href: "/kit/store", label: "Store", icon: ShoppingBag, badge: storeTodo, anim: "swing" },
+      { href: "/kit/payouts", label: "Payouts", icon: Wallet, anim: "flip" },
       { href: "/kit/dm", label: "Automation", short: "DMs", icon: MessageCircleReply, desktopOnly: true },
     ];
   if (role === "brand")
     return [
-      { href: "/brand", label: "Chats", icon: Inbox, badge: unreadBrand },
-      { href: "/brand/verify", label: "Verification", icon: ShieldCheck },
+      { href: "/brand", label: "Chats", icon: Inbox, badge: unreadBrand, anim: "drop" },
+      { href: "/brand/verify", label: "Verification", icon: ShieldCheck, anim: "pop" },
     ];
   return [{ href: "/admin", label: "Queues", icon: Landmark, badge: adminQueue }];
 }
@@ -69,20 +71,122 @@ function PageButton() {
         aria-label="Edit your sck.bio page"
         className="ui-press inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-ui-accent px-2 text-[13px] font-semibold whitespace-nowrap text-ui-accent-ink hover:brightness-[1.04] lg:px-3"
       >
-        <SoloLinkMark className="size-4" />
+        <PenLine className="size-4" />
         <span className="hidden lg:inline">Edit page</span>
       </Link>
     </span>
   );
 }
 
+/** The notch's ticker: two copies side by side, the track slides by exactly one copy. */
+function SlugTicker({ slug, className = "", domain = "", prefix = false }: { slug: string; className?: string; domain?: string; prefix?: boolean }) {
+  return (
+    <span className="notch-marquee relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+      <span className={`notch-marquee__track flex w-max whitespace-nowrap ${className}`}>
+        {[0, 1].map((i) => (
+          <span key={i} aria-hidden={i === 1 || undefined} className="pr-8">
+            {prefix ? (
+              <>
+                <span className={domain}>sck.bio/</span>
+                {slug}
+              </>
+            ) : (
+              <>
+                {slug}
+                <span className={domain}>.sck.bio</span>
+              </>
+            )}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function LiveDot({ color = "#22c55e", square }: { color?: string; square?: boolean }) {
+  const r = square ? "" : "rounded-full";
+  return (
+    <span className="relative flex size-2 shrink-0">
+      <span className={`absolute inset-0 animate-ping opacity-60 [animation-duration:2.4s] ${r}`} style={{ background: color }} />
+      <span className={`relative size-2 ${r}`} style={{ background: color }} />
+    </span>
+  );
+}
+
 /**
- * Phones: the page link and Edit live in a notch hanging from the top edge,
- * between the logo and your avatar, with concave ears where it meets the bar.
+ * Phones: the page link and Edit sit between the logo and your avatar. Each theme builds it its own way:
+ *  studio  a black notch hanging from the top edge, concave ears, a brushed-metal rim, lime Edit
+ *  vault   a NeoPOP tag: square, hairline ink edge, a 3px extrusion, tracked caps, pop Edit button
+ *  fluid   a Dynamic Island: a black capsule floating in the bar, round Edit
+ *  glass   a frosted capsule with a lit top edge, squircle accent Edit
+ *  invite  a quiet hairline chip with your avatar and the address, black Edit (Luma's event link)
  */
-function MobileNotch() {
+function MobileNotch({ skin }: { skin: Skin["id"] }) {
   const creator = useSolo((s) => s.creator);
-  // the ear: a square whose corner is cut by a circle, so the notch flows into the top edge
+  const page = { href: `/${creator.slug}`, target: "_blank", title: "Open your live page" } as const;
+  const edit = { href: "/editor", "aria-label": "Edit your sck.bio page" } as const;
+
+  if (skin === "vault")
+    return (
+      <div className="relative mx-3 flex h-[42px] min-w-0 flex-1 items-center gap-2.5 self-start rounded-b-[14px] bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
+        {/* hangs from the top edge: straight sides, rounded foot, a brushed-metal hairline fading out toward the bar */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-b-[14px] [mask-image:linear-gradient(180deg,transparent_5%,#000_60%)]">
+          <span className="notch-rim absolute inset-0 rounded-b-[14px] !opacity-40" />
+        </span>
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2.5">
+          <LiveDot square />
+          <SlugTicker slug={creator.slug} className="text-[10.5px] font-semibold tracking-[0.16em] uppercase" domain="text-ui-muted" />
+        </Link>
+        <Link {...edit} className="pop pop--solid notch-mono grid size-7 shrink-0 place-items-center rounded-br-[8px]!">
+          <PenLine className="size-[18px]" />
+        </Link>
+      </div>
+    );
+
+  if (skin === "fluid")
+    return (
+      <div className="mx-3 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-black pr-1 pl-3.5 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_8px_20px_-10px_rgb(0_0_0/0.5)] md:hidden">
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+          <LiveDot />
+          <SlugTicker slug={creator.slug} className="text-[12.5px] font-semibold tracking-[-0.01em]" domain="font-medium text-white/45" />
+        </Link>
+        <Link {...edit} className="ui-press grid size-8 shrink-0 place-items-center rounded-full bg-white text-black">
+          <PenLine className="size-4" />
+        </Link>
+      </div>
+    );
+
+  if (skin === "glass")
+    return (
+      <div className="ui-sq mx-3 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[16px] border border-[color-mix(in_oklab,var(--ui-ink)_9%,transparent)] bg-[color-mix(in_oklab,var(--ui-panel)_55%,transparent)] pr-1 pl-3 text-ui-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_8px_24px_-14px_rgb(0_0_0/0.5)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+          <LiveDot color="var(--ui-accent)" />
+          <SlugTicker slug={creator.slug} className="text-[12.5px] font-bold tracking-[-0.02em]" domain="font-medium text-ui-muted" />
+        </Link>
+        <Link {...edit} className="ui-press ui-sq grid h-8 w-9 shrink-0 place-items-center rounded-[12px] bg-ui-accent text-ui-accent-ink">
+          <PenLine className="size-4" />
+        </Link>
+      </div>
+    );
+
+  if (skin === "invite")
+    return (
+      <div className="mx-3 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-ui-line bg-ui-panel pr-1 pl-1 text-ui-ink md:hidden">
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="relative shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={creator.avatar} alt="" className="size-7 rounded-full object-cover" />
+            <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full shadow-[0_0_0_2px_var(--ui-panel)]" style={{ background: "var(--glow)" }} />
+          </span>
+          <SlugTicker slug={creator.slug} prefix className="text-[13px] font-medium" domain="text-ui-muted" />
+        </Link>
+        <Link {...edit} className="ui-press inline-flex h-7 shrink-0 items-center rounded-full bg-ui-accent px-3 text-[12.5px] font-semibold text-ui-accent-ink">
+          Edit
+        </Link>
+      </div>
+    );
+
+  // studio: the ear is a square whose corner is cut by a circle, so the notch flows into the top edge
   const ear = (side: "left" | "right") => (
     <span
       aria-hidden
@@ -98,25 +202,12 @@ function MobileNotch() {
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-b-[20px] [mask-image:linear-gradient(180deg,transparent_10%,#000_70%)]">
         <span className="notch-rim absolute inset-0 rounded-b-[20px]" />
       </span>
-      <Link href={`/${creator.slug}`} target="_blank" title="Open your live page" className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="relative flex size-2 shrink-0">
-          <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e]/60 [animation-duration:2.4s]" />
-          <span className="relative size-2 rounded-full bg-[#22c55e]" />
-        </span>
-        {/* a slow, endless ticker: two copies side by side, the track slides by exactly one copy */}
-        <span className="notch-marquee relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-          <span className="notch-marquee__track flex w-max text-[12px] font-semibold tracking-[-0.01em] whitespace-nowrap">
-            {[0, 1].map((i) => (
-              <span key={i} aria-hidden={i === 1 || undefined} className="pr-8">
-                {creator.slug}
-                <span className="font-medium text-white/50">.sck.bio</span>
-              </span>
-            ))}
-          </span>
-        </span>
+      <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+        <LiveDot />
+        <SlugTicker slug={creator.slug} className="text-[12px] font-semibold tracking-[-0.01em]" domain="font-medium text-white/50" />
       </Link>
-      <Link href="/editor" aria-label="Edit your sck.bio page" className="ui-press grid size-8 shrink-0 place-items-center rounded-[12px] bg-ui-brand text-[var(--ui-brand-ink,#000)]">
-        <SoloLinkMark className="size-4" />
+      <Link {...edit} className="ui-press grid size-8 shrink-0 place-items-center rounded-[12px] bg-ui-brand text-[var(--ui-brand-ink,#000)]">
+        <PenLine className="size-4" />
       </Link>
     </div>
   );
@@ -242,29 +333,43 @@ function HomeLogo({ role }: { role: Role }) {
     <Link href={role === "creator" ? "/kit" : role === "brand" ? "/brand" : "/admin"} aria-label="Solo home" className="ui-press flex shrink-0 items-center gap-2.5">
       {/* optical centre: the letters' x-height sits in the lower 70% of the box, so lift it */}
       <span className="inline-flex -translate-y-1 items-center">
-        <SoloCoinWordmark height={24} />
+        <SoloCoinWordmark height={24} hoverOnly />
       </span>
       {role !== "creator" && <span className="rounded-md bg-ui-sunken px-1.5 py-0.5 text-[11px] font-semibold tracking-[0.04em] text-ui-muted uppercase">{ROLE_LABEL[role]}</span>}
     </Link>
   );
 }
 
-/** Phones (every frame but the dock): classic bottom tabs. */
+/**
+ * Phones (every frame but the dock): bottom tabs. The active tab sits in a soft glow and its icon
+ * plays its own little move (house hops, tray drops, bag swings...) each time it turns active;
+ * the key swap remounts the icon so the CSS animation replays.
+ */
 function BottomTabs({ nav, path }: { nav: NavItem[]; path: string }) {
   if (nav.length < 2) return null;
   return (
-    <nav className="skin-tabs fixed inset-x-0 bottom-0 z-30 border-t border-ui-line bg-ui-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+    <nav className="kb-hide skin-tabs fixed inset-x-0 bottom-0 z-30 border-t border-ui-line bg-ui-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <div className="mx-auto flex max-w-md">
         {nav.filter((n) => !n.desktopOnly).map((n) => {
           const active = isActive(path, n.href);
           const Icon = n.icon;
           return (
-            <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`relative flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold ${active ? "text-ui-ink" : "text-ui-muted"}`}>
+            <Link
+              key={n.href}
+              href={n.href}
+              aria-current={active ? "page" : undefined}
+              className={`tab-glow relative flex h-[58px] flex-1 flex-col items-center justify-center gap-1 text-[10.5px] font-semibold ${active ? "text-ui-ink" : "text-ui-muted"}`}
+            >
+              {/* Studio's brushed-metal line over the active tab; hidden in every other skin */}
+              {active && <motion.span layoutId="solo-tab-line" aria-hidden className="tab-line" transition={{ type: "spring", bounce: 0.2, duration: 0.45 }} />}
               <span className="relative">
-                <Icon className="size-[21px]" strokeWidth={active ? 2.3 : 1.8} />
+                {/* glow + per-icon move are Vault and Studio only (globals.css scopes .tab-glow/.tab-ico to them) */}
+                <span key={active ? "on" : "off"} data-anim={active ? n.anim ?? "pop" : undefined} className="tab-ico block">
+                  <Icon className="size-[21px]" strokeWidth={active ? 2.3 : 1.8} />
+                </span>
                 {!!n.badge && <span className="absolute -top-1 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-ui-accent px-1 text-[9px] font-bold text-ui-accent-ink">{n.badge}</span>}
               </span>
-              {n.short ?? n.label}
+              <span className="relative">{n.short ?? n.label}</span>
             </Link>
           );
         })}
@@ -280,7 +385,7 @@ function BottomTabs({ nav, path }: { nav: NavItem[]; path: string }) {
 function Dock({ nav, path }: { nav: NavItem[]; path: string }) {
   if (nav.length < 2) return null;
   return (
-    <nav aria-label="Sections" className="pointer-events-none fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 flex justify-center px-3">
+    <nav aria-label="Sections" className="kb-hide pointer-events-none fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 flex justify-center px-3">
       <div className="dock pointer-events-auto flex items-center gap-0.5 rounded-full bg-ui-panel/85 p-1.5 backdrop-blur-xl">
         {nav.map((n) => {
           const active = isActive(path, n.href);
@@ -338,10 +443,10 @@ export function SoloFrame({ children }: { children: ReactNode }) {
     return (
       <div className="app flex min-h-dvh flex-col bg-ui-bg text-ui-ink">
         <ChromePrefs />
-        <header className="ed-top sticky top-0 z-30 bg-ui-bg/80 backdrop-blur-xl">
+        <header className="ed-top kb-hide-md sticky top-0 z-30 bg-ui-bg/80 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-0 px-3 sm:px-5 md:gap-4">
             <HomeLogo role={role} />
-            {role === "creator" && <MobileNotch />}
+            {role === "creator" && <MobileNotch skin={skin.id} />}
             {right}
           </div>
         </header>
@@ -355,11 +460,11 @@ export function SoloFrame({ children }: { children: ReactNode }) {
     <div className="app flex min-h-dvh flex-col bg-ui-bg text-ui-ink">
       <ChromePrefs />
       {/* top bar: same build as the editor's (h-14 panel bar, Solo × Creator Kit lockup, sliding nav) */}
-      <header className="ed-top skin-bar sticky top-0 z-30 border-b border-ui-line bg-ui-panel/90 backdrop-blur-xl">
+      <header className="ed-top kb-hide-md skin-bar sticky top-0 z-30 border-b border-ui-line bg-ui-panel/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-0 px-3 sm:px-5 md:gap-4">
           <HomeLogo role={role} />
           <BarNav nav={nav} path={path} look={skin.nav} />
-          {role === "creator" && <MobileNotch />}
+          {role === "creator" && <MobileNotch skin={skin.id} />}
           {right}
         </div>
       </header>

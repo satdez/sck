@@ -39,7 +39,7 @@ export function SoloLogo({ height = 20, color = BRAND, className }: { height?: n
  * "solo" with its first o as the live bolt coin (CoinO): tossed on load, every 4 to 5 s, and on tap.
  * Phones use it in the app bar instead of the full Creator Kit lockup.
  */
-export function SoloCoinWordmark({ height = 22 }: { height?: number }) {
+export function SoloCoinWordmark({ height = 22, hoverOnly = false }: { height?: number; hoverOnly?: boolean }) {
   const width = (height * 162) / 69;
   return (
     <span role="img" aria-label="Solo" className="solo-wm relative inline-block" style={{ width, height }}>
@@ -57,7 +57,7 @@ export function SoloCoinWordmark({ height = 22 }: { height?: number }) {
         className="absolute [&_.coin-o]:!m-0 [&_.coin-o]:!block [&_.coin-o]:!size-full"
         style={{ left: `${(43 / 162) * 100}%`, top: `${(19 / 69) * 100}%`, width: `${(51 / 162) * 100}%`, height: `${(50 / 69) * 100}%` }}
       >
-        <CoinO />
+        <CoinO hoverOnly={hoverOnly} />
       </span>
     </span>
   );

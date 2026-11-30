@@ -177,7 +177,8 @@ export function MessageItem({
   switch (m.kind) {
     case "text":
       body = (
-        <div className={`max-w-[min(78%,420px)] rounded-2xl px-3.5 py-2.5 text-[14.5px] leading-snug text-pretty ${mine ? "rounded-br-[6px] bg-ui-ink text-ui-bg" : "rounded-bl-[6px] bg-ui-panel shadow-[0_0_0_1px_var(--ui-line)]"}`}>
+        // .msg draws the bubble and its pointer per theme (globals.css); not rounded-2xl, which the app resets to all-equal corners
+        <div className={`msg max-w-[min(78%,420px)] px-3.5 py-2.5 text-[14.5px] leading-snug text-pretty ${mine ? "msg--mine bg-ui-ink text-ui-bg" : "msg--them bg-ui-panel"}`}>
           {m.text}
           {m.auto && <span className={`mt-1 block text-[11px] font-semibold ${mine ? "text-ui-bg/60" : "text-ui-muted"}`}>Auto-reply</span>}
         </div>

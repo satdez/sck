@@ -1,10 +1,9 @@
 "use client";
 
-import { BarChart3, CalendarDays, ChevronRight, Coffee, FileText, MessageCircleReply, Package, PenLine, PhoneCall, Zap } from "@/components/icons";
+import { BarChart3, CalendarDays, ChevronRight, Coffee, FileText, Globe, MessageCircleReply, Package, PenLine, PhoneCall, Zap } from "@/components/icons";
 import Link from "next/link";
 import { fanNet, fmtSlot, inr, settled } from "@/lib/solo/money";
 import { useSolo } from "@/lib/solo/store";
-import { SoloLinkMark } from "../solo-logo";
 import { Contour, type ContourHue } from "./art/contour";
 import { useArtOn } from "./skins";
 import { Card } from "./ui";
@@ -26,7 +25,7 @@ export function KitTools() {
     {
       title: "Your page and reach",
       tools: [
-        { name: "sck.bio page", hue: "moss", body: "Your portfolio with a Reach out button", icon: <SoloLinkMark className="size-5" />, href: "/editor", meta: `${s.creator.slug}.sck.bio` },
+        { name: "sck.bio page", hue: "moss", body: "Your portfolio with a Reach out button", icon: icon(Globe), href: "/editor", meta: `${s.creator.slug}.sck.bio` },
         { name: "DM automation", hue: "ocean", body: "Auto-reply to comments and story replies", icon: icon(MessageCircleReply), href: "/kit/dm", meta: `${dmSent.toLocaleString("en-IN")} sent` },
       ],
     },

@@ -14,6 +14,28 @@ const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-densit
  * Set them on the Solo Preferences page (opened from the role dial); the editor reads the same saved prefs.
  */
 export function ChromePrefs() {
+  // phones: while a text field has focus the keyboard is up, so mark <html> and let CSS clear the chrome away
+  useEffect(() => {
+    const root = document.documentElement;
+    const isField = (el: Element | null) => !!el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "range", "file"].includes((el as HTMLInputElement).type)));
+    let t: ReturnType<typeof setTimeout>;
+    const sync = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (isField(document.activeElement) && window.matchMedia("(pointer: coarse)").matches) root.setAttribute("data-kb", "");
+        else root.removeAttribute("data-kb");
+      }, 30);
+    };
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
+      root.removeAttribute("data-kb");
+    };
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
