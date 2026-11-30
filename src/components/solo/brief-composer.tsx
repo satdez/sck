@@ -95,21 +95,21 @@ export function BriefComposer({
                       type="button"
                       aria-label={p}
                       onClick={() => setItem(i, { platform: p, kind: KINDS[p][0] })}
-                      className={`grid size-8 place-items-center rounded-lg transition-colors ${it.platform === p ? "bg-ui-ink text-ui-bg" : "text-ui-muted"}`}
+                      className={`grid size-10 place-items-center rounded-lg transition-colors sm:size-9 ${it.platform === p ? "bg-ui-ink text-ui-bg" : "text-ui-muted"}`}
                     >
                       <PlatformGlyph platform={p} />
                     </button>
                   ))}
                 </div>
-                <select className={`${fieldCls} h-9 w-auto py-0`} value={it.kind} onChange={(e) => setItem(i, { kind: e.target.value })}>
+                <select className={`${fieldCls} h-11 min-w-0 flex-1 py-0 leading-normal sm:h-10 sm:w-auto sm:flex-none`} value={it.kind} onChange={(e) => setItem(i, { kind: e.target.value })}>
                   {KINDS[it.platform].map((k) => (
                     <option key={k}>{k}</option>
                   ))}
                 </select>
               </div>
               <div className="flex min-w-0 flex-1 gap-2">
-                <input className={`${fieldCls} h-9 min-w-0 py-0`} value={it.detail} placeholder="Length, format, notes" onChange={(e) => setItem(i, { detail: e.target.value })} />
-                <button type="button" aria-label="Remove deliverable" onClick={() => set("items", d.items.filter((_, j) => j !== i))} className="grid size-9 shrink-0 place-items-center rounded-lg text-ui-muted hover:bg-ui-panel hover:text-ui-ink">
+                <input className={`${fieldCls} h-11 min-w-0 py-0 leading-normal sm:h-10`} value={it.detail} placeholder="Length, format, notes" onChange={(e) => setItem(i, { detail: e.target.value })} />
+                <button type="button" aria-label="Remove deliverable" onClick={() => set("items", d.items.filter((_, j) => j !== i))} className="grid size-11 shrink-0 place-items-center rounded-lg text-ui-muted hover:bg-ui-panel sm:size-10 hover:text-ui-ink">
                   <X className="size-4" />
                 </button>
               </div>
