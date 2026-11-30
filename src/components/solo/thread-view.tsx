@@ -55,6 +55,20 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
     if (el) el.scrollTop = el.scrollHeight;
   }, [thread.messages.length, thread.id]);
 
+  // when the keyboard opens the list gets shorter; keep the latest message showing if it was
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let h = el.clientHeight;
+    const ro = new ResizeObserver(() => {
+      const atBottom = el.scrollHeight - el.scrollTop - h < 48;
+      h = el.clientHeight;
+      if (atBottom) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // PRD: nudge to the app after the creator's first funded deal, once
   const [nudge, setNudge] = useState(false);
   useEffect(() => {

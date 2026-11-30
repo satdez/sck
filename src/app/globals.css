@@ -1266,7 +1266,15 @@ html[data-ui-motion="reduced"] :is(.burst-spin, .burst-breathe) { animation: non
 html[data-kb] .kb-hide { display: none !important; }
 @media (max-width: 767px) {
   html[data-kb] .kb-hide-md { display: none !important; }
-  html[data-kb] .chat-frame { height: 100dvh !important; }
+  /* pinned to the visible area above the keyboard, so the header and messages stay put */
+  html[data-kb] .chat-frame {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--vvt, 0px);
+    z-index: 40;
+    height: var(--vvh, 100dvh) !important;
+    background: var(--ui-bg);
+  }
 }
 
 /* ── landing: sky hero ── */

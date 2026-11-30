@@ -28,10 +28,25 @@ export function ChromePrefs() {
     };
     document.addEventListener("focusin", sync);
     document.addEventListener("focusout", sync);
+    // the keyboard only shrinks the *visual* viewport (dvh stays full height and the browser scrolls
+    // the page up to reveal the field), so publish its real size and offset for the chat to pin to
+    const vv = window.visualViewport;
+    const track = () => {
+      if (!vv) return;
+      root.style.setProperty("--vvh", `${vv.height}px`);
+      root.style.setProperty("--vvt", `${vv.offsetTop}px`);
+    };
+    track();
+    vv?.addEventListener("resize", track);
+    vv?.addEventListener("scroll", track);
     return () => {
       clearTimeout(t);
       document.removeEventListener("focusin", sync);
       document.removeEventListener("focusout", sync);
+      vv?.removeEventListener("resize", track);
+      vv?.removeEventListener("scroll", track);
+      root.style.removeProperty("--vvh");
+      root.style.removeProperty("--vvt");
       root.removeAttribute("data-kb");
     };
   }, []);
