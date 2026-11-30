@@ -128,20 +128,22 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
 
   if (skin === "vault")
     return (
-      <div className="relative mr-0 ml-3 flex h-[42px] min-w-0 flex-1 items-center gap-2 self-start rounded-b-[14px] bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
-        {/* hangs from the top edge: straight sides, rounded foot, a brushed-metal hairline fading out toward the bar */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-b-[14px] [mask-image:linear-gradient(180deg,transparent_5%,#000_60%)]">
-          <span className="notch-rim absolute inset-0 rounded-b-[14px] !opacity-40" />
+      <div className="notch-cut relative mr-0 ml-3 flex h-[42px] min-w-0 flex-1 items-center gap-2 self-start bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
+        {/* hangs from the top edge: straight sides, a 45° cut at each foot corner, a brushed-metal hairline fading
+            out toward the bar. The rim is a chamfered sheet with an inner chamfered fill, leaving a 1px edge. */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_5%,#000_60%)]">
+          <span className="notch-rim notch-rim--cut notch-cut absolute inset-0 !opacity-40" />
+          <span className="notch-cut notch-cut--in absolute inset-x-px top-0 bottom-px bg-ui-bg" />
         </span>
-        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2.5">
+        <Link {...page} className="relative flex min-w-0 flex-1 items-center gap-2.5">
           <LiveDot square />
           <SlugTicker slug={creator.slug} className="text-[10.5px] font-semibold tracking-[0.16em] uppercase" domain="text-ui-muted" />
         </Link>
-        <Link {...edit} className="pop pop--solid notch-mono grid size-7 shrink-0 place-items-center">
+        <Link {...edit} className="pop pop--solid notch-mono relative grid size-7 shrink-0 place-items-center">
           <PenLine className="size-[18px]" />
         </Link>
         {/* your profile lives in the notch too, so the whole bar is one piece (the bar's own avatar hides on phones) */}
-        <Link href="/kit/profile" aria-label="Your profile" className="ui-press shrink-0">
+        <Link href="/kit/profile" aria-label="Your profile" className="ui-press relative shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={creator.avatar} alt="" className="size-7 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--ui-line)]" />
         </Link>

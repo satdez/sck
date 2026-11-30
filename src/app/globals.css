@@ -815,6 +815,14 @@ button.tile:active {
   opacity: 0.55;
   animation: notch-rim 9s ease-in-out infinite alternate;
 }
+/* Vault notch: a 45° cut at both foot corners instead of a curve. The inner fill's cut is ~0.6px smaller so the
+   hairline stays 1px thick along the diagonal (1px inset x (2 - √2)). */
+.notch-cut {
+  --c: 10px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+}
+.notch-cut--in { --c: 9.4px; }
+.notch-rim--cut { padding: 0; -webkit-mask: none; mask: none; }
 @keyframes notch-rim {
   from { background-position: 0% 0; }
   to { background-position: 100% 0; }
