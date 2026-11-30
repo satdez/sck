@@ -128,7 +128,7 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
 
   if (skin === "vault")
     return (
-      <div className="notch-cut relative mr-0 ml-3 flex h-[34px] min-w-0 flex-1 items-center gap-2 self-start bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
+      <div className="notch-cut relative mr-0 ml-3 flex h-10 min-w-0 flex-1 items-center gap-2 self-start bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
         {/* hangs from the top edge: straight sides, a 45° cut at each foot corner, a brushed-metal hairline fading
             out toward the bar. The rim is a chamfered sheet with an inner chamfered fill, leaving a 1px edge. */}
         <span aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,transparent_5%,#000_60%)]">
@@ -141,9 +141,9 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
         </Link>
         {/* Edit: its bottom-right is cut at 45° like the notch's foot; the 3px NeoPOP edge is stacked drop-shadows
             so it follows the cut (a box-shadow can't) */}
-        <Link {...edit} className="notch-edit relative size-6 shrink-0">
+        <Link {...edit} className="notch-edit relative size-7 shrink-0">
           <span className="notch-edit__face notch-mono grid size-full place-items-center bg-ui-ink text-ui-bg">
-            <PenLine className="size-[15px]" />
+            <PenLine className="size-[18px]" />
           </span>
         </Link>
       </div>
