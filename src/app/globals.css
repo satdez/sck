@@ -934,7 +934,7 @@ button.tile:active {
    Tokens come in as inline vars; these rules change materials: edges, shadows, type, texture. */
 
 /* Vault: paper grain (an SVG turbulence tile, ~5% ink) */
-[data-ui-skin="vault"] .app {
+[data-ui-skin="vault"] .app:not(.lp) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* Serif is a display face only: page titles (h1) and explicitly large `.display` text, never small UI type.
@@ -1003,7 +1003,7 @@ button.tile:active {
 
 /* ── Glass: ClickUp. Soft neutral light sits far behind the app; panels are frosted glass over it. ── */
 [data-ui-skin="glass"] .app { isolation: isolate; }
-[data-ui-skin="glass"] .app::before {
+[data-ui-skin="glass"] .app:not(.lp)::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -1015,7 +1015,7 @@ button.tile:active {
     radial-gradient(38% 36% at 92% 94%, color-mix(in oklab, var(--ui-ink) 5%, transparent), transparent 72%),
     radial-gradient(44% 40% at 4% 96%, color-mix(in oklab, var(--ui-ink) 7%, transparent), transparent 72%);
 }
-[data-ui-skin="glass"][data-ui-dark="true"] .app::before { opacity: 0.55; }
+[data-ui-skin="glass"][data-ui-dark="true"] .app:not(.lp)::before { opacity: 0.55; }
 [data-ui-skin="glass"] :is(.ui-card, .skin-bar) {
   background: color-mix(in oklab, var(--ui-panel) 60%, transparent) !important;
   -webkit-backdrop-filter: blur(22px) saturate(1.7);
@@ -1042,7 +1042,7 @@ button.tile:active {
 
 /* ── Invite: Luma. Soft grey page, white cards with a hairline, one warm glow at the top, a narrow column. ── */
 [data-ui-skin="invite"] .app { isolation: isolate; }
-[data-ui-skin="invite"] .app::before {
+[data-ui-skin="invite"] .app:not(.lp)::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -1051,7 +1051,7 @@ button.tile:active {
   pointer-events: none;
   background: radial-gradient(60% 100% at 50% 0%, color-mix(in oklab, var(--glow) 16%, transparent), transparent 70%);
 }
-[data-ui-skin="invite"][data-ui-dark="true"] .app::before { opacity: 0.6; }
+[data-ui-skin="invite"][data-ui-dark="true"] .app:not(.lp)::before { opacity: 0.6; }
 [data-ui-skin="invite"] .skin-bar { background: transparent !important; border-color: transparent; }
 [data-ui-skin="invite"] main.max-w-6xl { max-width: 60rem; }
 [data-ui-skin="invite"] .ui-card { box-shadow: 0 1px 2px rgb(0 0 0 / 0.03); }
@@ -1268,3 +1268,133 @@ html[data-kb] .kb-hide { display: none !important; }
   html[data-kb] .kb-hide-md { display: none !important; }
   html[data-kb] .chat-frame { height: 100dvh !important; }
 }
+
+/* ── landing: sky hero ── */
+/* matches the sky image (public/landing/sky.webp) so the page reads the same while it loads */
+.lp-sky {
+  background:
+    linear-gradient(180deg, #0e6aa8 0%, #2c84bd 40%, #8cbbd8 70%, #e9eef2 82%, #f4f1ee 100%);
+}
+.lp-title { text-shadow: 0 2px 28px rgb(14 60 120 / 0.22); }
+.lp-sub { text-shadow: 0 1px 14px rgb(14 60 120 / 0.25); }
+/* floating creator faces: each its own shape (masks from face-shapes.ts), white rim, sky-tinted shadow */
+.lp-face { filter: drop-shadow(0 10px 14px rgb(16 52 96 / 0.3)); }
+.lp-shape {
+  -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+  mask: var(--mask) center / 100% 100% no-repeat;
+}
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.lp-float { animation: lp-float 6.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) {
+  .lp-float { animation: none; }
+}
+/* same box, size and position as the sky <Image> (cover, bottom), so it lines up exactly; only the bottom band shows */
+.lp-clouds {
+  background-image: url(/landing/sky.webp);
+  background-size: cover;
+  background-position: bottom;
+  -webkit-mask-image: linear-gradient(transparent calc(100% - 380px), #000 calc(100% - 210px));
+  mask-image: linear-gradient(transparent calc(100% - 380px), #000 calc(100% - 210px));
+}
+
+/* ── claim moment (landing → editor): the white claim pill opens to fill the screen, settling on the editor's background ── */
+.claim-veil {
+  background: #fff;
+  color: var(--ui-ink);
+  transition:
+    clip-path 640ms cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 420ms ease 140ms;
+}
+.claim-veil[data-open] { background: var(--ui-bg); }
+/* hidden only until the veil opens; the entrances fill `backwards` so no transform/filter lingers afterwards
+   (a leftover blur(0px) layer made Chrome paint the OTP boxes as a grey block) */
+.claim-veil:not([data-open]) :is(.claim-tick, .claim-name, .claim-note) { opacity: 0; }
+.claim-veil[data-open] .claim-tick { animation: claim-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 360ms backwards; }
+.claim-veil[data-open] .claim-name { animation: claim-rise 520ms var(--ease-out) 200ms backwards; }
+.claim-veil[data-open] .claim-note { animation: claim-rise 480ms var(--ease-out) 460ms backwards; }
+@keyframes claim-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes claim-pop {
+  from { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .claim-veil { transition: opacity 200ms ease; clip-path: none !important; background: var(--ui-bg); }
+  .claim-veil[data-open] :is(.claim-tick, .claim-name, .claim-note) { animation: none; }
+}
+/* sign-in step inside the claim moment */
+.claim-step { animation: claim-rise 420ms var(--ease-out) backwards; }
+.peer:focus ~ span .otp-box[data-active] { box-shadow: inset 0 0 0 1.5px var(--ui-ink), 0 0 0 4px color-mix(in oklab, var(--ui-accent) 45%, transparent); }
+.otp-box { transition: box-shadow 150ms ease, background-color 200ms ease, color 200ms ease; }
+.claim-ok .otp-box { background: #96ff43; color: #0b0b0b; box-shadow: inset 0 0 0 1px rgb(55 113 15 / 0.35); }
+@media (prefers-reduced-motion: reduce) {
+  .claim-step { animation: none; }
+}
+
+/* night: when the app theme is dark (html[data-ui-dark], from Preferences), or before that's applied, when the device is */
+.lp-night { display: none; }
+:root[data-ui-dark="true"] .lp :is(.lp-day) { display: none; }
+:root[data-ui-dark="true"] .lp .lp-night { display: block; }
+:root[data-ui-dark="true"] .lp .lp-sky { background: linear-gradient(180deg, #0a1426 0%, #13233f 45%, #2a3d5c 72%, #4f6b8f 84%, #1d2f4d 100%); }
+:root[data-ui-dark="true"] .lp .lp-clouds { background-image: url(/landing/sky-night.webp); }
+:root[data-ui-dark="true"] .lp :is(.lp-title, .lp-sub) { text-shadow: 0 2px 24px rgb(0 0 0 / 0.35); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ui-dark]) .lp .lp-day { display: none; }
+  :root:not([data-ui-dark]) .lp .lp-night { display: block; }
+  :root:not([data-ui-dark]) .lp .lp-sky { background: linear-gradient(180deg, #0a1426 0%, #13233f 45%, #2a3d5c 72%, #4f6b8f 84%, #1d2f4d 100%); }
+  :root:not([data-ui-dark]) .lp .lp-clouds { background-image: url(/landing/sky-night.webp); }
+  :root:not([data-ui-dark]) .lp :is(.lp-title, .lp-sub) { text-shadow: 0 2px 24px rgb(0 0 0 / 0.35); }
+}
+
+/* ── landing parallax: CSS scroll-driven (no JS, runs off the main thread). Each layer moves at its own rate as the
+   page scrolls over the pinned sky; `translate` is used so it composes with the entrance/float `transform`
+   animations. Unsupported browsers just scroll normally. ── */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp :is(.lp-drift, .lp-copy, .lp-ph-img) {
+      animation-timeline: scroll(root);
+      animation-range: 0px 420px;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    /* far: the sky and its cloud bank drift up together, slower than the page */
+    .lp .lp-drift { animation-name: lp-px-drift; }
+    /* the copy lags a little (no fade: a half-faded claim box under the front phone read as broken) */
+    .lp .lp-copy { animation-name: lp-px-copy; animation-range: 0px 420px; }
+    /* phones: the front one climbs out of the clouds, the side ones lag and fan wider */
+    .lp .lp-ph-center .lp-ph-img { animation-name: lp-px-ph-center; animation-range: 0px 420px; }
+    .lp .lp-ph-left .lp-ph-img { animation-name: lp-px-ph-left; animation-range: 0px 420px; }
+    .lp .lp-ph-right .lp-ph-img { animation-name: lp-px-ph-right; animation-range: 0px 420px; }
+    /* faces at three depths (lp-float keeps its own transform animation; these list it too so both run) */
+    .lp .lp-z1 { animation: lp-float 6.5s ease-in-out var(--d, 0s) infinite, lp-px-z1 linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 600px; }
+    .lp .lp-z2 { animation: lp-float 6.5s ease-in-out var(--d, 0s) infinite, lp-px-z2 linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 600px; }
+    .lp .lp-z3 { animation: lp-float 6.5s ease-in-out var(--d, 0s) infinite, lp-px-z3 linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 600px; }
+  }
+}
+@keyframes lp-px-drift { to { translate: 0 calc(-1 * var(--lp-drift)); } }
+@keyframes lp-px-copy { to { translate: 0 36px; } }
+@keyframes lp-px-ph-center { to { translate: 0 -48px; scale: 1.03; } }
+@keyframes lp-px-ph-left { to { translate: -48px 30px; rotate: -5deg; } }
+@keyframes lp-px-ph-right { to { translate: 48px 30px; rotate: 5deg; } }
+@keyframes lp-px-z1 { to { translate: 0 220px; } }
+@keyframes lp-px-z2 { to { translate: 0 -120px; } }
+@keyframes lp-px-z3 { to { translate: 0 -380px; } }
+
+/* landing phones: each image is a 380 × 720 stage with the 300 × 613 phone at (40, 40). These % recreate the old
+   720 × 760 fan: centre phone 300 wide at top 72; side phones scaled to 259 wide at top 118, pushed out 52% of a phone
+   and tilted 7° about the phone's bottom edge (90.7% down the image). */
+.lp-ph { position: absolute; left: 50%; }
+.lp-ph-img { transform-origin: 50% 90.7%; }
+.lp-ph-center { z-index: 1; top: 4.21%; width: 52.78%; translate: -50% 0; }
+.lp-ph-left, .lp-ph-right { top: 10.98%; width: 45.57%; transform-origin: 50% 90.7%; }
+.lp-ph-left { translate: calc(-50% - 41%) 0; rotate: -7deg; }
+.lp-ph-right { translate: calc(-50% + 41%) 0; rotate: 7deg; }
+
+/* the pinned sky layers are taller than the window by the drift distance, so drifting up never shows an edge */
+.lp { --lp-drift: 130px; }
+.lp-drift { height: calc(100lvh + var(--lp-drift)); }

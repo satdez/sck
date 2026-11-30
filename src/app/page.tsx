@@ -5,53 +5,128 @@ import { SAMPLE } from "@/lib/sample";
 import { CoinFavicon } from "@/components/coin-favicon";
 import { CoinO } from "@/components/coin-o";
 import { HomeLogo } from "@/components/home-logo";
+import { ChromePrefs } from "@/components/solo/chrome";
 import { ClaimForm } from "./claim-form";
+import { type FaceShape, faceMask } from "./face-shapes";
+
+// The sky (Gemini, watermark cropped): day, and night when the app theme is dark (Preferences › Light / Dark / System,
+// applied by <ChromePrefs> as html[data-ui-dark]). The CSS sky under it shows while it loads. The cloud layer
+// (.lp-clouds in globals.css) swaps with it.
+const SKY = "/landing/sky.webp";
+const SKY_NIGHT = "/landing/sky-night.webp";
+
+// Creators floating around the hero. x/y are % of the hero box; r = tilt; s = size (px); d = float phase (s);
+// z = parallax depth (1 far, drifts with the sky; 3 near, rushes past). Bigger faces sit nearer.
+const FLOATERS = [
+  { src: "/demo/people/ananya.jpg", shape: "clover", x: 10, y: 10, r: -8, s: 84, d: 0, z: 3 },
+  { src: "/demo/people/kabir.jpg", shape: "circle", x: 4, y: 52, r: 0, s: 64, d: 1.6, z: 2 },
+  { src: "/demo/people/meghna.jpg", shape: "arch", x: 17, y: 86, r: -5, s: 62, d: 3.1, z: 1 },
+  { src: "/demo/people/rohan.jpg", shape: "flower", x: 89, y: 8, r: 10, s: 78, d: 0.8, z: 2 },
+  { src: "/demo/people/tara.jpg", shape: "pill", x: 96, y: 46, r: -7, s: 74, d: 2.4, z: 3 },
+  { src: "/demo/people/vikram.jpg", shape: "cookie", x: 83, y: 84, r: 0, s: 60, d: 3.8, z: 1 },
+] satisfies { shape: FaceShape; [k: string]: unknown }[];
+
+// back to front: the side phones fan out behind the centre one
+const PHONES = [{ slot: "left" }, { slot: "right" }, { slot: "center" }] as const;
 
 export default function Home() {
   return (
-    <div className="app relative min-h-dvh overflow-x-clip bg-[#0b0b0b] text-white">
+    <div className="app lp relative isolate min-h-dvh overflow-clip text-white">
       <CoinFavicon />
-      <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 sm:px-6">
+      {/* the app theme prefs (light/dark/system, tone) apply here too, so the sky and the claim screen match the app */}
+      <ChromePrefs />
+
+      {/* ── sky ── */}
+      {/* pinned to the window and drifting up at ~30% of the scroll (the far layer of the parallax), so the page scrolls
+          over it and the phones rise out of its clouds.
+          Both skies are lazy, so the hidden one (display: none) is never fetched. */}
+      <div aria-hidden className="lp-sky lp-drift pointer-events-none fixed inset-x-0 top-0 -z-10">
+        <Image src={SKY} alt="" fill loading="lazy" sizes="100vw" className="lp-day object-cover object-bottom" />
+        <Image src={SKY_NIGHT} alt="" fill loading="lazy" sizes="100vw" className="lp-night object-cover object-bottom" />
+      </div>
+
+      <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2 sm:px-6">
         <HomeLogo />
-        {/* the whole suite (page, inbox, deals, store), not just the page editor */}
-        <Link
-          href="/kit"
-          className="ui-press group inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white/80 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] hover:text-white"
-        >
-          Open your kit
-          <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-        </Link>
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href={`/${SAMPLE.slug}`}
+            className="hidden h-10 items-center rounded-xl px-3.5 text-sm font-semibold text-white underline-offset-4 hover:underline sm:inline-flex"
+          >
+            Live example
+          </Link>
+          {/* the whole suite (page, inbox, deals, store), not just the page editor */}
+          <Link
+            href="/kit"
+            className="ui-press group inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-[#0b0b0b] shadow-[0_6px_18px_-6px_rgb(16_52_96/0.35)]"
+          >
+            Open your kit
+            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+        </nav>
       </header>
 
-      <main className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-6 pb-16 sm:px-6 lg:min-h-[calc(100dvh-88px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-6 lg:pt-0 lg:pb-10">
+      {/* bottom padding = scroll runway: you scroll down into the cloud bank, which gives the parallax room to play */}
+      <main className="relative mx-auto max-w-6xl px-5 pb-[12vh] sm:px-6 lg:pb-[20vh]">
+        {/* creators drifting around the hero (wide screens only: on phones they'd crowd the headline) */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-6 h-[560px] hidden lg:block">
+          {FLOATERS.map((f, i) => (
+            <div
+              key={f.src}
+              className="enter absolute"
+              style={{ left: `${f.x}%`, top: `${f.y}%`, ["--i" as string]: 4 + i, translate: "-50% 0" }}
+            >
+              {/* shadow on the unmasked parent (a mask would clip it); white shape = the rim, photo = same shape inset 3px */}
+              <div className={`lp-float lp-face lp-z${f.z}`} style={{ ["--d" as string]: `${-f.d}s`, rotate: `${f.r}deg` }}>
+                <div className="lp-shape bg-white p-[3px]" style={{ width: f.s, height: f.s, ["--mask" as string]: faceMask(f.shape) }}>
+                  <Image src={f.src} alt="" width={f.s * 2} height={f.s * 2} className="lp-shape block size-full object-cover" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* ── the ask ── */}
-        <section className="enter relative z-20 flex min-w-0 flex-col items-start gap-7" style={{ ["--i" as string]: 0 }}>
-          <h1 aria-label="Your work, your numbers, one link." className="max-w-[13ch] text-[clamp(2.75rem,9vw,4rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-balance xl:text-[4.5rem]">
-            Your work, your numbers, <span className="whitespace-nowrap"><CoinO />ne</span> link.
+        <section className="lp-copy relative z-10 flex flex-col items-center pt-10 text-center sm:pt-12 lg:pt-14">
+          <h1
+            aria-label="Your work, your numbers, one link."
+            className="lp-title enter max-w-[14ch] text-[clamp(2.9rem,8.4vw,5.25rem)] leading-[0.94] font-semibold tracking-[-0.045em] text-balance lg:max-w-[16ch]"
+            style={{ ["--i" as string]: 0 }}
+          >
+            Your work, your numbers, {/* one toss on load, then only on hover/tap: a constant flip pulls the eye off the headline */}
+            <span className="whitespace-nowrap"><CoinO repeat={false} />ne</span> link.
           </h1>
-          <p className="max-w-[38ch] text-[17px] leading-relaxed text-pretty text-white/60 sm:text-lg">
+          <p className="lp-sub enter mt-5 max-w-[36ch] text-[17px] leading-relaxed font-medium text-pretty text-white sm:text-lg" style={{ ["--i" as string]: 1 }}>
             The page brands check before they book you. Build it in minutes, drop it in your bio.
           </p>
-          <ClaimForm />
-          <Link href={`/${SAMPLE.slug}`} className="text-sm font-medium text-white/50 underline-offset-4 transition-colors hover:text-white hover:underline">
-            See a live example
-          </Link>
+          <div className="enter mt-8 flex w-full flex-col items-center gap-4" style={{ ["--i" as string]: 2 }}>
+            <ClaimForm tone="light" />
+            <Link
+              href={`/${SAMPLE.slug}`}
+              className="text-sm font-semibold text-white underline underline-offset-4 sm:hidden"
+            >
+              See a live example
+            </Link>
+          </div>
         </section>
 
-        {/* ── three phones: one pre-rendered image (scripts/render-hero.mjs), so phones scroll this page smoothly ── */}
-        <div className="enter -mx-5 -mt-10 -mb-12 sm:mx-auto sm:my-0 sm:w-full sm:max-w-[600px]" style={{ ["--i" as string]: 1 }}>
-          <Image
-            src="/hero-phones.webp"
-            alt="Three example creator pages on iPhones"
-            width={1440}
-            height={1520}
-            priority
-            sizes="(min-width: 1024px) 600px, (min-width: 640px) 600px, 100vw"
-            className="h-auto w-full select-none"
-            draggable={false}
-          />
+        {/* ── three phones rising out of the clouds: separate pre-rendered images (scripts/render-hero.mjs), so each
+            gets its own parallax. Positions recreate the old 720 × 760 fan stage, in % (.lp-ph-* in globals.css). ── */}
+        <div
+          role="img"
+          aria-label="Three example creator pages on iPhones"
+          className="lp-phones enter relative left-1/2 z-10 -mt-2 aspect-[720/760] w-[min(118vw,640px)] -translate-x-1/2 sm:mt-2"
+          style={{ ["--i" as string]: 3 }}
+        >
+          {PHONES.map((p) => (
+            <div key={p.slot} className={`lp-ph lp-ph-${p.slot}`}>
+              <Image src={`/hero/phone-${p.slot}.webp`} alt="" width={760} height={1440} priority sizes="(min-width: 640px) 340px, 60vw" className="lp-ph-img h-auto w-full select-none" draggable={false} />
+            </div>
+          ))}
         </div>
       </main>
+
+      {/* the same sky again, in front of the phones but masked to its cloud bank, so the phones rise out of the clouds */}
+      <div aria-hidden className="lp-clouds lp-drift pointer-events-none fixed inset-x-0 top-0 z-10" />
     </div>
   );
 }

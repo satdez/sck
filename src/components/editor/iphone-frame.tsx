@@ -53,7 +53,7 @@ export function IPhoneFrame({ children, barBg, barInk, still }: Props) {
             width: DEVICE_W,
             height: DEVICE_H,
             transform: `scale(${scale})`,
-            filter: "drop-shadow(0 30px 50px rgb(0 0 0 / 0.45))",
+            filter: "var(--phone-shadow, drop-shadow(0 30px 50px rgb(0 0 0 / 0.45)))",
           }}
         >
           {/* display (under the artwork) */}

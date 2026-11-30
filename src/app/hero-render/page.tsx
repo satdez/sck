@@ -7,9 +7,9 @@ import { SAMPLE } from "@/lib/sample";
 import { getPreset, presetTheme, resolveTheme } from "@/lib/themes";
 
 /**
- * Development-only stage for the landing page's phone image.
- * `node scripts/render-hero.mjs` screenshots this at 2x and writes public/hero-phones.webp,
- * so the landing page ships one light image instead of three live pages.
+ * Development-only stage for the landing page's phone images.
+ * `node scripts/render-hero.mjs` screenshots each phone (?phone=<preset>) at 2x into public/hero/phone-*.webp,
+ * so the landing page ships light images instead of three live pages.
  */
 // local copies written by the render script (remote hosts can refuse headless Chrome)
 const local = (f: string) => existsSync(path.join(process.cwd(), "public/_render", f));
@@ -29,18 +29,29 @@ function Phone({ preset }: { preset: string }) {
   );
 }
 
-export default function HeroRender() {
+export default async function HeroRender({ searchParams }: PageProps<"/hero-render">) {
   if (process.env.NODE_ENV !== "development") notFound();
+  // ?bg=none: transparent stage (the render script passes it), so the phones sit on the landing sky
+  const sp = await searchParams;
+  const clear = sp.bg === "none";
+  const style = `nextjs-portal{display:none!important}${clear ? "html,body{background:transparent!important}.hero-stage{--phone-shadow:drop-shadow(0 18px 26px rgb(16 52 96 / 0.28))}" : ""}`;
+  // ?phone=<preset>: one upright phone on a 380 × 720 stage (40px margin for its shadow). The landing renders the
+  // three phones as separate images so each gets its own parallax; it fans the side ones itself.
+  if (typeof sp.phone === "string") {
+    return (
+      <div className="hero-stage relative h-[720px] w-[380px] overflow-hidden">
+        <style>{style}</style>
+        <div className="absolute top-[40px] left-[40px] h-[613px] w-[300px]">
+          <Phone preset={sp.phone} />
+        </div>
+      </div>
+    );
+  }
   return (
-    // 720 × 760 stage on the landing page's exact background, so the image edges vanish
-    <div className="hero-stage relative h-[760px] w-[720px] overflow-hidden bg-[#0b0b0b]">
+    // 720 × 760 stage
+    <div className={`hero-stage relative h-[760px] w-[720px] overflow-hidden ${clear ? "" : "bg-[#0b0b0b]"}`}>
       {/* keep Next's dev badge out of the screenshot */}
-      <style>{"nextjs-portal{display:none!important}"}</style>
-      <div
-        aria-hidden
-        className="absolute top-1/2 left-1/2 size-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ background: "radial-gradient(closest-side, rgb(150 255 67 / 0.16), transparent)" }}
-      />
+      <style>{style}</style>
       <div className="fan-side absolute top-[118px] left-1/2 h-[530px] w-[259px]" style={{ ["--fan" as string]: "-1" }}>
         <Phone preset="golden" />
       </div>

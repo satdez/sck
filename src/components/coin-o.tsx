@@ -8,7 +8,7 @@ const D =
   "M60.0011 13C69.942 13.0004 77.9999 21.0599 78 31.0007C77.9996 40.9413 69.9418 48.9995 60.0011 49C50.0599 49 42.0004 40.9415 42 31.0007C42.0001 21.0595 50.0597 13 60.0011 13ZM66.2782 20.6373C66.6134 20.0646 65.9242 19.5089 65.4442 19.8921L52.4058 30.3053C51.9865 30.6185 52.1476 31.2051 52.5843 31.3221L58.339 32.864L53.7238 41.3556C53.3868 41.9288 54.0776 42.4849 54.5579 42.1002L67.6259 31.6638C67.983 31.3774 67.8683 30.7967 67.4178 30.6744L61.6699 29.122L66.2782 20.6373Z";
 
 /** An inline "o" that is the Solo bolt coin: is tossed shortly after load, again every 4 to 5 seconds, and on hover or tap. Sized in em so it sits in the type. */
-export function CoinO({ hoverOnly = false }: { hoverOnly?: boolean }) {
+export function CoinO({ hoverOnly = false, repeat = true }: { hoverOnly?: boolean; /** keep tossing every 4-5s after the load toss */ repeat?: boolean }) {
   const el = useRef<HTMLSpanElement>(null);
   // unique gradient ids per coin: with fixed ids, a second logo (e.g. inside a display:none sidebar) owns the
   // gradients, and `url(#id)` then paints nothing in the visible one
@@ -54,13 +54,13 @@ export function CoinO({ hoverOnly = false }: { hoverOnly?: boolean }) {
     replay.current = () => {
       if (performance.now() - last < COIN_MS) return; // let the current toss finish
       toss();
-      schedule(); // and push the next automatic one out
+      if (repeat) schedule(); // and push the next automatic one out
     };
     // the first toss is the load animation (CSS, 700ms delay); the next one follows 4-5s after it ends
     last = performance.now() + 700;
-    timer = window.setTimeout(schedule, 700 + COIN_MS);
+    if (repeat) timer = window.setTimeout(schedule, 700 + COIN_MS);
     return () => window.clearTimeout(timer);
-  }, [hoverOnly]);
+  }, [hoverOnly, repeat]);
 
   return (
     <span ref={el} aria-hidden className={hoverOnly ? "hl coin-o" : "hl play cg coin-o"} onPointerEnter={() => replay.current()} onClick={() => replay.current()}>
