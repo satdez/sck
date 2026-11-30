@@ -1,7 +1,118 @@
 "use client";
 
+import { Loader2, Upload } from "lucide-react";
 import { motion } from "motion/react";
-import { useId, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+
+/**
+ * Drafts live in localStorage (~5MB, shared by draft + published copy), so uploads are
+ * shrunk to a JPEG data URL. `square` crops to a centred square (avatars, logos).
+ */
+export function shrinkImage(file: File, max: number, square = false): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const ctx = c.getContext("2d")!;
+      if (square) {
+        c.width = c.height = max;
+        const r = Math.max(max / img.width, max / img.height);
+        ctx.drawImage(img, (max - img.width * r) / 2, (max - img.height * r) / 2, img.width * r, img.height * r);
+      } else {
+        const r = Math.min(1, max / Math.max(img.width, img.height));
+        c.width = Math.round(img.width * r);
+        c.height = Math.round(img.height * r);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+      }
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => reject(new Error("Couldn't read that image"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+const MAX_VIDEO = 1.5 * 1024 * 1024;
+
+function readDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error("Couldn't read that file"));
+    r.readAsDataURL(file);
+  });
+}
+
+/** Text field for a media URL with an Upload button beside it. */
+export function MediaInput({
+  id,
+  label,
+  value,
+  onChange,
+  accept = "image/*",
+  max = 1280,
+  square = false,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (url: string, kind: "image" | "video") => void;
+  accept?: string;
+  max?: number;
+  square?: boolean;
+  hint?: string;
+}) {
+  const file = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const isData = value.startsWith("data:");
+
+  async function pick(f: File | undefined) {
+    if (!f) return;
+    setError("");
+    setBusy(true);
+    try {
+      if (f.type.startsWith("video/")) {
+        if (f.size > MAX_VIDEO) throw new Error("Video is over 1.5 MB. Paste a link to it instead.");
+        onChange(await readDataUrl(f), "video");
+      } else if (f.type.startsWith("image/")) {
+        onChange(await shrinkImage(f, max, square), "image");
+      } else {
+        throw new Error("That file type isn't supported");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setBusy(false);
+      if (file.current) file.current.value = "";
+    }
+  }
+
+  return (
+    <FieldRow label={label} hint={error || hint} htmlFor={id}>
+      <div className="flex gap-2">
+        <input
+          id={id}
+          className={inputCls}
+          value={isData ? "" : value}
+          placeholder={isData ? "Uploaded file" : "Paste a link or upload"}
+          onChange={(e) => onChange(e.target.value, /\.(mp4|webm|mov)(\?|$)/i.test(e.target.value) ? "video" : "image")}
+        />
+        <button
+          type="button"
+          onClick={() => file.current?.click()}
+          disabled={busy}
+          className="ui-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-ui-line bg-ui-panel px-3 text-sm font-medium text-ui-ink hover:bg-ui-sunken disabled:opacity-60"
+        >
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
+          Upload
+        </button>
+        <input ref={file} type="file" accept={accept} className="sr-only" tabIndex={-1} onChange={(e) => pick(e.target.files?.[0])} />
+      </div>
+    </FieldRow>
+  );
+}
 
 /* Small set of editor primitives on the --ui-* tokens. */
 

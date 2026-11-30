@@ -18,7 +18,7 @@ import type { SectionItemMap, SectionType } from "@/lib/types";
  * this, so adding a new block = types.ts + one renderer + one entry here.
  */
 export type Field =
-  | { key: string; label: string; type: "text" | "url" | "textarea" | "color"; placeholder?: string; hint?: string }
+  | { key: string; label: string; type: "text" | "url" | "textarea" | "color"; placeholder?: string; hint?: string; upload?: "image" | "square" }
   | { key: string; label: string; type: "number"; placeholder?: string; hint?: string }
   | { key: string; label: string; type: "select"; options: { value: string; label: string }[]; hint?: string };
 
@@ -93,7 +93,7 @@ export const SECTION_META: { [K in SectionType]: Meta<K> } = {
     fields: [
       { key: "brand", label: "Brand", type: "text" },
       { key: "color", label: "Brand colour", type: "color" },
-      { key: "logo", label: "Logo URL (optional)", type: "url" },
+      { key: "logo", label: "Logo (optional)", type: "url", upload: "square" },
       { key: "campaign", label: "Campaign", type: "text" },
       { key: "year", label: "Year", type: "text" },
       { key: "deliverables", label: "Deliverables", type: "text", placeholder: "2 Reels · 3 Stories" },
@@ -145,7 +145,7 @@ export const SECTION_META: { [K in SectionType]: Meta<K> } = {
     fields: [
       { key: "platform", label: "Platform", type: "select", options: PLATFORMS.filter((p) => ["instagram", "youtube", "tiktok"].includes(p.value)) },
       { key: "url", label: "Post link", type: "url", hint: "Paste the public post URL. We embed it." },
-      { key: "thumbnail", label: "Cover image URL", type: "url" },
+      { key: "thumbnail", label: "Cover image", type: "url", upload: "image" },
       { key: "caption", label: "Caption", type: "text" },
       { key: "views", label: "Views", type: "number" },
     ],

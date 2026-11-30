@@ -5,7 +5,7 @@ import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react"
 import { useState } from "react";
 import type { Portfolio, Profile, Section } from "@/lib/types";
 import { SECTION_META, type Field } from "./schema";
-import { FieldRow, inputCls, PanelCard, Switch, TextInput } from "./ui";
+import { FieldRow, inputCls, MediaInput, PanelCard, Switch, TextInput } from "./ui";
 
 type Item = Record<string, string | number>;
 
@@ -26,7 +26,7 @@ function ProfileEditor({ profile, onChange }: { profile: Profile; onChange: (p: 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={profile.avatar} alt="" className="size-14 rounded-full bg-ui-sunken object-cover" />
         <div className="flex-1">
-          <TextInput id="pf-avatar" label="Photo URL" value={profile.avatar} onChange={(e) => set("avatar", e.target.value)} />
+          <MediaInput id="pf-avatar" label="Photo" value={profile.avatar} max={256} square onChange={(url) => set("avatar", url)} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -52,17 +52,15 @@ function ProfileEditor({ profile, onChange }: { profile: Profile; onChange: (p: 
         onBlur={() => set("tags", profile.tags.map((t) => t.trim()).filter(Boolean))}
       />
       <TextInput id="pf-loc" label="Location" value={profile.location} onChange={(e) => set("location", e.target.value)} />
-      <div className="grid grid-cols-[1fr_auto] items-end gap-2">
-        <TextInput
-          id="pf-banner"
-          label="Banner (image or .mp4 loop)"
-          value={profile.banner.url}
-          onChange={(e) =>
-            set("banner", { url: e.target.value, type: /\.(mp4|webm|mov)(\?|$)/i.test(e.target.value) ? "video" : "image" })
-          }
-        />
-        <span className="mb-2 rounded-md bg-ui-sunken px-2 py-1 text-[11px] text-ui-muted">{profile.banner.type}</span>
-      </div>
+      <MediaInput
+        id="pf-banner"
+        label="Banner (image or short video loop)"
+        value={profile.banner.url}
+        accept="image/*,video/mp4,video/webm"
+        max={1600}
+        hint="Videos up to 1.5 MB. For longer loops, paste a link."
+        onChange={(url, type) => set("banner", { url, type })}
+      />
       <div className="flex flex-col gap-1 rounded-xl border border-ui-line px-3 py-2">
         <Switch label="Open to collabs" checked={profile.available} onChange={(v) => set("available", v)} />
         <Switch label="Show verified stats badge" checked={profile.verified} onChange={(v) => set("verified", v)} />
@@ -147,7 +145,19 @@ function ItemCard({
         {open && (
           <motion.div {...expand} className="overflow-hidden">
             <div className="flex flex-col gap-3 border-t border-ui-line p-3">
-              {fields.map((f) => (
+              {fields.map((f) =>
+                "upload" in f && f.upload ? (
+                  <MediaInput
+                    key={f.key}
+                    id={`${sectionId}-${index}-${f.key}`}
+                    label={f.label}
+                    hint={f.hint}
+                    value={String(item[f.key] ?? "")}
+                    max={f.upload === "square" ? 256 : 960}
+                    square={f.upload === "square"}
+                    onChange={(url) => onChange({ ...item, [f.key]: url })}
+                  />
+                ) : (
                 <FieldRow key={f.key} label={f.label} hint={f.hint} htmlFor={`${sectionId}-${index}-${f.key}`}>
                   <FieldInput
                     id={`${sectionId}-${index}-${f.key}`}
@@ -156,7 +166,8 @@ function ItemCard({
                     onChange={(v) => onChange({ ...item, [f.key]: v })}
                   />
                 </FieldRow>
-              ))}
+                ),
+              )}
               {onRemove && (
                 <button
                   type="button"
