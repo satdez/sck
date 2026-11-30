@@ -128,7 +128,7 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
 
   if (skin === "vault")
     return (
-      <div className="relative mx-3 flex h-[42px] min-w-0 flex-1 items-center gap-2.5 self-start rounded-b-[14px] bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
+      <div className="relative mr-0 ml-3 flex h-[42px] min-w-0 flex-1 items-center gap-2 self-start rounded-b-[14px] bg-ui-bg pr-1.5 pl-3 text-ui-ink md:hidden">
         {/* hangs from the top edge: straight sides, rounded foot, a brushed-metal hairline fading out toward the bar */}
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-b-[14px] [mask-image:linear-gradient(180deg,transparent_5%,#000_60%)]">
           <span className="notch-rim absolute inset-0 rounded-b-[14px] !opacity-40" />
@@ -139,6 +139,11 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
         </Link>
         <Link {...edit} className="pop pop--solid notch-mono grid size-7 shrink-0 place-items-center rounded-br-[8px]!">
           <PenLine className="size-[18px]" />
+        </Link>
+        {/* your profile lives in the notch too, so the whole bar is one piece (the bar's own avatar hides on phones) */}
+        <Link href="/kit/profile" aria-label="Your profile" className="ui-press shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={creator.avatar} alt="" className="size-7 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--ui-line)]" />
         </Link>
       </div>
     );
@@ -435,7 +440,14 @@ export function SoloFrame({ children }: { children: ReactNode }) {
           <PageButton />
         </span>
       )}
-      <Identity role={role} />
+      {/* Vault phones: the creator's avatar sits inside the notch instead */}
+      {role === "creator" && skin.id === "vault" ? (
+        <span className="hidden md:contents">
+          <Identity role={role} />
+        </span>
+      ) : (
+        <Identity role={role} />
+      )}
     </div>
   );
 
