@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, CreditCard, FileText, Video } from "lucide-react";
+import { Check, ShieldCheck, Clock, CreditCard, FileText, Video } from "lucide-react";
 import { VerifiedSeal } from "./verified-seal";
 import Link from "next/link";
 import { useState } from "react";
@@ -38,7 +38,7 @@ export function BrandVerify() {
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 font-heading text-[15px] font-semibold">
                   {i === 1 && <VerifiedSeal size={18} />}
-                  {i === 2 && <VerifiedSeal kind="crest" size={18} title="Trusted by Solo" />}
+                  {i === 2 && <ShieldCheck className="size-4 text-[#16a34a]" aria-label="Trusted by Solo" />}
                   {l.name}
                 </p>
                 {i === level && <Chip tone="accent">You</Chip>}
