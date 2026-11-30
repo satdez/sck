@@ -288,7 +288,7 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
               enterKeyHint="send"
               autoComplete="off"
               spellCheck
-              className="block max-h-36 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-[22px] border border-ui-line bg-ui-panel px-4 py-[11px] text-[16px] leading-snug transition-[border-color,box-shadow] outline-none [scrollbar-width:thin] placeholder:text-ui-muted focus:border-ui-ink/30 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ui-ink)_8%,transparent)] sm:text-[14.5px]"
+              className="ui-field block max-h-36 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-[22px] border border-transparent bg-[color-mix(in_oklab,var(--ui-ink)_8%,var(--ui-bg))] px-4 py-[11px] text-[16px] leading-snug transition-[border-color,box-shadow] outline-none [scrollbar-width:thin] placeholder:text-ui-muted focus:border-ui-ink/30 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ui-ink)_8%,transparent)] sm:text-[14.5px]"
             />
             <button type="submit" aria-label="Send" disabled={!text.trim()} className="ui-press grid size-11 shrink-0 place-items-center rounded-full bg-ui-ink text-ui-bg disabled:opacity-30">
               <ArrowUp className="size-5" />

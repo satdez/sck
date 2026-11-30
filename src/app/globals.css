@@ -921,6 +921,11 @@ button.tile:active {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 10px 30px -16px rgb(0 0 0 / 0.6);
 }
 [data-ui-skin="glass"] .skin-bar { box-shadow: none; }
+@supports (corner-shape: squircle) {
+  /* the message box: a continuous curve that holds as it grows taller */
+  [data-ui-skin="glass"] .ui-field { corner-shape: squircle; border-radius: 26px !important; }
+  [data-ui-skin="glass"] .ui-sq { corner-shape: squircle; }
+}
 [data-ui-skin="glass"] .ui-title { font-weight: 800; letter-spacing: -0.035em; }
 [data-ui-skin="glass"] .ui-eyebrow { text-transform: none; letter-spacing: -0.005em; font-size: 13px; font-weight: 700; }
 [data-ui-skin="glass"] :is(h1, h2, h3):not(.portfolio *) { font-weight: 800; letter-spacing: -0.03em; }

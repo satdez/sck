@@ -29,7 +29,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { toast } from "sonner";
 import { agreedBrief, inr } from "@/lib/solo/money";
 import { deleteDmRule, newDmRuleId, saveDmRule, setInstagramConnected, toggleDmRule, useSolo } from "@/lib/solo/store";
@@ -541,21 +541,23 @@ function RuleCard({ r, s, selected, onSelect, onEdit }: { r: DmRule; s: SoloStat
       onClick={open}
       onKeyDown={(e) => e.key === "Enter" && open()}
       aria-current={selected || undefined}
-      className={`ui-press relative flex cursor-pointer flex-col rounded-2xl bg-ui-panel transition-[box-shadow,transform] duration-200 shadow-[0_0_0_1px_var(--ui-line)] ${selected ? "lg:shadow-[0_0_0_2px_var(--ui-ink),0_18px_40px_-22px_rgb(0_0_0/0.6)]" : "hover:shadow-[0_0_0_1px_var(--ui-line),0_12px_30px_-18px_rgb(0_0_0/0.3)]"}`}
+      // inner corners are concentric with the card: radius = card radius − the 14px inset
+      style={{ "--in": "max(6px, calc(var(--ui-r-l, 20px) - 14px))" } as CSSProperties}
+      className={`ui-press ui-sq relative flex cursor-pointer flex-col rounded-2xl bg-ui-panel transition-[box-shadow,background-color,transform] duration-200 shadow-[inset_0_0_0_1px_var(--ui-line)] ${selected ? "lg:bg-[color-mix(in_oklab,var(--ui-ink)_4%,var(--ui-panel))] lg:shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--ui-ink)_55%,transparent),0_16px_36px_-24px_rgb(0_0_0/0.55)]" : "hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ui-ink)_16%,transparent),0_12px_30px_-20px_rgb(0_0_0/0.3)]"}`}
     >
-      <div className="flex items-start gap-3 p-3 pb-2.5">
+      <div className="flex items-start gap-3 p-3.5 pb-3">
         <span className={`relative shrink-0 transition-opacity ${r.on ? "" : "opacity-45 grayscale"}`}>
           {r.trigger === "comment" && post ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={post.image} alt="" className="h-[60px] w-12 rounded-[10px] object-cover" />
+            <img src={post.image} alt="" className="ui-sq h-[60px] w-12 rounded-[var(--in)] object-cover shadow-[0_0_0_1px_var(--ui-line)]" />
           ) : (
-            <span className="grid h-[60px] w-12 place-items-center rounded-[10px] bg-ui-sunken">
+            <span className="ui-sq grid h-[60px] w-12 place-items-center rounded-[var(--in)] bg-ui-sunken text-ui-muted">
               <T.icon className="size-4" />
             </span>
           )}
           {r.trigger === "comment" && post && (
-            <span className="absolute -right-1.5 -bottom-1.5 grid size-5 place-items-center rounded-full bg-ui-panel shadow-[0_0_0_1px_var(--ui-line)]">
-              <T.icon className="size-2.5" strokeWidth={2.6} />
+            <span className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-ui-sunken text-ui-ink shadow-[0_0_0_2.5px_var(--ui-panel)]">
+              <T.icon className="size-2.5" strokeWidth={2.4} />
             </span>
           )}
         </span>
@@ -598,9 +600,9 @@ function RuleCard({ r, s, selected, onSelect, onEdit }: { r: DmRule; s: SoloStat
       </div>
 
       {/* results: one quiet line, money gets the accent */}
-      <div className="mx-3 flex items-center gap-3 border-t border-ui-line py-2.5 text-[12.5px]">
+      <div className="mx-3.5 flex min-h-[46px] items-center gap-3 border-t border-ui-line pt-3 pb-3.5 text-[12.5px]">
         {fresh ? (
-          <span className="flex-1 text-ui-muted">{r.on ? "Waiting for the first comment" : null}</span>
+          <span className="flex-1 text-ui-muted">{r.on ? "Waiting for the first comment" : "Paused · nothing sent yet"}</span>
         ) : (
           <span className="flex min-w-0 flex-1 items-center gap-x-3 overflow-hidden whitespace-nowrap tabular-nums">
             <span>
@@ -627,7 +629,7 @@ function RuleCard({ r, s, selected, onSelect, onEdit }: { r: DmRule; s: SoloStat
             e.stopPropagation();
             onEdit();
           }}
-          className="-my-1 hidden h-7 shrink-0 items-center rounded-lg px-2.5 text-[12.5px] font-semibold shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken lg:inline-flex"
+          className="ui-sq hidden h-8 shrink-0 items-center rounded-[var(--in)] px-3 text-[12.5px] font-semibold shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken lg:inline-flex"
         >
           Edit
         </button>
