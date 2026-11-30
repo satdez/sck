@@ -137,7 +137,7 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
           <LiveDot square />
           <SlugTicker slug={creator.slug} className="text-[10.5px] font-semibold tracking-[0.16em] uppercase" domain="text-ui-muted" />
         </Link>
-        <Link {...edit} className="pop pop--solid notch-mono grid size-7 shrink-0 place-items-center rounded-br-[8px]!">
+        <Link {...edit} className="pop pop--solid notch-mono grid size-7 shrink-0 place-items-center">
           <PenLine className="size-[18px]" />
         </Link>
         {/* your profile lives in the notch too, so the whole bar is one piece (the bar's own avatar hides on phones) */}
