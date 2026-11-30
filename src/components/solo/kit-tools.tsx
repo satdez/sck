@@ -60,7 +60,7 @@ export function KitTools() {
                   <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-ui-sunken text-ui-ink">
                     {t.icon}
                     {art && (
-                      <Contour hue={t.hue} className="absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <Contour hue={t.hue} className="absolute inset-0 rounded-[inherit] scale-95 opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:scale-100 group-hover:opacity-90">
                         {t.icon}
                       </Contour>
                     )}
