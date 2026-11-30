@@ -27,6 +27,10 @@ function Gold({ id }: { id: string }) {
         <stop offset="0" stopColor="#6e430a" />
         <stop offset="1" stopColor="#b47b1c" />
       </linearGradient>
+      <linearGradient id={`${id}-d`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#8a560e" />
+        <stop offset="1" stopColor="#c48a22" />
+      </linearGradient>
       <radialGradient id={`${id}-s`} cx="0.32" cy="0.22" r="0.55">
         <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
         <stop offset="1" stopColor="#fff" stopOpacity="0" />
@@ -48,11 +52,11 @@ function rosettePath(r1: number, r2: number) {
 }
 const ROSETTE_OUT = rosettePath(23, 19.6);
 const ROSETTE_IN = rosettePath(20.6, 17.4);
-const TICK = "M16.4 24.4l5 5 10.4-10.6";
+const TICK = "M16.2 24.4l5.3 5.3 10.6-10.8";
 
 export function VerifiedSeal({ kind = "rosette", size = 20, title = "Verified brand" }: { kind?: SealKind; size?: number; title?: string }) {
   const id = useId().replace(/:/g, "");
-  const tickW = size < 22 ? 4.6 : 3.6;
+  const tickW = size < 22 ? 5.2 : 4.2;
 
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={title} className="shrink-0" style={{ filter: "drop-shadow(0 1px 1.5px rgb(60 35 0 / 0.35))" }}>
@@ -63,8 +67,10 @@ export function VerifiedSeal({ kind = "rosette", size = 20, title = "Verified br
         <>
           <path d={ROSETTE_OUT} fill={`url(#${id}-e)`} strokeLinejoin="round" stroke={`url(#${id}-e)`} strokeWidth="2.4" />
           <path d={ROSETTE_IN} fill={`url(#${id}-g)`} strokeLinejoin="round" stroke={`url(#${id}-g)`} strokeWidth="2.4" />
-          <circle cx="24" cy="24" r="12.5" fill="none" stroke="#7a4b0c" strokeOpacity="0.35" strokeWidth="1" />
           <path d={ROSETTE_IN} fill={`url(#${id}-s)`} />
+          {/* recessed centre in deeper gold, so the white tick stands out; light lip along its bottom edge */}
+          <circle cx="24" cy="24.6" r="13.2" fill="#ffeaa6" fillOpacity="0.7" />
+          <circle cx="24" cy="24" r="13.2" fill={`url(#${id}-d)`} />
         </>
       )}
 
@@ -92,7 +98,7 @@ export function VerifiedSeal({ kind = "rosette", size = 20, title = "Verified br
       )}
 
       {/* embossed tick: a dark cut under a light ridge */}
-      <path d={TICK} transform="translate(0 1)" fill="none" stroke="#5c3806" strokeOpacity="0.55" strokeWidth={tickW} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={TICK} transform="translate(0 1)" fill="none" stroke="#3d2400" strokeOpacity="0.7" strokeWidth={tickW} strokeLinecap="round" strokeLinejoin="round" />
       <path d={TICK} fill="none" stroke="#fffaf0" strokeWidth={tickW} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
