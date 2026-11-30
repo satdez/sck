@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CoinFavicon, FLIP_MS, coinFrame } from "@/components/coin-favicon";
+import { VerifiedSeal, type SealKind } from "@/components/solo/verified-seal";
 import { ANIMS, ANIM_CSS, type Anim, type LogoTab } from "./anims";
 
 const TABS: { id: LogoTab | "all"; label: string }[] = [
@@ -36,6 +37,43 @@ export type LogoVariation = {
   tab?: LogoTab;
 };
 
+const SEALS: { kind: SealKind; name: string; note: string }[] = [
+  { kind: "rosette", name: "Rosette", note: "Scalloped seal, the shape people already read as verified. Clearest at 16px." },
+  { kind: "coin", name: "Minted coin", note: "Reeded rim and raised ring, like Solo's coin mark. Feels earned, reads as money-safe." },
+  { kind: "crest", name: "Crest", note: "A struck shield. Says protected and trusted; strongest beside escrow and payouts." },
+];
+
+/** One badge direction: big, on the brand avatar like the profile, and inline beside the name. */
+function SealCard({ kind, name, note, n }: { kind: SealKind; name: string; note: string; n: number }) {
+  const demo = (bg: "dark" | "light") => (
+    <div className="seal-stage" data-bg={bg}>
+      <VerifiedSeal kind={kind} size={64} />
+      <span className="seal-avatar">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/brands/boat.png" alt="" />
+        <VerifiedSeal kind={kind} size={28} />
+      </span>
+      <span>
+        <span className="seal-name">
+          boAt <VerifiedSeal kind={kind} size={18} />
+        </span>
+        <small style={{ display: "block", fontSize: 12, opacity: 0.6 }}>Audio · D2C</small>
+      </span>
+    </div>
+  );
+  return (
+    <article className="logo-card">
+      <div className="logo-meta">
+        <span className="logo-num">{String(n).padStart(2, "0")}</span>
+        <h2 className="logo-name">{name}</h2>
+      </div>
+      {demo("dark")}
+      {demo("light")}
+      <p className="logo-note">{note}</p>
+    </article>
+  );
+}
+
 // Per-element motion. Every animated piece carries --i (its order), so the
 // stagger runs letter by letter. Transforms sit on paths, not on wrapper groups,
 // so the arc and bolt transforms stay intact.
@@ -57,6 +95,14 @@ const CSS = `
 .logo-stage { background: #0b0b0b; border-radius: 12px; min-height: 168px; display: grid; place-items: center; padding: 28px 20px; overflow: hidden; }
 .logo-stage[data-bg="light"] { background: #ffffff; }
 .logo-stage[data-bg="lime"] { background: #96FF43; }
+.seal-stage { border-radius: 12px; padding: 22px 16px; display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; }
+.seal-stage[data-bg="dark"] { background: #0b0b0b; color: #f2f2f2; }
+.seal-stage[data-bg="light"] { background: #f6f4f0; color: #141414; }
+.seal-avatar { position: relative; width: 72px; height: 72px; border-radius: 22px; background: #fff; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.seal-avatar img { width: 72%; height: 72%; object-fit: contain; }
+.seal-avatar > svg { position: absolute; right: -8px; bottom: -8px; }
+.seal-name { display: inline-flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 600; }
+.seal-name small { display: block; font-size: 12px; font-weight: 400; opacity: 0.6; }
 .logo-section { max-width: 1100px; margin: 36px auto 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #9a9a9a; }
 .logo-section:first-of-type { margin-top: 8px; }
 .logo-stage > svg { width: 100%; max-width: 440px; height: auto; display: block; overflow: visible; }
@@ -350,6 +396,17 @@ export function LogoGrid({ variations }: { variations: LogoVariation[] }) {
           </section>
         ))}
       </div>
+
+      <section aria-labelledby="g-seal">
+        <h2 id="g-seal" className="logo-section">
+          Verified badge
+        </h2>
+        <div className="logo-grid">
+          {SEALS.map((x, i) => (
+            <SealCard key={x.kind} {...x} n={i + 1} />
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
