@@ -79,7 +79,7 @@ export function useUiPrefs() {
       "--ui-r-l": `${r + 6}px`,
       "--ui-font": UI_FONTS.find((f) => f.id === prefs.font)?.css,
       // the app theme's tokens (bg, ink, radii, heading/display faces), same as ChromePrefs applies in the Solo app
-      ...skinTokens(prefs.skin, dark),
+      ...skinTokens(prefs.skin, dark, prefs.palette, toneTokens(toneById(prefs.tone), dark, prefs.accent)),
       colorScheme: dark ? "dark" : "light",
     } as CSSProperties;
     return {

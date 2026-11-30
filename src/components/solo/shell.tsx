@@ -115,7 +115,7 @@ function MobileNotch() {
           </span>
         </span>
       </Link>
-      <Link href="/editor" aria-label="Edit your sck.bio page" className="ui-press grid size-8 shrink-0 place-items-center rounded-[12px] bg-[#96ff43] text-black">
+      <Link href="/editor" aria-label="Edit your sck.bio page" className="ui-press grid size-8 shrink-0 place-items-center rounded-[12px] bg-ui-brand text-[var(--ui-brand-ink,#000)]">
         <SoloLinkMark className="size-4" />
       </Link>
     </div>
@@ -311,60 +311,9 @@ function Dock({ nav, path }: { nav: NavItem[]; path: string }) {
   );
 }
 
-/** The live page and Edit, sized for a 236px sidebar: the address truncates, Edit stays an icon. */
-function SidebarPage() {
-  const creator = useSolo((s) => s.creator);
-  return (
-    <span className="flex h-9 w-full items-center gap-1 rounded-lg bg-ui-sunken p-1 shadow-[inset_0_0_0_1px_var(--ui-line)]">
-      <Link href={`/${creator.slug}`} target="_blank" title="Open your live page" className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-[12.5px] font-medium hover:bg-ui-panel">
-        <span className="size-1.5 shrink-0 rounded-full bg-[#22c55e]" />
-        <span className="truncate font-mono text-[11.5px]">{creator.slug}.sck.bio</span>
-      </Link>
-      <Link href="/editor" aria-label="Edit your sck.bio page" className="ui-press grid size-7 shrink-0 place-items-center rounded-md bg-ui-accent text-ui-accent-ink">
-        <SoloLinkMark className="size-3.5" />
-      </Link>
-    </span>
-  );
-}
-
-/** Precision: a left sidebar with a command hint, keyboard shortcuts and the page/identity at its foot. */
-function Sidebar({ nav, path, role }: { nav: NavItem[]; path: string; role: Role }) {
-  return (
-    <aside className="sticky top-0 hidden h-dvh w-[236px] shrink-0 flex-col border-r border-ui-line bg-ui-panel md:flex">
-      <div className="flex h-14 items-center px-4">
-        <HomeLogo role={role} />
-      </div>
-      <nav aria-label="Sections" className="mt-2 flex flex-col gap-px px-3">
-        {nav.map((n) => {
-          const active = isActive(path, n.href);
-          const Icon = n.icon;
-          return (
-            <Link
-              key={n.href}
-              href={n.href}
-              aria-current={active ? "page" : undefined}
-              className={`group relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium ${active ? "text-ui-ink" : "text-ui-muted hover:text-ui-ink"}`}
-            >
-              {active && <motion.span layoutId="solo-side" className="absolute inset-0 rounded-md bg-ui-sunken" transition={{ type: "spring", bounce: 0, duration: 0.25 }} />}
-              <Icon className="relative size-4" strokeWidth={1.9} />
-              <span className="relative">{n.label}</span>
-              {!!n.badge && <span className="relative ml-auto font-mono text-[11px] text-ui-ink tabular-nums">{n.badge}</span>}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto flex flex-col items-start gap-3 border-t border-ui-line p-3">
-        {role === "creator" && <SidebarPage />}
-        <Identity role={role} />
-      </div>
-    </aside>
-  );
-}
-
 /**
  * App chrome for every Solo surface. The app theme (skins.ts) picks the frame:
  *  bar       top bar on desktop, bottom tabs on phones (Studio, Vault)
- *  sidebar   left sidebar (Precision)
  *  dock      a floating dock on every screen (Fluid)
  * Rendered once by the (solo) layout, so it stays mounted across navigations and the
  * nav highlight slides between tabs instead of re-entering.
@@ -384,28 +333,6 @@ export function SoloFrame({ children }: { children: ReactNode }) {
       <Identity role={role} />
     </div>
   );
-
-  if (skin.frame === "sidebar")
-    return (
-      <div className="app flex min-h-dvh bg-ui-bg text-ui-ink">
-        <ChromePrefs />
-        <Sidebar nav={nav} path={path} role={role} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="ed-top sticky top-0 z-30 border-b border-ui-line bg-ui-panel/90 backdrop-blur-xl md:hidden">
-            <div className="flex h-14 items-center px-3">
-              <HomeLogo role={role} />
-              {role === "creator" && <MobileNotch />}
-              <span className="ml-auto">
-                <Identity role={role} />
-              </span>
-            </div>
-          </header>
-          {children}
-        </div>
-        <RoleSwitch />
-        <BottomTabs nav={nav} path={path} />
-      </div>
-    );
 
   if (skin.frame === "dock")
     return (

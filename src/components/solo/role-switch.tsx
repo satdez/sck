@@ -74,6 +74,19 @@ export function RoleSwitch() {
     };
   }, [open]);
 
+  // Ctrl/⌘ + P (or + ,) opens Preferences from anywhere, instead of the browser's print dialog
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      if (e.key.toLowerCase() !== "p" && e.key !== ",") return;
+      e.preventDefault();
+      setOpen(false);
+      if (path !== "/preferences") router.push("/preferences");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [path, router]);
+
   const current = ROLES.find((r) => r.role === role)!;
   const pick = (r: Role) => {
     setRole(r);
@@ -209,7 +222,7 @@ export function RoleSwitch() {
         aria-label={`Viewing as ${current.label}. Switch role`}
         className="ui-press relative z-[51] flex size-10 touch-none cursor-grab active:cursor-grabbing items-center justify-center gap-2 rounded-full bg-[#111] text-[13px] font-semibold text-white shadow-[0_10px_24px_-8px_rgb(0_0_0/0.6),0_0_0_1px_rgb(255_255_255/0.1)] md:h-11 md:w-auto md:justify-start md:pr-3.5 md:pl-1.5"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-[#96ff43] text-black">
+        <span className="grid size-8 place-items-center rounded-full bg-ui-brand text-[var(--ui-brand-ink,#000)]">
           <Icon className="size-4" />
         </span>
         <span className="hidden md:inline">
@@ -457,7 +470,7 @@ function Dial({ role, brandName, onPick, onReset, onPrefs, dragRef, h, side }: {
       </motion.svg>
       {/* the current role's arc */}
       <motion.svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="pointer-events-none absolute inset-0 size-full" initial={{ rotate: active.angle - 40 }} animate={{ rotate: active.angle }} transition={spring}>
-        <path d={ARC} fill="none" stroke="#96ff43" strokeWidth={3} strokeLinecap="round" />
+        <path d={ARC} fill="none" stroke="var(--ui-brand)" strokeWidth={3} strokeLinecap="round" />
       </motion.svg>
 
       {/* the hub */}
@@ -502,7 +515,7 @@ function Dial({ role, brandName, onPick, onReset, onPrefs, dragRef, h, side }: {
               }
               activate(x);
             }}
-            className={`absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-none transition-[color,scale] focus-visible:bg-white/10 ${aim?.id === x.id ? "scale-110" : ""} ${isActive ? "text-[#96ff43]" : x.id === "reset" ? "text-white/45 hover:text-white" : "text-white/80 hover:text-white"}`}
+            className={`absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-none transition-[color,scale] focus-visible:bg-white/10 ${aim?.id === x.id ? "scale-110" : ""} ${isActive ? "text-ui-brand" : x.id === "reset" ? "text-white/45 hover:text-white" : "text-white/80 hover:text-white"}`}
             style={{ left: cx, top: cy }}
           >
             <Ico className="size-5" strokeWidth={2} />

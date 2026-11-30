@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, CircleDot, Clock, Plus, X, CreditCard, FileVideo, Flag, Link2, Lock, ShieldCheck, Smartphone, Star, Upload } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, CircleDot, Clock, Plus, X, CreditCard, FileVideo, Flag, Link2, Lock, ShieldCheck, Smartphone, Star, Upload } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { agreedBrief, dealMoney, fmtDay, fmtDue, inr, latestBrief } from "@/lib/solo/money";
-import { RAIL, railIndex } from "@/lib/solo/stages";
+import { RAIL, railIndex, STAGE_LABEL } from "@/lib/solo/stages";
 import { cancelDeal, fundDeal, lapseDeal, markLive, openDispute, rateDeal, reviewDraft, submitDraft, useSolo } from "@/lib/solo/store";
 import type { Deliverable, DraftComment, Thread } from "@/lib/solo/types";
 import { PlatformGlyph } from "./whatsapp-icon";
@@ -12,19 +12,32 @@ import { Btn, Chip } from "./ui";
 
 export function Rail({ thread }: { thread: Thread }) {
   const at = railIndex(thread.stage);
+  const paid = thread.stage === "paid";
+  const current = RAIL[Math.min(Math.max(at, 0), RAIL.length - 1)];
+  // bars only; one label for where the deal is now (seven labels don't fit and just add noise)
   return (
-    <ol className="flex items-center gap-1" aria-label="Deal progress">
-      {RAIL.map((r, i) => {
-        const done = i < at || thread.stage === "paid";
-        const now = i === at && thread.stage !== "paid";
-        return (
-          <li key={r.key} className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className={`h-1.5 rounded-full transition-colors duration-300 ${done ? "bg-ui-ink" : now ? "bg-ui-accent shadow-[0_0_0_1px_rgb(0_0_0/0.15)]" : "bg-ui-line"}`} />
-            <span className={`truncate text-[10.5px] font-semibold ${done || now ? "text-ui-ink" : "text-ui-muted"}`}>{r.label}</span>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="flex flex-col gap-1.5">
+      <ol className="flex items-center gap-1" aria-label="Deal progress">
+        {RAIL.map((r, i) => {
+          const done = i < at || paid;
+          const now = i === at && !paid;
+          return (
+            <li key={r.key} title={r.label} aria-current={now ? "step" : undefined} className={`h-1.5 min-w-0 flex-1 rounded-full transition-colors duration-300 ${done ? "bg-ui-ink" : now ? "bg-ui-accent shadow-[0_0_0_1px_rgb(0_0_0/0.15)]" : "bg-ui-line"}`}>
+              <span className="sr-only">{r.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-[11.5px] text-ui-muted">
+        {at < 0 && !paid ? (
+          <span className="font-semibold text-ui-ink">{STAGE_LABEL[thread.stage]}</span>
+        ) : (
+          <>
+            <span className="font-semibold text-ui-ink">{paid ? "Paid" : current.label}</span> · {paid ? RAIL.length : at + 1} of {RAIL.length}
+          </>
+        )}
+      </p>
+    </div>
   );
 }
 
@@ -37,8 +50,9 @@ const statusChip: Record<Deliverable["status"], { label: string; tone: "neutral"
 };
 
 /** The deal beside the chat: progress, money, deliverables and the one action that's yours. */
-export function DealPanel({ thread, viewer, names }: { thread: Thread; viewer: "creator" | "brand"; names: { brand: string; creator: string } }) {
+export function DealPanel({ thread, viewer, names, action }: { thread: Thread; viewer: "creator" | "brand"; names: { brand: string; creator: string }; action?: ReactNode }) {
   const plan = useSolo((s) => s.creator.plan);
+  const [breakdown, setBreakdown] = useState(false);
   const brief = agreedBrief(thread) ?? latestBrief(thread);
   // seeded deals have no agreedAt; treat them as just agreed
   const fundBy = (thread.agreedAt ?? thread.messages.at(-1)?.at ?? thread.createdAt) + 48 * 3_600_000;
@@ -69,26 +83,29 @@ export function DealPanel({ thread, viewer, names }: { thread: Thread; viewer: "
   return (
     <div className="flex flex-col gap-5 p-5">
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-ui-muted">{agreedBrief(thread) ? `Deal · brief v${brief.version}` : `Proposal · v${brief.version}`}</p>
-            <p className="font-heading text-[17px] leading-tight font-semibold">{brief.title}</p>
-          </div>
+        <div className="flex items-start justify-between gap-2">
+          <p className="min-w-0 flex-1 font-heading text-[16px] leading-tight font-semibold text-balance">{brief.title}</p>
+          {!agreedBrief(thread) && <Chip tone="neutral">Proposal v{brief.version}</Chip>}
           {funded && thread.stage !== "paid" && thread.stage !== "cancelled" && (
             <Chip tone="good">
               <Lock className="size-3" /> Escrow
             </Chip>
           )}
+          {action}
         </div>
         <Rail thread={thread} />
       </div>
 
-      {/* money: each side sees its own numbers */}
+      {/* money: each side sees its own numbers; the maths is one tap away */}
       <div className="rounded-xl bg-ui-sunken p-3.5">
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between gap-3">
           <span className="text-[12px] font-semibold text-ui-muted">{viewer === "creator" ? "You receive" : "You pay"}</span>
           <span className="font-heading text-2xl font-semibold tabular-nums">{inr(viewer === "creator" ? m.payout : m.brandPays)}</span>
         </div>
+        <button type="button" aria-expanded={breakdown} onClick={() => setBreakdown(!breakdown)} className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-ui-muted hover:text-ui-ink">
+          Breakdown <ChevronDown className={`size-3.5 transition-transform ${breakdown ? "rotate-180" : ""}`} />
+        </button>
+        {breakdown && (
         <div className="mt-2 flex flex-col gap-1 border-t border-ui-line pt-2 text-[12.5px] text-ui-muted">
           <div className="flex justify-between">
             <span>Deal value</span>
@@ -112,6 +129,7 @@ export function DealPanel({ thread, viewer, names }: { thread: Thread; viewer: "
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* the stage action */}
@@ -139,12 +157,12 @@ export function DealPanel({ thread, viewer, names }: { thread: Thread; viewer: "
 
       {thread.deliverables.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <p className="text-[12px] font-semibold text-ui-muted">Deliverables</p>
+          {/* dates only while they still matter */}
+          {["production", "review"].includes(thread.stage) && (
             <p className="text-[11.5px] text-ui-muted">
               Drafts {fmtDay(brief.draftDue)} · Live {fmtDay(brief.liveDate)} · {Math.max(0, 2 - thread.revisionsUsed)} revision{2 - thread.revisionsUsed === 1 ? "" : "s"} left
             </p>
-          </div>
+          )}
           {thread.deliverables.map((d) => {
             const c = statusChip[d.status];
             const last = d.drafts.at(-1);

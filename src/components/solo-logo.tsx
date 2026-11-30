@@ -1,16 +1,20 @@
 import { CoinO } from "./coin-o";
-/** Solo wordmark. Defaults to brand lime; pass color="currentColor" to follow the surrounding text. */
+/** Solo wordmark. Defaults to the brand colour (--ui-brand: lime, or the app palette's hue); pass color="currentColor" to follow the surrounding text. */
 export const SOLO_LIME = "#96FF43";
+const BRAND = `var(--ui-brand, ${SOLO_LIME})`;
+const INK = "var(--ui-brand-ink, #0b0b0b)";
 
-export function SoloLogo({ height = 20, color = SOLO_LIME, className }: { height?: number; color?: string; className?: string }) {
+export function SoloLogo({ height = 20, color = BRAND, className }: { height?: number; color?: string; className?: string }) {
   return (
     <svg
       viewBox="0 0 162 69"
       height={height}
       width={(height * 162) / 69}
-      fill={color}
+      style={{ fill: color }}
       role="img"
       aria-label="Solo"
+      // the last o runs to the viewBox edge; at fractional widths its anti-aliased rim would be clipped
+      overflow="visible"
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -39,7 +43,7 @@ export function SoloCoinWordmark({ height = 22 }: { height?: number }) {
   const width = (height * 162) / 69;
   return (
     <span role="img" aria-label="Solo" className="solo-wm relative inline-block" style={{ width, height }}>
-      <svg viewBox="0 0 162 69" width={width} height={height} fill={SOLO_LIME} aria-hidden className="block" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 162 69" width={width} height={height} style={{ fill: BRAND }} aria-hidden className="block overflow-visible" xmlns="http://www.w3.org/2000/svg">
         <path d="M110 69H96.001V0H110V69Z" />
         <path d="M21.2275 18.9961C25.2336 18.9961 28.8843 19.88 32.1797 21.6475C35.4752 23.352 38.1248 25.8461 40.1279 29.1289L27.7217 35.6631C26.1709 32.8853 24.0061 31.4961 21.2275 31.4961C18.5137 31.4961 17.1563 32.3799 17.1562 34.1475C17.1562 35.0944 17.9646 35.8833 19.5801 36.5146C21.26 37.0828 23.2628 37.6832 25.5889 38.3145C27.915 38.8826 30.2413 39.64 32.5674 40.5869C34.8936 41.5339 36.865 43.1127 38.4805 45.3223C40.1604 47.4687 41 50.1831 41 53.4658C41 58.5794 39.0616 62.4618 35.1846 65.1133C31.3075 67.7016 26.5261 68.9961 20.8398 68.9961C10.6303 68.9961 3.68323 65.2401 0 57.7275L12.6006 50.7197C13.8929 54.4445 16.6397 56.3066 20.8398 56.3066C24.3291 56.3066 26.0742 55.3281 26.0742 53.3711C26.0742 52.4241 25.2337 51.6352 23.5537 51.0039C21.9383 50.3726 19.9677 49.7723 17.6416 49.2041C15.3154 48.5728 12.9883 47.7839 10.6621 46.8369C8.33615 45.8269 6.33324 44.2803 4.65332 42.1973C3.03788 40.1139 2.22949 37.5567 2.22949 34.5264C2.2295 29.6023 4.03893 25.783 7.65723 23.0684C11.3404 20.3537 15.8643 18.9961 21.2275 18.9961Z" />
         <path
@@ -123,20 +127,20 @@ export function SoloMark({ className = "", style }: { className?: string; style?
 }
 
 /**
- * "Your Solo link": the lime coin with a chain link whose middle bar is the Solo bolt.
+ * "Your Solo link": the brand coin (--ui-brand) with a chain link whose middle bar is the Solo bolt.
  * Used for the creator's page (name.sck.bio), e.g. the Edit page button.
  */
 export function SoloLinkMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} role="img" aria-label="Your sck.bio link" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="12" cy="12" r="12" fill="#96FF43" />
+      <circle cx="12" cy="12" r="12" style={{ fill: BRAND }} />
       {/* chain ends */}
-      <g fill="none" stroke="#0b0b0b" strokeWidth="2.1" strokeLinecap="round">
+      <g fill="none" strokeWidth="2.1" strokeLinecap="round" style={{ stroke: INK }}>
         <path d="M8.6 15.6H7.4a3.6 3.6 0 0 1 0-7.2h1.2" />
         <path d="M15.4 8.4h1.2a3.6 3.6 0 0 1 0 7.2h-1.2" />
       </g>
       {/* the Solo bolt holds them together */}
-      <path d="M13.9 4.6 8.7 12.6h3.5l-2.1 6.8 5.2-8h-3.5z" fill="#0b0b0b" />
+      <path d="M13.9 4.6 8.7 12.6h3.5l-2.1 6.8 5.2-8h-3.5z" style={{ fill: INK }} />
     </svg>
   );
 }

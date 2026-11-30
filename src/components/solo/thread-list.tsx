@@ -31,9 +31,33 @@ function preview(t: Thread, viewer: "creator" | "brand") {
   }
 }
 
-export function ThreadList({ threads, viewer, activeId, onOpen }: { threads: Thread[]; viewer: "creator" | "brand"; activeId: string | null; onOpen: (id: string) => void }) {
+export function ThreadList({ threads, viewer, activeId, onOpen, compact }: { threads: Thread[]; viewer: "creator" | "brand"; activeId: string | null; onOpen: (id: string) => void; compact?: boolean }) {
   const brands = useSolo((s) => s.brands);
   const creator = useSolo((s) => s.creator);
+  if (compact)
+    // collapsed list: just the faces, unread as a dot
+    return (
+      <ul className="flex flex-col items-center gap-1 p-2">
+        {threads.map((t) => {
+          const b = brands.find((x) => x.id === t.brandId)!;
+          const name = viewer === "creator" ? b.name : creator.name;
+          return (
+            <li key={t.id}>
+              <button
+                type="button"
+                title={name}
+                aria-label={name}
+                onClick={() => onOpen(t.id)}
+                className={`relative grid size-[52px] place-items-center rounded-xl transition-colors ${t.id === activeId ? "bg-ui-panel shadow-[0_0_0_1px_var(--ui-line)]" : "hover:bg-ui-sunken/70"}`}
+              >
+                {viewer === "creator" ? <BrandMark brand={b} size={40} /> : <CreatorMark name={creator.name} src={creator.avatar} size={40} />}
+                {t.unread[viewer] > 0 && <span className="absolute top-1 right-1 size-2.5 rounded-full bg-ui-accent shadow-[0_0_0_2px_var(--ui-bg)]" />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    );
   return (
     <ul className="flex flex-col p-2">
       {threads.map((t) => {

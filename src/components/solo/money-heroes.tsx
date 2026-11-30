@@ -10,7 +10,7 @@ import { Mosaic } from "./mosaic";
 
 /**
  * The money view at the top of Payouts, one per app theme: a premium card (Vault), one big number (Fluid),
- * a ledger + pipeline (Precision). Studio keeps the plain summary cards.
+ * a 2×2 grid (Glass), an invite card (Invite). Studio keeps the plain summary cards.
  */
 
 export interface HeroData {
@@ -201,71 +201,6 @@ function InviteHero({ d }: { d: HeroData }) {
   );
 }
 
-/* ───────── Precision (Linear / Vercel) ───────── */
-
-function ConsoleHero({ d }: { d: HeroData }) {
-  const segs = RAIL.map((r) => ({ ...r, n: d.stages[r.key] ?? 0 })).filter(
-    (r) => r.n > 0,
-  );
-  const total = segs.reduce((n, s) => n + s.n, 0) || 1;
-  const shade = (i: number) =>
-    `color-mix(in oklab, var(--ui-accent) ${100 - i * 13}%, var(--ui-sunken))`;
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 divide-ui-line overflow-hidden rounded-[var(--ui-r)] border border-ui-line bg-ui-panel sm:grid-cols-4 sm:divide-x">
-        {[
-          ["Settled", inr(d.paid)],
-          ["Escrow", inr(d.escrow)],
-          ["Active", String(d.active)],
-          ["To", d.payoutTo],
-        ].map(([k, v]) => (
-          <div
-            key={k}
-            className="min-w-0 border-ui-line px-4 py-3 max-sm:odd:border-r max-sm:[&:nth-child(-n+2)]:border-b"
-          >
-            <p className="font-mono text-[11px] text-ui-muted">{k}</p>
-            <p className="mt-1 truncate font-mono text-[18px] font-medium tabular-nums">
-              {v}
-            </p>
-          </div>
-        ))}
-      </div>
-      {segs.length > 0 && (
-        <div className="rounded-[var(--ui-r)] border border-ui-line bg-ui-panel p-4">
-          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
-            {segs.map((s, i) => (
-              <span
-                key={s.key}
-                className="bar-fill h-full"
-                style={{
-                  flex: s.n / total,
-                  background: shade(i),
-                  ["--i" as string]: i,
-                }}
-              />
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-            {segs.map((s, i) => (
-              <span
-                key={s.key}
-                className="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-ui-muted"
-              >
-                <span
-                  className="size-2 rounded-sm"
-                  style={{ background: shade(i) }}
-                />
-                {s.label.toLowerCase()}{" "}
-                <span className="text-ui-ink tabular-nums">{s.n}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function SkinHero({
   kind,
   d,
@@ -276,6 +211,5 @@ export function SkinHero({
   if (kind === "vault") return <VaultHero d={d} />;
   if (kind === "focus") return <FluidHero d={d} />;
   if (kind === "quad") return <QuadHero d={d} />;
-  if (kind === "invite") return <InviteHero d={d} />;
-  return <ConsoleHero d={d} />;
+  return <InviteHero d={d} />;
 }

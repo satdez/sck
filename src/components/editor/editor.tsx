@@ -2,8 +2,10 @@
 
 import {
   ArrowLeft,
+  Check,
   CircleAlert,
   CircleCheck,
+  Copy,
   ExternalLink,
   Eye,
   Globe,
@@ -230,6 +232,17 @@ export default function Editor() {
           ? slugState.reason
           : "";
 
+  const [copied, setCopied] = useState(false);
+  const onCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`https://${draft.slug}.sck.bio`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    } catch {
+      toast.error("Couldn't copy the link");
+    }
+  };
+
   const right = prefs.side === "right";
 
   return (
@@ -315,6 +328,32 @@ export default function Editor() {
                 )}
               </span>
             </label>
+            {draft.slug && (
+              <button
+                type="button"
+                onClick={onCopyLink}
+                aria-label="Copy link"
+                title={copied ? "Copied" : `Copy ${draft.slug}.sck.bio`}
+                className="ui-press inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:size-9"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={copied ? "done" : "copy"}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.12 }}
+                    className="flex"
+                  >
+                    {copied ? (
+                      <Check className="size-4 text-green-600" strokeWidth={2.25} />
+                    ) : (
+                      <Copy className="size-4" strokeWidth={1.75} />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+            )}
             <span className="hidden text-xs text-ui-muted xl:inline">
               {slugHint}
             </span>

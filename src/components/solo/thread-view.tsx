@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUp, ArrowUpRight, Ban, BellOff, BellRing, Briefcase, FilePlus2, ShieldAlert, Smartphone, UploadCloud } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowUpRight, Ban, BellOff, BellRing, Briefcase, FilePlus2, PanelRightClose, PanelRightOpen, ShieldAlert, Smartphone, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import { MessageItem } from "./cards";
 import { DealPanel } from "./deal-panel";
 import { Sheet } from "./sheet";
 import { BrandMark, Btn, Chip, CreatorMark, VerifiedBadge } from "./ui";
+import { usePanel } from "./use-panel";
 
 const PHONE = /(\+?\d[\d\s-]{8,}\d)/g;
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/g;
@@ -26,6 +27,7 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
   const [text, setText] = useState("");
   const [composer, setComposer] = useState<null | { counter: boolean }>(null);
   const [dealOpen, setDealOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = usePanel("deal");
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   // once you start typing, saved replies tuck away and stay away until the box loses focus
@@ -128,8 +130,9 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
           )}
           {party}
           <div className="ml-auto flex items-center gap-2">
+            {/* stage and money live in the deal panel; the header carries them only when it's closed */}
             {thread.stage !== "chat" && (
-              <span className="hidden items-center gap-2 sm:inline-flex">
+              <span className={`hidden items-center gap-2 sm:inline-flex ${panelOpen ? "lg:hidden" : ""}`}>
                 <Chip tone={STAGE_TONE[thread.stage]}>{STAGE_LABEL[thread.stage]}</Chip>
                 {dealBrief && (
                   <span className="text-right leading-tight">
@@ -139,15 +142,20 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
                 )}
               </span>
             )}
-            {viewer === "creator" && thread.briefs.length > 0 && (
-              <Link href="/kit/deals" className="ui-press hidden h-8 items-center gap-1 rounded-lg px-2.5 text-[12.5px] font-semibold text-ui-muted shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken hover:text-ui-ink lg:inline-flex">
-                View in Deals <ArrowUpRight className="size-3.5" />
-              </Link>
-            )}
             <Btn size="sm" variant="ghost" className="lg:hidden" onClick={() => setDealOpen(true)}>
               <Briefcase className="size-3.5" /> Deal
             </Btn>
             {viewer === "creator" && <ThreadMenu thread={thread} />}
+            <button
+              type="button"
+              onClick={() => setPanelOpen(!panelOpen)}
+              aria-label={panelOpen ? "Hide deal panel" : "Show deal panel"}
+              aria-pressed={panelOpen}
+              title={panelOpen ? "Hide deal" : "Show deal"}
+              className="ui-press hidden size-8 place-items-center rounded-lg text-ui-muted hover:bg-ui-sunken hover:text-ui-ink lg:grid"
+            >
+              {panelOpen ? <PanelRightClose className="size-4" /> : <PanelRightOpen className="size-4" />}
+            </button>
           </div>
         </div>
 
@@ -298,9 +306,23 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
       </div>
 
       {/* deal panel: a column on desktop, a sheet on phones */}
-      <aside className="hidden w-[360px] shrink-0 overflow-y-auto border-l border-ui-line bg-ui-panel lg:block xl:w-[380px]">
-        <DealPanel thread={thread} viewer={viewer} names={names} />
-      </aside>
+      {panelOpen && (
+        <aside className="hidden w-[340px] shrink-0 overflow-y-auto border-l border-ui-line bg-ui-panel lg:block xl:w-[360px]">
+          <DealPanel
+            thread={thread}
+            viewer={viewer}
+            names={names}
+            action={
+              viewer === "creator" &&
+              thread.briefs.length > 0 && (
+                <Link href="/kit/deals" aria-label="View in Deals" title="View in Deals" className="ui-press grid size-7 shrink-0 place-items-center rounded-lg text-ui-muted hover:bg-ui-sunken hover:text-ui-ink">
+                  <ArrowUpRight className="size-4" />
+                </Link>
+              )
+            }
+          />
+        </aside>
+      )}
       <Sheet open={dealOpen} onOpenChange={setDealOpen} title="Deal" description={step.text}>
         <div className="-mx-6 -mt-3">
           <DealPanel thread={thread} viewer={viewer} names={names} />

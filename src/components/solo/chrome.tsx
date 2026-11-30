@@ -30,7 +30,7 @@ export function ChromePrefs() {
         "--ui-r-l": `${r + 6}px`,
         "--ui-font": UI_FONTS.find((f) => f.id === p.font)?.css ?? "",
         // the app theme's own tokens win over the tone's (bg, ink, radii, heading face…)
-        ...skinTokens(p.skin, dark),
+        ...skinTokens(p.skin, dark, p.palette, toneTokens(toneById(p.tone), dark, p.accent)),
       };
       keys.forEach((k) => root.style.removeProperty(k));
       keys = Object.keys(vars);

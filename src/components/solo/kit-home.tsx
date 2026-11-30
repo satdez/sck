@@ -119,7 +119,7 @@ export function KitHome() {
               <button
                 type="button"
                 onClick={() => toast("Pro is ₹299 a month", { description: "Waived for any month you close a Solo deal." })}
-                className="pro-cta ui-press relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#96ff43] px-4 text-sm font-semibold text-black"
+                className="pro-cta ui-press relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ui-brand px-4 text-sm font-semibold text-[var(--ui-brand-ink,#000)]"
               >
                 <svg aria-hidden viewBox="13 8 25 34" className="pro-cta-bolt h-3.5 w-3">
                   <path d={BOLT} fill="currentColor" />

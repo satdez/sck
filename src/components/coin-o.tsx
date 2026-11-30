@@ -53,19 +53,20 @@ export function CoinO() {
 
   return (
     <span ref={el} aria-hidden className="hl play cg coin-o" onPointerEnter={() => replay.current()} onClick={() => replay.current()}>
+      {/* the original lime stops; only a palette (solo/skins.ts) overrides them via --coin-* */}
       <svg viewBox="42 13 36 36" className="block size-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id={face} gradientUnits="userSpaceOnUse" x1="42" y1="13" x2="78" y2="49">
-            <stop stopColor="#C4FF85" />
-            <stop offset="0.5" stopColor="#96FF43" />
-            <stop offset="1" stopColor="#74D82A" />
+            <stop style={{ stopColor: "var(--coin-face-0, #C4FF85)" }} />
+            <stop offset="0.5" style={{ stopColor: "var(--coin-face-1, #96FF43)" }} />
+            <stop offset="1" style={{ stopColor: "var(--coin-face-2, #74D82A)" }} />
           </linearGradient>
           <linearGradient id={rim} gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="49">
-            <stop stopColor="#6FBE2A" />
-            <stop offset="0.22" stopColor="#C2FB7A" />
-            <stop offset="0.5" stopColor="#4F9A1C" />
-            <stop offset="0.82" stopColor="#37710F" />
-            <stop offset="1" stopColor="#5EA224" />
+            <stop style={{ stopColor: "var(--coin-rim-0, #6FBE2A)" }} />
+            <stop offset="0.22" style={{ stopColor: "var(--coin-rim-1, #C2FB7A)" }} />
+            <stop offset="0.5" style={{ stopColor: "var(--coin-rim-2, #4F9A1C)" }} />
+            <stop offset="0.82" style={{ stopColor: "var(--coin-rim-3, #37710F)" }} />
+            <stop offset="1" style={{ stopColor: "var(--coin-rim-4, #5EA224)" }} />
           </linearGradient>
           <radialGradient id={sheen} gradientUnits="userSpaceOnUse" cx="50.6" cy="21.6" r="18.7">
             <stop stopColor="#fff" stopOpacity="0.38" />

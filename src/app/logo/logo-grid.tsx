@@ -2,6 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CoinFavicon, FLIP_MS, coinFrame } from "@/components/coin-favicon";
+import { ANIMS, ANIM_CSS, type Anim, type LogoTab } from "./anims";
+
+const TABS: { id: LogoTab | "all"; label: string }[] = [
+  { id: "solo", label: "Solo" },
+  { id: "solo-ck", label: "Solo CK" },
+  { id: "ck", label: "CK" },
+  { id: "all", label: "All" },
+];
 
 /** Block body colours: a = the face with the letters, b = the underside. The end cap stays lime. */
 const TONES = [
@@ -25,6 +33,7 @@ export type LogoVariation = {
   /** Stage colour the logo is drawn for. */
   bg?: "dark" | "light" | "lime";
   group?: string;
+  tab?: LogoTab;
 };
 
 // Per-element motion. Every animated piece carries --i (its order), so the
@@ -32,14 +41,18 @@ export type LogoVariation = {
 // so the arc and bolt transforms stay intact.
 const CSS = `
 .logo-page { min-height: 100dvh; background: #0e0e0e; color: #f2f2f2; padding: 24px 16px 48px; font-family: var(--f-inter), system-ui, sans-serif; }
-.logo-head { max-width: 1100px; margin: 0 auto 24px; }
+.logo-head { max-width: 1100px; margin: 0 auto 16px; }
 .logo-head h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
 .logo-head p { margin: 0; color: #9a9a9a; font-size: 14px; line-height: 1.5; max-width: 62ch; }
-.logo-grid { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); }
-.logo-card { background: #161616; border: 1px solid #262626; border-radius: 16px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
-.logo-meta { display: flex; align-items: baseline; gap: 10px; }
+.logo-grid { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.logo-card { background: #161616; border: 1px solid #262626; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.logo-meta { display: flex; align-items: center; gap: 10px; padding-left: 4px; }
 .logo-num { font-size: 12px; color: #7a7a7a; font-variant-numeric: tabular-nums; }
-.logo-name { font-size: 15px; font-weight: 600; flex: 1; }
+.logo-name { font-size: 14px; font-weight: 500; flex: 1; margin: 0; }
+.logo-meta .logo-btn { padding: 4px 12px; font-size: 12px; }
+.logo-btn[aria-pressed="true"] { border-color: rgb(150 255 67 / 0.5); color: #96FF43; background: rgb(150 255 67 / 0.08); }
+.logo-btn:disabled { cursor: default; }
+.logo-bar-actions { display: flex; gap: 8px; margin-bottom: 16px; }
 .logo-note { margin: 0; font-size: 13px; color: #9a9a9a; line-height: 1.45; }
 .logo-stage { background: #0b0b0b; border-radius: 12px; min-height: 168px; display: grid; place-items: center; padding: 28px 20px; overflow: hidden; }
 .logo-stage[data-bg="light"] { background: #ffffff; }
@@ -55,6 +68,15 @@ const CSS = `
 .logo-btn:hover { background: #242424; }
 .logo-btn:focus-visible { outline: 2px solid #96FF43; outline-offset: 2px; }
 
+.logo-tabs { margin: 0 0 16px; display: flex; gap: 4px; padding: 4px; background: #161616; border: 1px solid #262626; border-radius: 999px; width: fit-content; max-width: 100%; overflow-x: auto; }
+.logo-tab { appearance: none; border: 0; background: transparent; color: #9a9a9a; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline; }
+.logo-tab:hover { color: #f2f2f2; }
+.logo-tab[aria-selected="true"] { background: #f2f2f2; color: #0e0e0e; }
+.logo-tab small { font-size: 11px; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.logo-tab:focus-visible { outline: 2px solid #96FF43; outline-offset: 2px; }
+.logo-bar { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.logo-bar > .logo-btn { margin-bottom: 16px; }
+.logo-loop { font-size: 11px; color: #96FF43; border: 1px solid rgb(150 255 67 / 0.35); border-radius: 999px; padding: 1px 8px; }
 .logo-stage .plate { fill: var(--blk-a, #000); stroke: var(--blk-a, #000); }
 .logo-stage .under { fill: var(--blk-b, #0b0b0b); }
 .logo-tones { max-width: 1100px; margin: 0 auto 16px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -90,35 +112,75 @@ const CSS = `
 }
 `;
 
-function LogoCard({ v, tone, serif }: { v: LogoVariation; tone: (typeof TONES)[number]; serif: boolean }) {
-  const useSerif = serif && !!v.svgSerif;
-  const [run, setRun] = useState(0);
+type CardProps = { v: LogoVariation; tone: (typeof TONES)[number]; serif: boolean; playAll: number; loopAll: boolean; anim?: Anim };
+
+/** Pause between the end of one play and the start of the next while looping. */
+const LOOP_GAP = 900;
+
+/** Play + Loop buttons for a card header. */
+function PlayControls({ onPlay, loop, onLoop, loopAll }: { onPlay: () => void; loop: boolean; onLoop: () => void; loopAll: boolean }) {
+  return (
+    <>
+      <button type="button" className="logo-btn" onClick={onPlay}>
+        Play
+      </button>
+      <button type="button" className="logo-btn" aria-pressed={loop || loopAll} disabled={loopAll} onClick={onLoop} title={loopAll ? "Loop all is on" : undefined}>
+        Loop
+      </button>
+    </>
+  );
+}
+
+function LogoCard({ v, tone, serif, playAll, loopAll, anim }: CardProps) {
+  const useSerif = serif && !!v.svgSerif && !anim?.svg;
+  const [own, setRun] = useState(1); // autoplay on mount
+  const [loopOwn, setLoop] = useState(false);
+  const looping = loopAll || loopOwn;
+  const stage = useRef<HTMLDivElement>(null);
+  // "Play all" bumps playAll, which replays every card on screen
+  const run = own + playAll;
   const playing = run > 0;
+  const html = anim?.svg ?? (useSerif ? v.svgSerif! : v.svg);
+  const size = anim?.svg || v.group === "Wordmark: solo" ? "wordmark" : v.group === "Mark: the o" ? "mark" : undefined;
+
+  // Looping: wait for this play's finite animations to end, pause, then replay.
+  // Cards whose animations already repeat forever are left alone.
+  useEffect(() => {
+    const el = stage.current;
+    if (!looping || !el) return;
+    const finite = el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity);
+    if (!finite.length) return;
+    let t = 0;
+    let off = false;
+    Promise.all(finite.map((a) => a.finished))
+      .then(() => {
+        if (!off) t = window.setTimeout(() => setRun((r) => r + 1), LOOP_GAP);
+      })
+      .catch(() => {}); // cancelled by a replay
+    return () => {
+      off = true;
+      clearTimeout(t);
+    };
+  }, [looping, run, html]);
+
   return (
     <article className="logo-card">
       <div className="logo-meta">
-        <span className="logo-num">{v.slug.slice(0, 2)}</span>
-        <h2 className="logo-name">{v.name}</h2>
+        <h2 className="logo-name">{anim?.name ?? v.name}</h2>
+        {v.animatable !== false && (
+          <PlayControls onPlay={() => setRun((r) => r + 1)} loop={loopOwn} onLoop={() => setLoop((l) => !l)} loopAll={loopAll} />
+        )}
       </div>
-      <p className="logo-note">{v.note}</p>
       <div
+        ref={stage}
         key={run}
         className={`logo-stage${playing ? " play" : ""}`}
-        data-bg={v.bg ?? "dark"}
-        data-size={v.group === "Mark: the o" ? "mark" : v.group === "Wordmark: solo" ? "wordmark" : undefined}
+        data-bg={anim ? "dark" : (v.bg ?? "dark")}
+        data-anim={anim?.id}
+        data-size={size}
         style={{ ["--blk-a" as string]: tone.a, ["--blk-b" as string]: tone.b }}
-        dangerouslySetInnerHTML={{ __html: useSerif ? v.svgSerif! : v.svg }}
+        dangerouslySetInnerHTML={{ __html: html }}
       />
-      <div className="logo-actions">
-        {v.animatable !== false && (
-          <button type="button" className="logo-btn" onClick={() => setRun((r) => r + 1)}>
-            {playing ? "Replay" : "Play animation"}
-          </button>
-        )}
-        <a className="logo-btn" href={`/logo/${v.slug}${useSerif ? "-serif" : ""}.svg`} download>
-          Download SVG
-        </a>
-      </div>
     </article>
   );
 }
@@ -126,8 +188,16 @@ function LogoCard({ v, tone, serif }: { v: LogoVariation; tone: (typeof TONES)[n
 const COIN_FRAMES = 48;
 
 /** The tab icon's coin flip, big enough to judge, plus the 32px and 16px sizes a tab really shows. */
-function CoinCard() {
-  const [run, setRun] = useState(0);
+function CoinCard({ playAll, loopAll }: { playAll: number; loopAll: boolean }) {
+  const [own, setRun] = useState(1); // autoplay on mount
+  const [loopOwn, setLoop] = useState(false);
+  const looping = loopAll || loopOwn;
+  const run = own + playAll;
+  useEffect(() => {
+    if (!looping) return;
+    const t = window.setTimeout(() => setRun((r) => r + 1), FLIP_MS + LOOP_GAP);
+    return () => clearTimeout(t);
+  }, [looping, run]);
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const frames = useRef<string[]>([]);
   const show = (i: number) => frames.current[i] && imgs.current.forEach((el) => el && (el.src = frames.current[i]));
@@ -153,13 +223,9 @@ function CoinCard() {
   return (
     <article className="logo-card">
       <div className="logo-meta">
-        <span className="logo-num">Tab</span>
-        <h2 className="logo-name">Favicon: coin flip</h2>
+        <h2 className="logo-name">Favicon flip</h2>
+        <PlayControls onPlay={() => setRun((r) => r + 1)} loop={loopOwn} onLoop={() => setLoop((l) => !l)} loopAll={loopAll} />
       </div>
-      <p className="logo-note">
-        The bolt flips like a 3D coin in the browser tab: once after load, then every few seconds. Shown here large, then at the
-        32px and 16px a tab really uses.
-      </p>
       <div className="logo-stage" style={{ placeItems: "center" }}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 28 }}>
           {[160, 32, 16].map((px, i) => (
@@ -168,11 +234,6 @@ function CoinCard() {
           ))}
         </div>
       </div>
-      <div className="logo-actions">
-        <button type="button" className="logo-btn" onClick={() => setRun((r) => r + 1)}>
-          {run ? "Replay" : "Play animation"}
-        </button>
-      </div>
     </article>
   );
 }
@@ -180,58 +241,115 @@ function CoinCard() {
 export function LogoGrid({ variations }: { variations: LogoVariation[] }) {
   const [toneIx, setToneIx] = useState(1); // Graphite: the home logo
   const [serif, setSerif] = useState(true); // Creator Kit in Instrument Serif
+  const [tab, setTab] = useState<LogoTab | "all">("solo");
+  const [playAll, setPlayAll] = useState(0);
+  const [loopAll, setLoopAll] = useState(false);
+  const tabOf = (v: LogoVariation) => v.tab ?? "solo-ck";
+  const inTab = (t: LogoTab) => tab === "all" || t === tab;
+  const bySlug = new Map(variations.map((v) => [v.slug, v]));
+  const anims = ANIMS.filter((a) => inTab(a.tab) && bySlug.has(a.base));
+  const count = (t: LogoTab | "all") =>
+    t === "all" ? variations.length + ANIMS.length : variations.filter((v) => tabOf(v) === t).length + ANIMS.filter((a) => a.tab === t).length;
+  const showCoin = tab === "solo" || tab === "all";
+
   // Keep manifest order; each group starts where its first variation appears.
   const byGroup = new Map<string, LogoVariation[]>();
   for (const v of variations) {
+    if (!inTab(tabOf(v))) continue;
     const g = v.group ?? "Shortlist";
     byGroup.set(g, [...(byGroup.get(g) ?? []), v]);
   }
   const groups = [...byGroup];
+  const card = { tone: TONES[toneIx], serif, playAll, loopAll };
   return (
     <main className="logo-page">
       <CoinFavicon />
-      <style>{CSS}</style>
+      <style>{CSS + ANIM_CSS}</style>
       <header className="logo-head">
         <h1>Solo logo exploration</h1>
-        <p>
-          The shortlist for the Creator Kit lockup, then the wordmark, the mark and app icons, and one-colour black and white versions of each. Every letter is its own path so each one can animate; press Play on a card to see it.
-        </p>
       </header>
-      <div className="logo-tones" role="group" aria-label="Typeface for Creator Kit">
-        {[
-          { label: "Creator Kit: Serif", on: true, font: "var(--f-serif), serif" },
-          { label: "Creator Kit: Sans", on: false, font: "inherit" },
-        ].map((o) => (
-          <button key={o.label} type="button" className="logo-tone" aria-pressed={serif === o.on} onClick={() => setSerif(o.on)} style={{ paddingLeft: 12 }}>
-            <span style={{ fontFamily: o.font, fontSize: 15 }}>Aa</span>
-            {o.label}
+      <div className="logo-bar">
+        <div className="logo-tabs" role="tablist" aria-label="Which logo">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              className="logo-tab"
+              aria-selected={tab === t.id}
+              onClick={() => {
+                setTab(t.id);
+                setPlayAll(0);
+              }}
+            >
+              {t.label}
+              <small>{count(t.id)}</small>
+            </button>
+          ))}
+        </div>
+        <div className="logo-bar-actions">
+          <button type="button" className="logo-btn" onClick={() => setPlayAll((n) => n + 1)}>
+            Play all
           </button>
-        ))}
-      </div>
-      <div className="logo-tones" role="group" aria-label="Block colour for the 3D logos">
-        {TONES.map((t, i) => (
-          <button key={t.name} type="button" className="logo-tone" aria-pressed={i === toneIx} onClick={() => setToneIx(i)}>
-            <i aria-hidden>
-              <b style={{ background: t.a }} />
-              <b style={{ background: t.b }} />
-            </i>
-            {t.name}
+          <button type="button" className="logo-btn" aria-pressed={loopAll} onClick={() => setLoopAll((l) => !l)}>
+            Loop all
           </button>
-        ))}
+        </div>
       </div>
-      {groups.map(([group, list], gi) => (
-        <section key={group} aria-labelledby={`g-${gi}`}>
-          <h2 id={`g-${gi}`} className="logo-section">
-            {group}
-          </h2>
-          <div className="logo-grid">
-            {list.map((v) => (
-              <LogoCard key={v.slug} v={v} tone={TONES[toneIx]} serif={serif} />
+      {/* serif and block colour only change the Creator Kit drawings */}
+      {tab !== "solo" && (
+        <>
+          <div className="logo-tones" role="group" aria-label="Typeface for Creator Kit">
+            {[
+              { label: "Creator Kit: Serif", on: true, font: "var(--f-serif), serif" },
+              { label: "Creator Kit: Sans", on: false, font: "inherit" },
+            ].map((o) => (
+              <button key={o.label} type="button" className="logo-tone" aria-pressed={serif === o.on} onClick={() => setSerif(o.on)} style={{ paddingLeft: 12 }}>
+                <span style={{ fontFamily: o.font, fontSize: 15 }}>Aa</span>
+                {o.label}
+              </button>
             ))}
-            {gi === 0 && <CoinCard />}
           </div>
-        </section>
-      ))}
+          <div className="logo-tones" role="group" aria-label="Block colour for the 3D logos">
+            {TONES.map((t, i) => (
+              <button key={t.name} type="button" className="logo-tone" aria-pressed={i === toneIx} onClick={() => setToneIx(i)}>
+                <i aria-hidden>
+                  <b style={{ background: t.a }} />
+                  <b style={{ background: t.b }} />
+                </i>
+                {t.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div key={tab} role="tabpanel">
+        {(anims.length > 0 || showCoin) && (
+          <section aria-labelledby="g-anim">
+            <h2 id="g-anim" className="logo-section">
+              Animations
+            </h2>
+            <div className="logo-grid">
+              {anims.map((a) => (
+                <LogoCard key={a.id} v={bySlug.get(a.base)!} anim={a} {...card} />
+              ))}
+              {showCoin && <CoinCard playAll={playAll} loopAll={loopAll} />}
+            </div>
+          </section>
+        )}
+        {groups.map(([group, list], gi) => (
+          <section key={group} aria-labelledby={`g-${gi}`}>
+            <h2 id={`g-${gi}`} className="logo-section">
+              {group}
+            </h2>
+            <div className="logo-grid">
+              {list.map((v) => (
+                <LogoCard key={v.slug} v={v} {...card} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </main>
   );
 }

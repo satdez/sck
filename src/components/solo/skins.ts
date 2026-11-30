@@ -8,11 +8,13 @@
  * research write-up (https://claude.ai/artifact/CaQdoNEgoeLDSrqBevJoXZ), not in the UI.
  */
 import { useSyncExternalStore } from "react";
+import { accentScale, oklchHex, tintNeutral, type Hue } from "@/lib/scale";
+import { readableInk } from "@/lib/themes";
 import { DEFAULT_PREFS, normalizePrefs, prefsFromSearch, type SkinId, type UiPrefs } from "../editor/prefs";
 
-export type Frame = "bar" | "sidebar" | "dock";
+export type Frame = "bar" | "dock";
 export type NavLook = "pill" | "underline" | "plain";
-export type HomeHero = "today" | "vault" | "focus" | "console" | "quad" | "invite";
+export type HomeHero = "today" | "vault" | "focus" | "quad" | "invite";
 
 export interface Skin {
   id: SkinId;
@@ -39,8 +41,8 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "pill",
     home: "today",
-    prefs: { icons: "lucide", iconWeight: "regular", tone: "solo", accent: null, font: "inter", corner: "10", button: "lip", density: "comfortable", mode: "system", nav: "tabs", canvas: "dots" },
-    art: { bg: "#f4f4f2", panel: "#ffffff", ink: "#1a1a1a", accent: "#96ff43", line: "#e6e5e2" },
+    prefs: { icons: "lucide", iconWeight: "regular", tone: "solo", accent: null, font: "inter", corner: "10", button: "lip", density: "comfortable", mode: "dark", nav: "tabs", canvas: "dots" },
+    art: { bg: "#121412", panel: "#1a1c1a", ink: "#f0f1ef", accent: "#96ff43", line: "#2c2e2c" },
   },
   // after CRED / NeoPOP: near-black + ivory, serif display, 3D pop buttons, the living mosaic on Payouts
   {
@@ -65,28 +67,13 @@ export const SKINS: Skin[] = [
     frame: "dock",
     nav: "pill",
     home: "focus",
-    prefs: { icons: "phosphor", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#111113", font: "inter", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "dots" },
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#111113", font: "inter", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "dots" },
     tokens: {
       light: { "--ui-bg": "#f1f1f4", "--ui-panel": "#ffffff", "--ui-sunken": "#ebebef", "--ui-line": "#e3e3e8", "--ui-ink": "#111113", "--ui-muted": "#76767f" },
       dark: { "--ui-bg": "#0d0d0f", "--ui-panel": "#19191c", "--ui-sunken": "#222226", "--ui-line": "#2a2a2f", "--ui-ink": "#f4f4f5", "--ui-muted": "#8f8f98", "--ui-accent": "#f4f4f5", "--ui-accent-ink": "#111113" },
-      any: { "--ui-r": "16px", "--ui-r-s": "12px", "--ui-r-l": "26px", "--font-heading": "var(--f-inter), system-ui, sans-serif" },
+      any: { "--ui-r": "16px", "--ui-r-s": "12px", "--ui-r-l": "26px", "--font-heading": SANS_HEAD },
     },
-    art: { bg: "#f1f1f4", panel: "#ffffff", ink: "#111113", accent: "#111113", line: "#e3e3e8" },
-  },
-  // after Linear / Vercel: dense, hairlines, mono numbers, left sidebar, ledger + pipeline on Payouts
-  {
-    id: "precision",
-    name: "Precision",
-    frame: "sidebar",
-    nav: "pill",
-    home: "console",
-    prefs: { icons: "iconoir", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#96ff43", font: "geist", corner: "6", button: "flat", density: "compact", nav: "rail", canvas: "grid" },
-    tokens: {
-      dark: { "--ui-bg": "#08090a", "--ui-panel": "#0f1011", "--ui-sunken": "#17181a", "--ui-line": "#222326", "--ui-ink": "#f7f8f8", "--ui-muted": "#8a8f98" },
-      light: { "--ui-bg": "#fafafa", "--ui-panel": "#ffffff", "--ui-sunken": "#f2f2f3", "--ui-line": "#e6e6e8", "--ui-ink": "#0a0a0a", "--ui-muted": "#6b6f76", "--ui-accent": "#0a0a0a", "--ui-accent-ink": "#ffffff" },
-      any: { "--font-heading": "var(--f-geist), system-ui, sans-serif" },
-    },
-    art: { bg: "#08090a", panel: "#0f1011", ink: "#f7f8f8", accent: "#96ff43", line: "#222326" },
+    art: { bg: "#0d0d0f", panel: "#19191c", ink: "#f4f4f5", accent: "#f4f4f5", line: "#2a2a2f" },
   },
   // after ClickUp: neutral black-grey, soft light behind frosted glass panels, Plus Jakarta Sans, heavy tight headings
   {
@@ -95,7 +82,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "pill",
     home: "quad",
-    prefs: { icons: "phosphor", iconWeight: "bold", mode: "system", tone: "koyla", accent: "#96ff43", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "phosphor", iconWeight: "bold", mode: "dark", tone: "koyla", accent: "#96ff43", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
     tokens: {
       // softer contrast: text is an off-white / soft black, the page a lifted grey, never pure black or white
       light: { "--ui-bg": "#efeff0", "--ui-panel": "#fbfbfb", "--ui-sunken": "#e8e8ea", "--ui-line": "#dfdfe1", "--ui-ink": "#2a2a2c", "--ui-muted": "#76767b", "--ui-accent": "#96ff43", "--ui-accent-ink": "#0b0b0b" },
@@ -109,7 +96,7 @@ export const SKINS: Skin[] = [
         "--ui-r-l": "32px",
       },
     },
-    art: { bg: "#efeff0", panel: "#fbfbfb", ink: "#2a2a2c", accent: "#96ff43", line: "#dfdfe1" },
+    art: { bg: "#151516", panel: "#202022", ink: "#e4e4e6", accent: "#96ff43", line: "#313134" },
   },
   // after Luma: quiet white cards on soft grey, black buttons, plain text nav, a narrow column, payouts as an invite
   {
@@ -118,22 +105,136 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "plain",
     home: "invite",
-    prefs: { icons: "lucide", iconWeight: "regular", mode: "system", tone: "koyla", accent: "#131517", font: "inter", corner: "10", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#131517", font: "inter", corner: "10", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
     tokens: {
       light: { "--ui-bg": "#f4f5f6", "--ui-panel": "#ffffff", "--ui-sunken": "#ebeced", "--ui-line": "#e3e4e6", "--ui-ink": "#131517", "--ui-muted": "#737577", "--ui-accent": "#131517", "--ui-accent-ink": "#ffffff" },
       dark: { "--ui-bg": "#131517", "--ui-panel": "#1c1e20", "--ui-sunken": "#25272a", "--ui-line": "#2c2e31", "--ui-ink": "#ffffff", "--ui-muted": "#939597", "--ui-accent": "#ffffff", "--ui-accent-ink": "#131517" },
       any: { "--font-heading": "var(--f-inter), system-ui, sans-serif", "--ui-r": "12px", "--ui-r-s": "8px", "--ui-r-l": "16px", "--glow": "#ff9a6b" },
     },
-    art: { bg: "#f4f5f6", panel: "#ffffff", ink: "#131517", accent: "#131517", line: "#e3e4e6" },
+    art: { bg: "#131517", panel: "#1c1e20", ink: "#ffffff", accent: "#ffffff", line: "#2c2e31" },
   },
 ];
 
 export const skinById = (id: string | undefined) => SKINS.find((s) => s.id === id) ?? SKINS[0];
 
-export function skinTokens(id: string, dark: boolean): Record<string, string> {
-  const t = skinById(id).tokens;
-  if (!t) return {};
-  return { ...t.any, ...(dark ? t.dark : t.light) };
+/* ───── palettes: colour variations inside a theme (layout, type and shape stay the theme's) ───── */
+
+type Tokens = Record<string, string>;
+export interface Palette {
+  id: string;
+  name: string;
+  /** the palette's one hue: accent roles, brand mark and (with `tint`) the neutrals all come from its scale */
+  hue?: Hue;
+  /** chroma for re-tinting the theme's neutrals with the hue; 0 / unset keeps them as designed */
+  tint?: number;
+  /** literal tokens, for palettes that aren't a hue (e.g. a mono accent) */
+  tokens?: { light?: Tokens; dark?: Tokens; any?: Tokens };
+}
+
+const NEUTRALS = ["--ui-bg", "--ui-panel", "--ui-sunken", "--ui-line", "--ui-ink", "--ui-muted"] as const;
+
+// The first palette of each theme is the theme as designed. Hues are OKLCH degrees; `l` is the solid step's lightness.
+export const PALETTES: Record<SkinId, Palette[]> = {
+  studio: [
+    { id: "lime", name: "Lime" },
+    { id: "ember", name: "Ember", hue: { h: 45, c: 0.19, l: 0.72 }, tint: 0.012 },
+    { id: "iris", name: "Iris", hue: { h: 285, c: 0.18, l: 0.66 }, tint: 0.014 },
+    { id: "tide", name: "Tide", hue: { h: 180, c: 0.13, l: 0.8 }, tint: 0.012 },
+    { id: "sun", name: "Sun", hue: { h: 92, c: 0.17, l: 0.87 }, tint: 0.01 },
+  ],
+  vault: [
+    { id: "ivory", name: "Ivory" },
+    { id: "gold", name: "Gold", hue: { h: 85, c: 0.11, l: 0.78 }, tint: 0.008 },
+    { id: "oxblood", name: "Oxblood", hue: { h: 25, c: 0.15, l: 0.58 }, tint: 0.012 },
+    { id: "midnight", name: "Midnight", hue: { h: 265, c: 0.11, l: 0.76 }, tint: 0.014 },
+    { id: "jade", name: "Jade", hue: { h: 165, c: 0.11, l: 0.76 }, tint: 0.01 },
+  ],
+  fluid: [
+    { id: "mono", name: "Mono" },
+    { id: "blush", name: "Blush", hue: { h: 5, c: 0.17, l: 0.68 }, tint: 0.012 },
+    { id: "sky", name: "Sky", hue: { h: 255, c: 0.16, l: 0.64 }, tint: 0.012 },
+    { id: "mint", name: "Mint", hue: { h: 160, c: 0.14, l: 0.74 }, tint: 0.01 },
+    { id: "lilac", name: "Lilac", hue: { h: 295, c: 0.17, l: 0.66 }, tint: 0.012 },
+  ],
+  // Glass keeps its neutral greys (the frost depends on them); only the accent family changes
+  glass: [
+    { id: "lime", name: "Lime" },
+    { id: "cyan", name: "Cyan", hue: { h: 210, c: 0.13, l: 0.82 } },
+    { id: "coral", name: "Coral", hue: { h: 30, c: 0.17, l: 0.72 } },
+    { id: "violet", name: "Violet", hue: { h: 295, c: 0.17, l: 0.7 } },
+    { id: "mono", name: "Mono", tokens: { light: { "--ui-accent": "#2a2a2c" }, dark: { "--ui-accent": "#e4e4e6" } } },
+  ],
+  // Invite: the accent and the glow at the top of the page share one hue
+  invite: [
+    { id: "peach", name: "Peach" },
+    { id: "rose", name: "Rose", hue: { h: 0, c: 0.17, l: 0.66 }, tint: 0.006 },
+    { id: "ocean", name: "Ocean", hue: { h: 250, c: 0.15, l: 0.62 }, tint: 0.006 },
+    { id: "forest", name: "Forest", hue: { h: 155, c: 0.12, l: 0.62 }, tint: 0.006 },
+    { id: "dusk", name: "Dusk", hue: { h: 290, c: 0.16, l: 0.62 }, tint: 0.006 },
+  ],
+};
+
+export const palettesFor = (skin: string) => PALETTES[skinById(skin).id];
+export const paletteById = (skin: string, id: string | undefined) => {
+  const list = palettesFor(skin);
+  return list.find((p) => p.id === id) ?? list[0];
+};
+
+/** The bolt coin's face and rim, from the palette's hue (the default palettes keep the coin's original lime stops). */
+function coinStops({ h, c }: Hue): Tokens {
+  const L = (l: number, k = 1) => oklchHex(l, c * k, h);
+  return {
+    "--coin-face-0": L(0.93, 0.7),
+    "--coin-face-1": L(0.84),
+    "--coin-face-2": L(0.72),
+    "--coin-rim-0": L(0.66),
+    "--coin-rim-1": L(0.9, 0.75),
+    "--coin-rim-2": L(0.55),
+    "--coin-rim-3": L(0.44),
+    "--coin-rim-4": L(0.6),
+  };
+}
+
+/** The theme's tokens with a palette applied. `base` is what sits underneath (the tone's neutrals), so a tint can re-hue them. */
+export function skinTokens(id: string, dark: boolean, palette?: string, base: Tokens = {}): Tokens {
+  const skin = skinById(id);
+  const t = skin.tokens;
+  const p = paletteById(id, palette);
+  const out: Tokens = { ...t?.any, ...(dark ? t?.dark : t?.light), ...p.tokens?.any, ...(dark ? p.tokens?.dark : p.tokens?.light) };
+
+  if (p.hue) {
+    const s = accentScale(p.hue, dark);
+    if (p.tint) {
+      const under = { ...base, ...out };
+      for (const k of NEUTRALS) if (under[k]) out[k] = tintNeutral(under[k], p.hue.h, k === "--ui-ink" ? p.tint * 0.5 : k === "--ui-muted" ? p.tint * 1.6 : p.tint);
+    }
+    Object.assign(out, {
+      "--ui-accent": s.solid,
+      "--ui-accent-ink": readableInk(s.solid),
+      "--ui-accent-hover": s.hover,
+      "--ui-accent-soft": s.soft,
+      "--ui-accent-line": s.line,
+      "--ui-accent-text": s.text,
+      "--ui-lip": s.lip,
+      "--ui-brand": s.brand,
+      "--ui-brand-ink": readableInk(s.brand),
+      ...coinStops(p.hue),
+    });
+    if (skin.id === "invite") out["--glow"] = s.solid;
+  } else if (p.tokens && out["--ui-accent"]) {
+    out["--ui-accent-ink"] = readableInk(out["--ui-accent"]);
+    out["--ui-lip"] = `color-mix(in oklab, ${out["--ui-accent"]} 68%, black)`;
+  }
+  return out;
+}
+
+/** the card drawing's colours for a skin in a given palette (the drawing is always the dark version) */
+export function skinArt(s: Skin, palette?: string): Skin["art"] & { brand: string } {
+  const p = paletteById(s.id, palette);
+  if (!p.hue && !p.tokens) return { ...s.art, brand: "#96ff43" };
+  const base = { "--ui-bg": s.art.bg, "--ui-panel": s.art.panel, "--ui-ink": s.art.ink, "--ui-line": s.art.line };
+  const d: Tokens = { ...base, ...skinTokens(s.id, true, p.id, base) };
+  return { bg: d["--ui-bg"], panel: d["--ui-panel"], ink: d["--ui-ink"], line: d["--ui-line"], accent: d["--ui-accent"] ?? s.art.accent, brand: d["--ui-brand"] ?? "#96ff43" };
 }
 
 /* ───── reading the current skin from React (frame + money view re-render when it changes) ───── */

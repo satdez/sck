@@ -15,8 +15,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
-  TONE_GROUPS,
-  toneById,
+  TONES,
   toneTokens,
   UI_ACCENTS,
   UI_FONTS,
@@ -147,42 +146,28 @@ export function PreferencesPanel({ api }: { api: UiPrefsApi }) {
           </div>
         </Row>
         <Row label="Theme" stack>
-          <div className="flex flex-col gap-3">
-            {TONE_GROUPS.map((g) => (
-              <div key={g.group}>
-                <div className="mb-1.5 text-[11.5px] font-semibold text-ui-muted">
-                  {g.group}
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {g.ids.map((id) => {
-                    const t = toneById(id);
-                    const on = prefs.tone === id && !prefs.accent;
-                    const tk = toneTokens(t, dark, null);
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => patch({ tone: id, accent: null })}
-                        className={`ui-press flex h-11 items-center gap-2.5 rounded-xl bg-ui-panel px-2.5 text-left text-[13px] font-medium ${
-                          on
-                            ? "shadow-[inset_0_0_0_1.5px_var(--ui-ink),0_0_0_3px_color-mix(in_oklab,var(--ui-ink)_10%,transparent)]"
-                            : "shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken"
-                        }`}
-                      >
-                        <Orb
-                          a={tk["--ui-bg"]}
-                          b={tk["--ui-accent"]}
-                          size={22}
-                        />
-                        <span className="flex-1 truncate">{t.label}</span>
-                        {on && <Check className="size-3.5" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+          <div className="grid grid-cols-2 gap-1.5">
+            {TONES.map((t) => {
+              const on = prefs.tone === t.id && !prefs.accent;
+              const tk = toneTokens(t, dark, null);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => patch({ tone: t.id, accent: null })}
+                  className={`ui-press flex h-11 items-center gap-2.5 rounded-xl bg-ui-panel px-2.5 text-left text-[13px] font-medium ${
+                    on
+                      ? "shadow-[inset_0_0_0_1.5px_var(--ui-ink),0_0_0_3px_color-mix(in_oklab,var(--ui-ink)_10%,transparent)]"
+                      : "shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken"
+                  }`}
+                >
+                  <Orb a={tk["--ui-bg"]} b={tk["--ui-accent"]} size={22} />
+                  <span className="flex-1 truncate">{t.label}</span>
+                  {on && <Check className="size-3.5" />}
+                </button>
+              );
+            })}
           </div>
         </Row>
         <Row label="Accent" stack>
@@ -380,7 +365,7 @@ export function PreferencesPanel({ api }: { api: UiPrefsApi }) {
         </button>
       </div>
       <p className="px-1 text-[11.5px] text-ui-muted">
-        Tip: press Ctrl/⌘ + , to open Preferences from anywhere in the editor.
+        Tip: press Ctrl/⌘ + P to open Preferences from anywhere.
       </p>
     </div>
   );
