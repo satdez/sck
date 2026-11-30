@@ -16,6 +16,8 @@ export function CoinO({ hoverOnly = false, repeat = true }: { hoverOnly?: boolea
   const face = `coinOFace-${uid}`;
   const rim = `coinORim-${uid}`;
   const sheen = `coinOSheen-${uid}`;
+  const goldFace = `coinOGoldFace-${uid}`;
+  const goldRim = `coinOGoldRim-${uid}`;
   const replay = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -83,13 +85,34 @@ export function CoinO({ hoverOnly = false, repeat = true }: { hoverOnly?: boolea
             <stop stopColor="#fff" stopOpacity="0.38" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
+          {/* mid-air it turns to gold for a moment (.coin-gold in globals.css), then back */}
+          <linearGradient id={goldFace} gradientUnits="userSpaceOnUse" x1="42" y1="13" x2="78" y2="49">
+            <stop stopColor="#fff1b8" />
+            <stop offset="0.45" stopColor="#f2c94c" />
+            <stop offset="1" stopColor="#b9821b" />
+          </linearGradient>
+          <linearGradient id={goldRim} gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="49">
+            <stop stopColor="#a06a12" />
+            <stop offset="0.22" stopColor="#f7dc84" />
+            <stop offset="0.5" stopColor="#8a5a0e" />
+            <stop offset="0.82" stopColor="#5e3c06" />
+            <stop offset="1" stopColor="#9a6a14" />
+          </linearGradient>
         </defs>
         <g className="coin">
           {[-2, -1, 0, 1, 2].map((k) => (
             <path key={k} className="coin-rim" style={{ ["--k" as string]: k }} d={D} fill={`url(#${rim})`} fillRule="evenodd" clipRule="evenodd" />
           ))}
           <path className="coin-face" d={D} fill={`url(#${face})`} fillRule="evenodd" clipRule="evenodd" />
-          <path className="coin-face" d={D} fill={`url(#${sheen})`} fillRule="evenodd" clipRule="evenodd" />
+          <path className="coin-face coin-sheen" d={D} fill={`url(#${sheen})`} fillRule="evenodd" clipRule="evenodd" />
+          {/* the gold twin: same slices, same transforms, cross-faded in only while the coin is in the air */}
+          <g className="coin-gold">
+            {[-2, -1, 0, 1, 2].map((k) => (
+              <path key={k} className="coin-rim" style={{ ["--k" as string]: k }} d={D} fill={`url(#${goldRim})`} fillRule="evenodd" clipRule="evenodd" />
+            ))}
+            <path className="coin-face" d={D} fill={`url(#${goldFace})`} fillRule="evenodd" clipRule="evenodd" />
+            <path className="coin-face" d={D} fill={`url(#${sheen})`} fillRule="evenodd" clipRule="evenodd" />
+          </g>
         </g>
       </svg>
     </span>

@@ -753,6 +753,16 @@ button.tile:active {
 /* the headline's "o": a coin the size of the letter it replaces (Gilroy's o is about 0.55em), tossed shortly after load */
 .coin-o { --coin-delay: 700ms; display: inline-block; width: 0.55em; height: 0.55em; vertical-align: -0.02em; margin: 0 0.012em 0 0.016em; }
 .coin-o.hov { --coin-delay: 0ms; }
+/* mid-air the coin turns gold, then back to its own colour before it lands. Kept outside the generated
+   motion block above; it runs on the same clock as the toss (1300ms, same delay): flight is 8% to 80% */
+.coin-gold { opacity: 0; }
+.hl.cg .coin-gold { animation: coin-gold 1300ms linear var(--coin-delay, 700ms) both; }
+@keyframes coin-gold {
+  0%, 10% { opacity: 0; }
+  24%, 60% { opacity: 1; }
+  76%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .coin-gold { animation: none !important; opacity: 0; } }
 
 @keyframes sim-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
@@ -923,10 +933,19 @@ button.tile:active {
 }
 
 /* Light theme, every skin and palette: the app-bar wordmark is the black logo (lime doesn't hold up on white);
-   the bolt stays a cut-out. Dark theme keeps the brand colour. */
-:root[data-ui-dark="false"] .solo-wm { filter: brightness(0); }
+   the bolt stays a cut-out. Dark theme keeps the brand colour. Set as colours, not a filter, so the coin can
+   still turn gold mid-toss (.coin-gold). */
+:root[data-ui-dark="false"] .solo-wm { --wm: #000; }
 /* Vault, dark: the wordmark goes mono white. */
-:root[data-ui-skin="vault"][data-ui-dark="true"] .solo-wm { filter: brightness(0) invert(1); }
+:root[data-ui-skin="vault"][data-ui-dark="true"] .solo-wm { --wm: #fff; }
+:root[data-ui-dark="false"] .solo-wm,
+:root[data-ui-skin="vault"][data-ui-dark="true"] .solo-wm {
+  --ui-brand: var(--wm);
+  --coin-face-0: var(--wm); --coin-face-1: var(--wm); --coin-face-2: var(--wm);
+  --coin-rim-0: var(--wm); --coin-rim-1: var(--wm); --coin-rim-2: var(--wm); --coin-rim-3: var(--wm); --coin-rim-4: var(--wm);
+}
+:root[data-ui-dark="false"] .solo-wm .coin-sheen,
+:root[data-ui-skin="vault"][data-ui-dark="true"] .solo-wm .coin-sheen { display: none; }
 
 
 /* ───────────────── App themes (skins) ─────────────────
