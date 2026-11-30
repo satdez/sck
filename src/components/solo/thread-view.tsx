@@ -27,6 +27,22 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
   const [composer, setComposer] = useState<null | { counter: boolean }>(null);
   const [dealOpen, setDealOpen] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  // once you start typing, saved replies tuck away and stay away until the box loses focus
+  const [focused, setFocused] = useState(false);
+  const [tucked, setTucked] = useState(false);
+  const typing = focused && tucked;
+
+  // the message box grows with what you type, up to its max, then scrolls
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const max = parseFloat(getComputedStyle(el).maxHeight) || Infinity;
+    el.style.height = `${Math.min(el.scrollHeight + 2, max)}px`;
+    el.style.overflowY = el.scrollHeight + 2 > max ? "auto" : "hidden";
+  }, [text]);
+
   const step = nextStep(thread, viewer, names);
   const isRequest = viewer === "creator" && thread.folder === "requests" && thread.stage === "chat";
   const preDeal = thread.stage === "chat" || thread.stage === "brief";
@@ -58,6 +74,7 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
     EMAIL.lastIndex = 0;
     sendText(thread.id, viewer, body);
     setText("");
+    input.current?.focus();
   };
 
   const briefActions = () => ({
@@ -227,19 +244,51 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
                 <FilePlus2 className="size-[18px]" />
               </button>
             )}
-            {viewer === "creator" && <SavedReplies onPick={(r) => setText((t) => (t.trim() ? `${t.trim()} ${r}` : r))} />}
+            {viewer === "creator" && (
+              // saved replies step aside once you start typing; the box takes the room
+              <div
+                inert={typing}
+                aria-hidden={typing}
+                className={`shrink-0 transition-[width,margin,opacity,transform] duration-200 ease-out ${typing ? "pointer-events-none -mr-2 w-0 scale-75 overflow-hidden opacity-0" : "w-11 scale-100 opacity-100"}`}
+              >
+                <SavedReplies
+                  onPick={(r) => {
+                    setText((t) => (t.trim() ? `${t.trim()} ${r}` : r));
+                    setTucked(true);
+                    requestAnimationFrame(() => {
+                      const el = input.current;
+                      if (!el) return;
+                      el.focus();
+                      el.setSelectionRange(el.value.length, el.value.length);
+                    });
+                  }}
+                />
+              </div>
+            )}
             <textarea
+              ref={input}
               rows={1}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (e.target.value) setTucked(true);
+              }}
+              onFocus={() => setFocused(true)}
+              onBlur={() => {
+                setFocused(false);
+                setTucked(false);
+              }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   send();
                 }
               }}
               placeholder={`Message ${viewer === "creator" ? brand.name : names.creator}`}
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-ui-line bg-ui-panel px-4 py-[11px] text-[16px] leading-snug outline-none focus:border-ui-ink/30 sm:text-[14.5px]"
+              enterKeyHint="send"
+              autoComplete="off"
+              spellCheck
+              className="block max-h-36 min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-[22px] border border-ui-line bg-ui-panel px-4 py-[11px] text-[16px] leading-snug transition-[border-color,box-shadow] outline-none [scrollbar-width:thin] placeholder:text-ui-muted focus:border-ui-ink/30 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ui-ink)_8%,transparent)] sm:text-[14.5px]"
             />
             <button type="submit" aria-label="Send" disabled={!text.trim()} className="ui-press grid size-11 shrink-0 place-items-center rounded-full bg-ui-ink text-ui-bg disabled:opacity-30">
               <ArrowUp className="size-5" />
