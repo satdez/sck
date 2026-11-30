@@ -4,8 +4,7 @@ import { BarChart3, CalendarDays, ChevronRight, Coffee, FileText, Globe, Message
 import Link from "next/link";
 import { fanNet, fmtSlot, inr, settled } from "@/lib/solo/money";
 import { useSolo } from "@/lib/solo/store";
-import { Contour, type ContourHue } from "./art/contour";
-import { useArtOn } from "./skins";
+import type { ContourHue } from "./art/contour";
 import { Card } from "./ui";
 
 type Tool = { name: string; body: string; icon: React.ReactNode; href: string; meta?: string; alert?: boolean; hue: ContourHue };
@@ -13,7 +12,6 @@ type Tool = { name: string; body: string; icon: React.ReactNode; href: string; m
 /** The Creator Kit as a plain list: what each tool is, and how it's doing. */
 export function KitTools() {
   const s = useSolo((x) => x);
-  const art = useArtOn();
   const dmSent = s.dmRules.reduce((n, r) => n + r.sent, 0);
   const sold = (k: string) => s.orders.filter((o) => o.kind === k && settled(o));
   const questions = s.orders.filter((o) => o.status === "awaiting").length;
@@ -56,15 +54,7 @@ export function KitTools() {
             <Card className="divide-y divide-ui-line overflow-hidden">
               {g.tools.map((t) => (
                 <Link key={t.name} href={t.href} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-ui-sunken/60">
-                  {/* contours bloom in on hover only (fine pointers); at rest the tile stays plain */}
-                  <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-ui-sunken text-ui-ink">
-                    {t.icon}
-                    {art && (
-                      <Contour hue={t.hue} style={{ ["--ring" as string]: "1.6px" }} className="absolute inset-0 rounded-[inherit] scale-95 opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:scale-100 group-hover:opacity-45">
-                        {t.icon}
-                      </Contour>
-                    )}
-                  </span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ui-sunken text-ui-ink">{t.icon}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-semibold">{t.name}</span>
                     {/* live status, not a description: the name says what the tool is */}
