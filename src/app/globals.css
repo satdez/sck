@@ -939,7 +939,7 @@ button.tile:active {
 }
 /* Serif is a display face only: page titles (h1) and explicitly large `.display` text, never small UI type.
    Everything else, including h2/h3 and small `font-heading` text, stays on the sans. */
-[data-ui-skin="vault"] :is(h1, .display):not(.portfolio *) {
+[data-ui-skin="vault"] :is(h1, .display):not(.portfolio *, .lp *) {
   font-family: var(--font-display) !important; /* beats the font-heading routing rule below */
   font-weight: 400 !important;
 }
@@ -1396,5 +1396,11 @@ html[data-kb] .kb-hide { display: none !important; }
 .lp-ph-right { translate: calc(-50% + 41%) 0; rotate: 7deg; }
 
 /* the pinned sky layers are taller than the window by the drift distance, so drifting up never shows an edge */
-.lp { --lp-drift: 130px; }
+.lp {
+  --lp-drift: 130px;
+  /* the landing keeps its own corners whatever the app theme (ChromePrefs maps rounded-* to --ui-r*, Vault's are 2px) */
+  --ui-r: 12px;
+  --ui-r-s: 8px;
+  --ui-r-l: 16px;
+}
 .lp-drift { height: calc(100lvh + var(--lp-drift)); }

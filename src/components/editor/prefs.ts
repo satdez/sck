@@ -38,7 +38,8 @@ export interface UiPrefs {
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
-  skin: "studio",
+  // Vault (CRED-style) is the app's default look; use-ui-prefs moves earlier saves onto it once
+  skin: "vault",
   palette: "",
   icons: "lucide",
   iconWeight: "regular",

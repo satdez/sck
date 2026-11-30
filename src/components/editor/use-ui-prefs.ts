@@ -15,6 +15,7 @@ import { skinTokens } from "../solo/skins";
 
 const KEY = "sck.ui.v1";
 const FONT_MIGRATED = "sck.ui.font-inter";
+const VAULT_MIGRATED = "sck.ui.skin-vault";
 
 function subscribeDark(cb: () => void) {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -38,6 +39,19 @@ export function loadUiPrefs(): UiPrefs {
       localStorage.setItem(KEY, JSON.stringify(stored)); // persist now: dev StrictMode calls load() twice
     }
     localStorage.setItem(FONT_MIGRATED, "1");
+  } catch {
+    /* storage blocked */
+  }
+  // One-time migration: Vault became the default theme. Everyone who saved another theme moves to it once
+  // (with Vault's own palette); picking a theme in Preferences afterwards sticks.
+  try {
+    if (!localStorage.getItem(VAULT_MIGRATED)) {
+      if (stored && stored.skin !== "vault") {
+        stored = { ...stored, skin: "vault", palette: "" };
+        localStorage.setItem(KEY, JSON.stringify(stored));
+      }
+      localStorage.setItem(VAULT_MIGRATED, "1");
+    }
   } catch {
     /* storage blocked */
   }
