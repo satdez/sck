@@ -20,7 +20,7 @@ export function HomeLogoView({ markup }: { markup: string }) {
   return (
     <div
       ref={el}
-      className="hl play cg inline-block"
+      className="hl play cg lp-logo inline-block"
       onPointerEnter={replay}
       onClick={replay}
       dangerouslySetInnerHTML={{ __html: markup }}

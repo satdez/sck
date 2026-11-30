@@ -1297,6 +1297,11 @@ html[data-kb] .kb-hide { display: none !important; }
 }
 
 /* ── landing: sky hero ── */
+/* header lockup: drawn at its native 284 x 201 and scaled down here (see home-logo.tsx for why):
+   64px tall on phones, 80px from sm up */
+.lp-logo { --k: 0.3184; width: calc(284px * var(--k)); height: calc(201px * var(--k)); }
+.lp-logo > .lp-logo-art { width: 284px; height: 201px; transform: scale(var(--k)); transform-origin: 0 0; }
+@media (min-width: 640px) { .lp-logo { --k: 0.398; } }
 /* matches the sky image (public/landing/sky.webp) so the page reads the same while it loads */
 .lp-sky {
   background:
