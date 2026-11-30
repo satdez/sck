@@ -9,10 +9,7 @@ import { nextStep } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
 import { KitTools } from "./kit-tools";
 import { SoloMark } from "../solo-logo";
-import { Burst } from "./art/burst";
-import { ShaderArt } from "./art/shader-art";
 import { AppShell } from "./shell";
-import { useArtOn } from "./skins";
 import { BrandMark, Card, Chip } from "./ui";
 
 /** The bolt from the Solo mark (solo-logo SoloMark), alone. viewBox "13 8 25 34". */
@@ -22,7 +19,6 @@ const BOLT =
 export function KitHome() {
   const s = useSolo((x) => x);
   const router = useRouter();
-  const art = useArtOn();
   const first = s.creator.name.split(" ")[0];
   const names = (brandId: string) => ({ brand: s.brands.find((b) => b.id === brandId)!.name, creator: first });
 
@@ -62,14 +58,7 @@ export function KitHome() {
                 </Link>
               )}
               {todo.length === 0 ? (
-                art ? (
-                  <div className="burst-host flex items-center gap-3 py-2 pr-5 pl-2">
-                    <Burst size={56} />
-                    <p className="text-sm text-ui-muted">You&apos;re all caught up.</p>
-                  </div>
-                ) : (
-                  <p className="p-5 text-sm text-ui-muted">You&apos;re all caught up.</p>
-                )
+                <p className="p-5 text-sm text-ui-muted">You&apos;re all caught up.</p>
               ) : (
                 <ul className="divide-y divide-ui-line">
                   {todo.map(({ t, step }) => {
@@ -99,12 +88,6 @@ export function KitHome() {
           {/* pro */}
           <div className="enter flex flex-col gap-3" style={{ ["--i" as string]: 2 }}>
             <div className="pro-card relative overflow-hidden rounded-2xl border border-ui-line bg-[#0b0b0b] p-5 text-white">
-              {art && (
-                <>
-                  {/* a quiet sliver of fluted glass at the far edge, well clear of the copy */}
-                  <ShaderArt kind="reeded" className="absolute inset-y-0 right-0 h-full w-[38%] opacity-25 [mask-image:linear-gradient(90deg,transparent,#000_75%)]" />
-                </>
-              )}
               <p className="display relative max-w-[24ch] font-heading text-[22px] leading-tight font-semibold tracking-tight">
                 Pro is free any month you close a deal on Solo.
               </p>
