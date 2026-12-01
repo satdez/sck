@@ -1321,7 +1321,9 @@ html[data-kb] .kb-hide { display: none !important; }
 /* ── landing: sky hero ── */
 /* header lockup: drawn at its native 284 x 201 and scaled down here (see home-logo.tsx for why):
    64px tall on phones, 80px from sm up */
-.lp-logo { --k: 0.3184; width: calc(284px * var(--k)); height: calc(201px * var(--k)); }
+/* the art box is 284 x 201, but with CREATOR KIT drawn at 0.78 (home-logo.tsx) the ink ends near 222 x 158; the box hugs
+   that (plus the 3D plates' overhang) so the header doesn't carry the old lockup's empty corner */
+.lp-logo { --k: 0.3184; width: calc(226px * var(--k)); height: calc(170px * var(--k)); }
 .lp-logo > .lp-logo-art { width: 284px; height: 201px; transform: scale(var(--k)); transform-origin: 0 0; }
 @media (min-width: 640px) { .lp-logo { --k: 0.398; } }
 /* matches the sky image (public/landing/sky.webp) so the page reads the same while it loads */
@@ -1640,4 +1642,53 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
     scroll-snap-align: start;
   }
   .lp .lp-fan .lp-card-focus { order: -1; }
+}
+
+/* ── landing: the little cast under the intro (landing/pals.tsx) ──
+   Three layers per sticker so the motions never fight over `transform`:
+   .pal-scroll (pops in, then drifts with the scroll) › .pal-touch (the ripple when one is touched) › .pal-idle (its slow bob).
+   Inside the art, a part can have its own small life (.pal-twinkle, .pal-flip). */
+.pal { translate: -50% -50%; }
+/* only the animated parts: a transform-origin would also shift the art's own rotate(a 50 50) attributes */
+.pal :is(.pal-twinkle, .pal-flip) { transform-box: view-box; transform-origin: 50px 50px; }
+.pal-touch { transform-origin: 50% 60%; } /* the ripple (Pals in landing/pals.tsx, Web Animations) */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* idle: each its own period and phase (--t, --ph), so the row never moves in step */
+  .pal-idle { animation: pal-bob var(--t, 6s) ease-in-out var(--ph, 0s) infinite; }
+  .pal-twinkle { animation: pal-twinkle 4.4s ease-in-out var(--ph, 0s) infinite; }
+  .pal-flip { animation: pal-wobble 5s ease-in-out infinite; }
+
+}
+.pal { cursor: pointer; touch-action: manipulation; }
+
+@keyframes pal-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+@keyframes pal-twinkle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(14deg) scale(0.9); }
+}
+@keyframes pal-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg) translateY(-2px); }
+}
+
+/* scroll: pop in as the band rises into view, then keep drifting up at its own depth (--drift) and tilt.
+   One shared timeline (the band's), each sticker starting a little later (--k) so they arrive one after another. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-pals { view-timeline-name: --pals; }
+    .pal-scroll {
+      animation: pal-scroll linear both;
+      animation-timeline: --pals;
+      animation-range: cover calc(var(--k) * 2.5%) cover 100%;
+    }
+  }
+}
+@keyframes pal-scroll {
+  0% { transform: translateY(110px) rotate(var(--r0)) scale(0.5); opacity: 0; }
+  30% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(var(--drift)) rotate(var(--r1)) scale(1); opacity: 1; }
 }

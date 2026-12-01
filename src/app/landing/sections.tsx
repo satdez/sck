@@ -7,6 +7,7 @@ import { VerifiedSeal } from "@/components/solo/verified-seal";
 import { SAMPLE } from "@/lib/sample";
 import { InView } from "./in-view";
 import { LivePage } from "./live-page";
+import { Pals } from "./pals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 const yt = (id: string) => `/demo/work/yt-${id}.jpg`;
@@ -19,6 +20,7 @@ export function LandingSections() {
         <p className="lp-rise mx-auto max-w-[24ch] pt-16 text-center text-[clamp(2rem,5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:pt-32">
           One link out front. <span className="lp-muted block">The whole business behind it.</span>
         </p>
+        <Pals />
 
         <PageChapter />
       </div>
@@ -44,7 +46,7 @@ function Heading({ children, sub, className = "" }: { children: ReactNode; sub: 
 /* ── 01 · the page: the real thing, live, in every look ── */
 function PageChapter() {
   return (
-    <section aria-labelledby="lp-page" className="pt-28 sm:pt-40">
+    <section aria-labelledby="lp-page" className="pt-12 sm:pt-24">
       <LivePage>
         <div id="lp-page">
           <Heading sub="Your work, reach and wins, laid out the way brands read. Pick a look and publish in one sitting.">
