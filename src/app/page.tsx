@@ -6,8 +6,10 @@ import { CoinFavicon } from "@/components/coin-favicon";
 import { CoinO } from "@/components/coin-o";
 import { HomeLogo } from "@/components/home-logo";
 import { ChromePrefs } from "@/components/solo/chrome";
+import { SoloLogo } from "@/components/solo-logo";
 import { ClaimForm } from "./claim-form";
 import { type FaceShape, faceMask } from "./face-shapes";
+import { LandingSections } from "./landing/sections";
 
 // The sky (Gemini, watermark cropped): day, and night when the app theme is dark (Preferences › Light / Dark / System,
 // applied by <ChromePrefs> as html[data-ui-dark]). The CSS sky under it shows while it loads. The cloud layer
@@ -124,6 +126,28 @@ export default function Home() {
           ))}
         </div>
       </main>
+
+      {/* what the kit does: a sheet that slides up over the cloud bank */}
+      <LandingSections />
+
+      {/* the ask again, back on the sky, above the cloud bank */}
+      <section className="relative z-20 flex min-h-[82svh] flex-col items-center px-5 pt-[18svh] pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
+        <h2 className="lp-title lp-rise text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.96] font-semibold tracking-[-0.045em] text-balance">
+          Claim your link.
+        </h2>
+        <div className="mt-9 flex w-full justify-center">
+          <ClaimForm tone="light" />
+        </div>
+        {/* signed off in the cloud bank: frosted glass with dark ink on the light clouds (.lp-glass flips it at night) */}
+        {/* the words and the wordmark share a baseline (the svg's foot is the logo's baseline), and the pair is centred
+            on its ink (cap/x-height band), not its line box, so it sits optically in the middle of the pill */}
+        <p className="lp-glass mt-auto flex h-9 items-center rounded-full px-4">
+          <span className="inline-flex translate-y-[var(--lp-glass-nudge)] items-baseline gap-1.5 text-[13px] leading-none font-semibold">
+            <span className="opacity-60">Powered by</span>
+            <SoloLogo height={13} color="currentColor" />
+          </span>
+        </p>
+      </section>
 
       {/* the same sky again, in front of the phones but masked to its cloud bank, so the phones rise out of the clouds */}
       <div aria-hidden className="lp-clouds lp-drift pointer-events-none fixed inset-x-0 top-0 z-10" />
