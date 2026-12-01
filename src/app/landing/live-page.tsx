@@ -9,7 +9,7 @@ import { Shuffle } from "lucide-react";
 import { PRESETS, getPreset, presetTheme, resolveTheme } from "@/lib/themes";
 
 // a handful of looks that differ in layout as well as colour
-const LOOKS = ["studio", "afterglow", "riso", "golden", "sticker"] as const;
+const LOOKS = ["studio", "afterglow", "riso", "sticker"] as const; // Shuffle reaches the rest
 
 /** The page chapter: copy and a look picker on one side, the real page in a phone on the other, re-themed live. */
 export function LivePage({ children }: { children: ReactNode }) {
@@ -24,7 +24,7 @@ export function LivePage({ children }: { children: ReactNode }) {
   return (
     // phones: copy, phone, then the looks right under it (so a tap changes what's on screen); wide: copy and looks
     // stacked beside the phone
-    <div className="grid gap-x-6 lg:grid-cols-[1fr_460px] lg:grid-rows-[1fr_auto_1fr]">
+    <div className="grid gap-x-8 lg:grid-cols-[1fr_520px] lg:grid-rows-[1fr_auto_1fr]">
       <div className="max-lg:order-1 lg:col-start-1 lg:row-start-2">{children}</div>
       <div className="no-scrollbar -mx-5 mt-4 overflow-x-auto max-lg:order-3 px-5 sm:mx-0 sm:px-0 lg:col-start-1 lg:row-start-3 lg:mt-9">
         <div role="radiogroup" aria-label="Try a look" className="flex w-max items-center gap-1.5 sm:w-auto sm:flex-wrap lg:gap-1">
@@ -38,7 +38,7 @@ export function LivePage({ children }: { children: ReactNode }) {
               setLook(pool[Math.floor(Math.random() * pool.length)].id);
               setSpin((n) => n + 1);
             }}
-            className="ui-press lp-look inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full pr-3 pl-2.5 text-[13.5px] font-semibold"
+            className="ui-press lp-look inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pr-3.5 pl-3 text-[14px] font-semibold"
           >
             <Shuffle className="lp-shuffle size-4" style={{ rotate: `${spin * 180}deg` }} />
             Shuffle
@@ -54,11 +54,11 @@ export function LivePage({ children }: { children: ReactNode }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => setLook(id)}
-                className="ui-press lp-look inline-flex h-9 items-center gap-1.5 rounded-full pr-3 pl-1.5 text-[13.5px] font-semibold"
+                className="ui-press lp-look inline-flex h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-[14px] font-semibold"
               >
                 {/* the look's page colour, its accent as a dot */}
-                <span className="grid size-6 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" style={{ background: pal.bg }}>
-                  <span className="size-2 rounded-full" style={{ background: pal.accent }} />
+                <span className="grid size-7 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" style={{ background: pal.bg }}>
+                  <span className="size-2.5 rounded-full" style={{ background: pal.accent }} />
                 </span>
                 {p.name}
               </button>
