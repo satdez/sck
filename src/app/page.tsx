@@ -10,6 +10,7 @@ import { SoloLogo } from "@/components/solo-logo";
 import { ClaimForm } from "./claim-form";
 import { type FaceShape, faceMask } from "./face-shapes";
 import { LandingSections } from "./landing/sections";
+import { SmoothScroll } from "./landing/smooth-scroll";
 
 // The sky (Gemini, watermark cropped): day, and night when the app theme is dark (Preferences › Light / Dark / System,
 // applied by <ChromePrefs> as html[data-ui-dark]). The CSS sky under it shows while it loads. The cloud layer
@@ -35,6 +36,7 @@ export default function Home() {
   return (
     <div className="app lp relative isolate min-h-dvh overflow-clip text-white">
       <CoinFavicon />
+      <SmoothScroll />
       {/* the app theme prefs (light/dark/system, tone) apply here too, so the sky and the claim screen match the app */}
       <ChromePrefs />
 
@@ -78,8 +80,9 @@ export default function Home() {
               style={{ left: `${f.x}%`, top: `${f.y}%`, ["--i" as string]: 4 + i, translate: "-50% 0" }}
             >
               {/* shadow on the unmasked parent (a mask would clip it); white shape = the rim, photo = same shape inset 3px */}
-              <div className={`lp-float lp-face lp-z${f.z}`} style={{ ["--d" as string]: `${-f.d}s`, rotate: `${f.r}deg` }}>
-                <div className="lp-shape bg-white p-[3px]" style={{ width: f.s, height: f.s, ["--mask" as string]: faceMask(f.shape) }}>
+              {/* the face itself takes the pointer (the layer around it doesn't), so hovering it lifts it a little */}
+              <div className={`lp-float lp-face lp-z${f.z} pointer-events-auto`} style={{ ["--d" as string]: `${-f.d}s`, ["--r" as string]: `${f.r}deg` }}>
+                <div className="lp-shape lp-face-in bg-white p-[3px]" style={{ width: f.s, height: f.s, ["--mask" as string]: faceMask(f.shape) }}>
                   <Image src={f.src} alt="" width={f.s * 2} height={f.s * 2} className="lp-shape block size-full object-cover" />
                 </div>
               </div>
@@ -88,7 +91,7 @@ export default function Home() {
         </div>
 
         {/* ── the ask ── */}
-        <section className="lp-copy relative z-10 flex flex-col items-center pt-10 text-center sm:pt-12 lg:pt-14">
+        <section className="lp-copy pointer-events-none relative z-10 flex flex-col items-center [&>*]:pointer-events-auto pt-10 text-center sm:pt-12 lg:pt-14">
           <h1
             aria-label="Your work, your numbers, one link."
             className="lp-title enter max-w-[14ch] text-[clamp(2.9rem,8.4vw,5.25rem)] leading-[0.94] font-semibold tracking-[-0.045em] text-balance lg:max-w-[16ch]"
@@ -100,7 +103,7 @@ export default function Home() {
           <p className="lp-sub enter mt-5 max-w-[36ch] text-[17px] leading-relaxed font-medium text-pretty text-white sm:text-lg" style={{ ["--i" as string]: 1 }}>
             The page brands check before they book you. Build it in minutes, drop it in your bio.
           </p>
-          <div className="enter mt-8 flex w-full flex-col items-center gap-4" style={{ ["--i" as string]: 2 }}>
+          <div className="enter pointer-events-none! mt-8 flex w-full flex-col items-center gap-4 [&>*]:pointer-events-auto" style={{ ["--i" as string]: 2 }}>
             <ClaimForm tone="light" />
             <Link
               href={`/${SAMPLE.slug}`}

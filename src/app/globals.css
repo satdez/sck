@@ -1334,7 +1334,17 @@ html[data-kb] .kb-hide { display: none !important; }
 .lp-title { text-shadow: 0 2px 28px rgb(14 60 120 / 0.22); }
 .lp-sub { text-shadow: 0 1px 14px rgb(14 60 120 / 0.25); }
 /* floating creator faces: each its own shape (masks from face-shapes.ts), white rim, sky-tinted shadow */
-.lp-face { filter: drop-shadow(0 10px 14px rgb(16 52 96 / 0.3)); }
+.lp-face {
+  filter: drop-shadow(0 10px 14px rgb(16 52 96 / 0.3));
+  rotate: var(--r, 0deg);
+  transition: rotate 420ms cubic-bezier(0.34, 1.4, 0.64, 1), filter 300ms ease;
+}
+.lp-face-in { transition: scale 420ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+/* hover: a small lift. It grows a touch, eases most of the way upright, and its shadow drops further below it */
+@media (hover: hover) and (pointer: fine) {
+  .lp-face:hover { rotate: calc(var(--r, 0deg) * 0.25); filter: drop-shadow(0 16px 20px rgb(16 52 96 / 0.34)); }
+  .lp-face:hover .lp-face-in { scale: 1.08; }
+}
 .lp-shape {
   -webkit-mask: var(--mask) center / 100% 100% no-repeat;
   mask: var(--mask) center / 100% 100% no-repeat;
