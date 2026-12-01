@@ -13,35 +13,50 @@ const v = (o: Record<string, string | number>) => o as CSSProperties;
 
 type Pal = {
   kind: "coin" | "star" | "dot" | "spark" | "gold";
-  x: number; // centre, % of the band
-  y: number;
   size: number; // px at full width
-  drift: number; // px it climbs while the band crosses the screen (depth: more = nearer)
   r0: number; // tilt it pops in from, deg
-  r1: number; // tilt it drifts to
+  r1: number; // tilt it rests at
+  dx: number; // nudge off the wave, % of the band
+  dy: number;
   color?: string;
+  wide?: true; // only on wide screens, where the band runs edge to edge
 };
 
 // one wavy line with the bolt coin on its crest. The wave is the order; each piece is then nudged off it (dx, dy),
 // sized and tilted a little differently, and the two sides don't mirror, so it reads hand-placed, not plotted.
-// Everything drifts at the same rate, so the line keeps its shape while it scrolls.
-const LINE: (Omit<Pal, "x" | "y" | "drift"> & { dx: number; dy: number })[] = [
+// Phones show the middle nine across the column; wide screens run the whole line edge to edge, with a longer wave.
+const LINE: Pal[] = [
+  { kind: "gold", size: 42, r0: 30, r1: 18, dx: 0.5, dy: 3, wide: true },
+  { kind: "star", size: 46, r0: -40, r1: -12, dx: -0.5, dy: -4, wide: true },
+  { kind: "gold", size: 30, r0: -30, r1: -20, dx: 0.8, dy: 6, wide: true },
   { kind: "spark", size: 24, r0: -40, r1: 18, dx: 1.5, dy: -6, color: "#5e9bff" },
   { kind: "gold", size: 54, r0: -30, r1: -14, dx: -1, dy: 4 },
-  { kind: "star", size: 86, r0: 40, r1: 9, dx: 1.5, dy: -3 },
+  { kind: "star", size: 60, r0: 40, r1: 9, dx: 1.5, dy: -3 },
   { kind: "gold", size: 36, r0: 35, r1: 22, dx: -2, dy: 7 },
   { kind: "coin", size: 118, r0: 30, r1: -6, dx: 0.5, dy: 0 },
   { kind: "gold", size: 44, r0: -35, r1: -3, dx: 2.5, dy: -5 },
-  { kind: "star", size: 70, r0: -45, r1: -16, dx: -1, dy: 6 },
+  { kind: "star", size: 50, r0: -45, r1: -16, dx: -1, dy: 6 },
   { kind: "gold", size: 48, r0: 30, r1: 26, dx: 1, dy: -8 },
   { kind: "spark", size: 30, r0: 30, r1: -24, dx: -2.5, dy: 3, color: "#ff8fb8" },
+  { kind: "gold", size: 34, r0: 40, r1: -10, dx: -0.6, dy: -5, wide: true },
+  { kind: "star", size: 52, r0: 35, r1: 14, dx: 0.4, dy: 5, wide: true },
+  { kind: "gold", size: 46, r0: -25, r1: 9, dx: -0.8, dy: -2, wide: true },
 ];
-const PALS: Pal[] = LINE.map(({ dx, dy, ...p }, i) => {
-  const t = i / (LINE.length - 1);
-  // the wave itself: crest on the bolt coin; then each piece's own nudge
-  const y = 52 - 22 * Math.cos(3 * Math.PI * (t - 0.5));
-  return { ...p, x: 5 + t * 90 + dx, y: y + dy, drift: -28 }; // a gentle lift: a bigger climb left a hole under the band
-});
+
+/** where a piece sits: evenly along the line, on a wave whose crest is the middle, then its own nudge */
+function place(p: Pal, i: number, n: number, waves: number, edge: number) {
+  const t = i / (n - 1);
+  const x = edge + t * (100 - 2 * edge) + p.dx * (waves > 3 ? 0.6 : 1);
+  const y = 52 - 22 * Math.cos(waves * Math.PI * (t - 0.5)) + p.dy;
+  return { x: `${x.toFixed(2)}%`, y: `${y.toFixed(2)}%` };
+}
+const CORE = LINE.filter((p) => !p.wide).length;
+const FIRST_CORE = LINE.findIndex((p) => !p.wide);
+const PALS = LINE.map((p, i) => ({
+  ...p,
+  narrow: p.wide ? null : place(p, i - FIRST_CORE, CORE, 3, 5),
+  full: place(p, i, LINE.length, 5, 2.5),
+}));
 
 // the ripple: how far the touched piece dips, how much is kept per step along the line, the lag per step
 const DIP = 14;
@@ -89,19 +104,22 @@ export function Pals() {
       aria-hidden
       onPointerDown={pick}
       onPointerOver={(e) => e.pointerType === "mouse" && pick(e)}
-      className="lp-pals relative mx-auto mt-10 h-[clamp(120px,16vw,190px)] max-w-[1000px] sm:mt-14"
+      // phones and tablets: the column; wide screens: the full window, edge to edge
+      className="lp-pals relative mx-auto mt-10 h-[clamp(120px,16vw,190px)] max-w-[1000px] sm:mt-14 lg:ml-[calc(50%-50vw)] lg:w-screen lg:max-w-none"
     >
       {PALS.map((p, i) => (
         <div
           key={i}
           data-i={i}
-          className={`pal pal-${p.kind} absolute`}
+          className={`pal pal-${p.kind} absolute ${p.wide ? "pal-wide" : ""}`}
           style={v({
-            left: `${p.x}%`,
-            top: `${p.y}%`,
+            "--xs": p.narrow?.x ?? "50%",
+            "--ys": p.narrow?.y ?? "50%",
+            "--xl": p.full.x,
+            "--yl": p.full.y,
             // shrinks on small screens, but never to a speck
             width: `clamp(${Math.round(p.size * 0.56)}px, ${(p.size / 10.5).toFixed(2)}vw, ${p.size}px)`,
-            "--drift": `${p.drift}px`,
+            "--drift": "-28px", // a gentle lift, the same for all so the wave keeps its shape
             "--r0": `${p.r0}deg`,
             "--r1": `${p.r1}deg`,
             "--k": i, // pops in left to right, a ripple along the wave
@@ -151,7 +169,7 @@ const ART: Record<Pal["kind"], (color?: string) => ReactNode> = {
       {shine(44, 38, 4, 2.4, -45)}
     </g>
   ),
-  // a small gold coin, tipped: rim, face, inner ring, a glint
+  // a small gold coin, tipped: rim, face, inner ring, the bolt, a glint
   gold: () => (
     <g transform="rotate(-14 50 50)">
     <g className="pal-flip">
@@ -159,6 +177,8 @@ const ART: Record<Pal["kind"], (color?: string) => ReactNode> = {
       <rect x="8" y="50" width="84" height="8" fill="#c98a12" />
       <ellipse cx="50" cy="50" rx="42" ry="26" fill="#ffc83d" />
       <ellipse cx="50" cy="50" rx="30" ry="17.5" fill="none" stroke="#f0a91c" strokeWidth="5" />
+      {/* the same bolt as the Solo coin, struck in deeper gold */}
+      <path d="M54 36L40 52H49.5L45 64 60.5 47.5H51Z" {...soft("#b8790a", 3)} />
       {shine(34, 40, 10, 4.5, -10)}
     </g>
     </g>

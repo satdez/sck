@@ -1527,7 +1527,7 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 }
 .lp-muted { color: var(--s-muted); }
 .lp-link { color: var(--s-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
-.lp-stage { background: var(--s-stage); }
+.lp-stage { background: var(--s-stage); transition: background-color 500ms ease; }
 .lp-look { background: var(--s-card); box-shadow: inset 0 0 0 1px var(--s-line); transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease, color 200ms ease; }
 .lp-look[aria-checked="true"] { background: var(--s-ink); color: var(--s-bg); box-shadow: none; }
 .lp-live-phone { --phone-shadow: drop-shadow(0 24px 30px rgb(16 52 96 / 0.25)); }
@@ -1544,6 +1544,10 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 .lp-bubble { background: var(--s-sunk); }
 .lp-rail { background: var(--s-line); }
 .lp-dot-next { background: var(--s-card); box-shadow: inset 0 0 0 2px var(--s-line); color: var(--s-muted); }
+.lp-dot-ink { background: var(--s-ink); color: var(--s-bg); }
+.lp-rail-fill { background: var(--s-ink); }
+.th-typing { opacity: 0; } /* only shown by its animation; with reduced motion the reply just sits there */
+.th-typing i { display: block; width: 6px; height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.85); }
 
 /* the fan: the cards' resting place. --x is the card's slot (-2…2) from the centre */
 .lp-card {
@@ -1570,15 +1574,38 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
   .lp-fan .lp-card { transition: translate 900ms var(--ease-out), rotate 900ms var(--ease-out), box-shadow 200ms ease; transition-delay: calc(var(--i) * 60ms); }
   .lp-fan[data-in] .lp-card:hover { transition-delay: 0ms; }
 
-  /* deal steps tick down one after another; the last one stays waiting */
-  .lp-steps .lp-step { opacity: 0.25; transition: opacity 400ms ease calc(200ms + var(--i) * 260ms); }
-  .lp-steps[data-in] .lp-step { opacity: 1; }
+  /* brand thread: the brief, then they type, then your yes, then the brief file (once, as it comes into view) */
+  .lp-thread .th-k { opacity: 0; }
+  .lp-thread[data-in] .th-k { animation: dm-in 460ms var(--ease-out) var(--t, 0ms) forwards; }
+  .lp-thread[data-in] .th-typing { animation: th-typing 1250ms ease 600ms both; }
+  .lp-thread[data-in] .th-typing i { animation: th-dot 900ms ease-in-out infinite; }
+  .lp-thread .th-typing i:nth-child(2) { animation-delay: 150ms; }
+  .lp-thread .th-typing i:nth-child(3) { animation-delay: 300ms; }
+
+  /* the deal: each dot fills and ticks in turn as the rail fills down to it; the last one is the money */
+  .lp-steps .lp-dot-fill { scale: 0; }
+  .lp-steps .lp-step-label { color: var(--s-muted); transition: color 300ms ease calc(400ms + var(--i) * 520ms); }
+  .lp-steps[data-in] .lp-step-label { color: var(--s-ink); }
+  .lp-steps[data-in] .lp-dot-fill { animation: lp-dot-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(400ms + var(--i) * 520ms) forwards; }
+  .lp-steps .lp-rail-fill { scale: 1 0; transform-origin: top; }
+  .lp-steps[data-in] .lp-rail-fill { animation: lp-rail 1560ms linear 450ms forwards; }
+  .lp-steps .lp-step-amount { opacity: 0; translate: -6px 0; }
+  .lp-steps[data-in] .lp-step-amount { animation: lp-amount 420ms var(--ease-out) 2160ms forwards; }
+
+  /* the chai keeps steaming (soft-art.tsx) */
+  .soft-steam path { animation: soft-steam 2.8s ease-in-out infinite; }
 }
 @keyframes dm-in {
   from { opacity: 0; transform: translateY(10px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
 @keyframes dm-press { 50% { transform: scale(0.92); } }
+@keyframes th-typing { 0% { opacity: 0; scale: 0.9; } 15%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.96; } }
+@keyframes th-dot { 0%, 100% { translate: 0 0; opacity: 0.5; } 40% { translate: 0 -3px; opacity: 1; } }
+@keyframes lp-dot-pop { from { scale: 0; } to { scale: 1; } }
+@keyframes lp-rail { to { scale: 1 1; } }
+@keyframes lp-amount { to { opacity: 1; translate: 0 0; } }
+@keyframes soft-steam { 0% { opacity: 0; translate: 0 6px; } 35% { opacity: 1; } 100% { opacity: 0; translate: 0 -10px; } }
 
 /* headings rise as they scroll in (scroll-linked, so it never loops on its own) */
 @supports (animation-timeline: view()) {
@@ -1648,7 +1675,12 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
    Three layers per sticker so the motions never fight over `transform`:
    .pal-scroll (pops in, then drifts with the scroll) › .pal-touch (the ripple when one is touched) › .pal-idle (its slow bob).
    Inside the art, a part can have its own small life (.pal-twinkle, .pal-flip). */
-.pal { translate: -50% -50%; }
+.pal { translate: -50% -50%; left: var(--xs); top: var(--ys); }
+.pal-wide { display: none; }
+@media (min-width: 1024px) {
+  .pal { left: var(--xl); top: var(--yl); }
+  .pal-wide { display: block; }
+}
 /* only the animated parts: a transform-origin would also shift the art's own rotate(a 50 50) attributes */
 .pal :is(.pal-twinkle, .pal-flip) { transform-box: view-box; transform-origin: 50px 50px; }
 .pal-touch { transform-origin: 50% 60%; } /* the ripple (Pals in landing/pals.tsx, Web Animations) */

@@ -13,7 +13,10 @@ const LOOKS = ["studio", "afterglow", "riso", "golden", "sticker"] as const;
 export function LivePage({ children }: { children: ReactNode }) {
   const [look, setLook] = useState<string>("studio");
   const theme = presetTheme(getPreset(look));
-  const { palette } = resolveTheme(theme);
+  const { palette, dark } = resolveTheme(theme);
+  // the panel behind the phone is the look's own deeper page tone: softened toward the sheet for light looks,
+  // full depth for dark ones, so the phone always sits on a colour from its own page
+  const stage = dark ? palette.bg2 : `color-mix(in oklab, ${palette.bg2} 78%, var(--s-bg))`;
 
   return (
     // phones: copy, phone, then the looks right under it (so a tap changes what's on screen); wide: copy and looks
@@ -47,7 +50,9 @@ export function LivePage({ children }: { children: ReactNode }) {
       </div>
 
       {/* the phone runs off the panel's foot */}
-      <div className="lp-stage relative mt-10 h-[500px] overflow-hidden rounded-[28px] max-lg:order-2 sm:h-[600px] sm:rounded-[32px] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
+      <div
+        style={{ backgroundColor: stage }}
+        className="lp-stage relative mt-10 h-[500px] overflow-hidden rounded-[28px] max-lg:order-2 sm:h-[600px] sm:rounded-[32px] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
         <div className="lp-live-phone absolute top-12 left-1/2 h-[700px] w-[340px] -translate-x-1/2 sm:h-[760px] sm:w-[372px]">
           <IPhoneFrame barBg={palette.bg} barInk={palette.ink} still>
             <PortfolioView key={look} portfolio={{ ...SAMPLE, theme }} className="min-h-full" />

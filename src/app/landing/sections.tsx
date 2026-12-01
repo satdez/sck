@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check, ChevronLeft, Coffee, Zap, FileText, Lock, Mail, Phone, UserPlus } from "lucide-react";
+import { Check, ChevronLeft, FileText, Lock, Mail, UserPlus } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { IPhoneFrame } from "@/components/editor/iphone-frame";
 import { VerifiedSeal } from "@/components/solo/verified-seal";
 import { SAMPLE } from "@/lib/sample";
 import { InView } from "./in-view";
 import { LivePage } from "./live-page";
+import { TILE } from "./soft-art";
 import { Pals } from "./pals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -176,10 +177,10 @@ function Bubble({ t, children }: { t: number; children: ReactNode }) {
 /* ── 03 · the store: small things, fanned out like a hand of cards ── */
 const OFFERS = [
   { title: "Lightroom presets", price: "₹499", img: "/demo/work/desk.jpg", x: -2, r: -9, y: 46 },
-  { title: "Ask me anything tech", price: "₹299", icon: <Zap className="size-7" />, tint: "#e9f9dc", x: -1, r: -4.5, y: 12 },
+  { title: "Ask me anything tech", price: "₹299", art: "bolt", x: -1, r: -4.5, y: 12 },
   { title: "Budget phone buying guide 2027", price: "₹199", img: "/demo/work/phone.jpg", x: 0, r: 0, y: 0, focus: true },
-  { title: "1:1 setup consult", price: "₹1,499", icon: <Phone className="size-7" />, tint: "#e6eefb", meta: "30 min", x: 1, r: 4.5, y: 12 },
-  { title: "Buy me a chai", price: "₹50", icon: <Coffee className="size-7" />, tint: "#fbeee0", x: 2, r: 9, y: 46 },
+  { title: "1:1 setup consult", price: "₹1,499", art: "phone", meta: "30 min", x: 1, r: 4.5, y: 12 },
+  { title: "Buy me a chai", price: "₹50", art: "chai", x: 2, r: 9, y: 46 },
 ] as const;
 
 function StoreChapter() {
@@ -201,8 +202,8 @@ function StoreChapter() {
             {"img" in o ? (
               <Image src={o.img} alt="" width={464} height={348} className="aspect-[4/3] w-full rounded-[16px] object-cover" />
             ) : (
-              <div className="grid aspect-[4/3] w-full place-items-center rounded-[16px] text-[40px] text-[#0b0b0b]" style={{ background: o.tint }}>
-                {o.icon}
+              <div className="grid aspect-[4/3] w-full place-items-center rounded-[16px]" style={{ background: TILE[o.art].bg }}>
+                {TILE[o.art].art}
               </div>
             )}
             <div className="px-2 pt-3.5 pb-2 text-left">
@@ -225,10 +226,10 @@ function StoreChapter() {
 
 /* ── 04 · brands and money: two tiles, one story each ── */
 const STEPS = [
-  { label: "Brief accepted", done: true },
-  { label: "₹1,20,000 held for you", done: true, money: true },
-  { label: "Reel goes live", done: true },
-  { label: "Paid out", done: false },
+  { label: "Brief accepted" },
+  { label: "Fee held for you" },
+  { label: "Reel goes live" },
+  { label: "Paid out", amount: "₹1,20,000" },
 ];
 
 function DealsChapter() {
@@ -239,8 +240,8 @@ function DealsChapter() {
           <h2 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">Brands write to you here.</h2>
           <p className="lp-muted mt-3 max-w-[34ch] text-[16px] leading-relaxed font-medium text-pretty">They verify first, so your inbox is briefs, not spam.</p>
         </div>
-        {/* a thread, cropped by the tile's foot */}
-        <div className="lp-window mx-5 mt-auto -mb-6 rounded-t-[22px] p-4 pb-10 sm:mx-10">
+        {/* a thread, cropped by the tile's foot: the brief arrives, they type, you say yes, the brief lands (once) */}
+        <InView className="lp-thread lp-window mx-5 mt-auto -mb-6 rounded-t-[22px] p-4 pb-10 sm:mx-10">
           <div className="flex items-center gap-2.5 pb-4">
             <Image src="/demo/brands/boat.png" alt="" width={64} height={64} className="size-8 rounded-full bg-white object-contain" />
             <span className="flex items-center gap-1 text-[15px] font-semibold">
@@ -248,13 +249,23 @@ function DealsChapter() {
             </span>
           </div>
           <div className="flex flex-col gap-2 text-[14.5px] leading-snug">
-            <p className="lp-bubble max-w-[85%] self-start rounded-[18px] px-3.5 py-2.5">Loved the earbuds video. Up for a launch reel on 10 Jan?</p>
-            <p className="max-w-[85%] self-end rounded-[18px] bg-[#0b0b0b] px-3.5 py-2.5 text-white">Yes! Send the brief over.</p>
-            <p className="lp-bubble inline-flex items-center gap-2 self-start rounded-[14px] px-3 py-2 text-[13.5px] font-semibold">
+            <p className="th-k lp-bubble max-w-[85%] self-start rounded-[18px] px-3.5 py-2.5" style={v({ "--t": "250ms" })}>
+              Loved the earbuds video. Up for a launch reel on 10 Jan?
+            </p>
+            {/* the reply and its typing dots share one spot, so nothing jumps when one becomes the other */}
+            <div className="grid justify-items-end">
+              <span className="th-typing col-start-1 row-start-1 inline-flex h-10 items-center gap-1 rounded-[18px] bg-[#0b0b0b] px-4">
+                <i /> <i /> <i />
+              </span>
+              <p className="th-k col-start-1 row-start-1 max-w-[85%] rounded-[18px] bg-[#0b0b0b] px-3.5 py-2.5 text-white" style={v({ "--t": "1700ms" })}>
+                Yes! Send the brief over.
+              </p>
+            </div>
+            <p className="th-k lp-bubble inline-flex items-center gap-2 self-start rounded-[14px] px-3 py-2 text-[13.5px] font-semibold" style={v({ "--t": "2500ms" })}>
               <FileText className="size-4" /> Launch brief · 1 reel
             </p>
           </div>
-        </div>
+        </InView>
       </article>
 
       <article className="lp-tile flex flex-col overflow-hidden rounded-[32px]">
@@ -263,18 +274,27 @@ function DealsChapter() {
           <p className="lp-muted mt-3 max-w-[34ch] text-[16px] leading-relaxed font-medium text-pretty">The fee is held before you start and released when the work is live.</p>
         </div>
         <InView className="lp-steps lp-window mx-5 mt-auto -mb-6 rounded-t-[22px] p-5 pb-10 sm:mx-10">
+          {/* the deal walks itself through: each step ticks in turn as the rail fills down to it, ending paid */}
           <ol className="relative flex flex-col gap-5">
+            <span aria-hidden className="lp-rail absolute top-3 bottom-3 left-[13px] w-0.5 rounded-full" />
+            <span aria-hidden className="lp-rail-fill absolute top-3 bottom-3 left-[13px] w-0.5 rounded-full" />
             {STEPS.map((s, i) => (
               <li key={s.label} className="lp-step relative flex items-center gap-3.5 text-[15px] font-semibold" style={v({ "--i": i })}>
-                <span
-                  className={`lp-dot relative z-10 grid size-7 shrink-0 place-items-center rounded-full ${s.money ? "bg-[#96ff43] text-[#0b0b0b]" : s.done ? "bg-[#0b0b0b] text-white" : "lp-dot-next"}`}
-                >
-                  {s.done ? <Check className="size-3.5" strokeWidth={3} /> : <span className="size-2 rounded-full bg-current" />}
+                <span className="lp-dot-next relative z-10 grid size-7 shrink-0 place-items-center rounded-full">
+                  <span
+                    className={`lp-dot-fill absolute inset-0 grid place-items-center rounded-full ${s.amount ? "bg-[#96ff43] text-[#0b0b0b]" : "lp-dot-ink"}`}
+                  >
+                    <Check className="size-3.5" strokeWidth={3} />
+                  </span>
                 </span>
-                <span className={s.done ? "" : "lp-muted"}>{s.label}</span>
+                <span className="lp-step-label">{s.label}</span>
+                {s.amount && (
+                  <span className="lp-step-amount ml-auto rounded-full bg-[#96ff43] px-2.5 py-1 text-[13px] font-semibold text-[#0b0b0b] tabular-nums">
+                    {s.amount}
+                  </span>
+                )}
               </li>
             ))}
-            <span aria-hidden className="lp-rail absolute top-3 bottom-3 left-[13px] w-0.5 rounded-full" />
           </ol>
         </InView>
       </article>
