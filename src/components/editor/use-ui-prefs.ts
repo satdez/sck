@@ -67,11 +67,33 @@ export function useUiPrefs() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(prefs));
+      const json = JSON.stringify(prefs);
+      // only when it changed: a page that loaded earlier must never write its old look back over a newer one
+      if (localStorage.getItem(KEY) !== json) localStorage.setItem(KEY, json);
     } catch {
       /* storage blocked: prefs last for this visit only */
     }
   }, [prefs]);
+
+  // follow Preferences live: another tab (storage event) or this tab (sck-ui-prefs, sent by the Preferences page)
+  useEffect(() => {
+    const reload = () => {
+      let next: UiPrefs;
+      try {
+        next = normalizePrefs(JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {});
+      } catch {
+        return;
+      }
+      setState((p) => (JSON.stringify(p) === JSON.stringify(next) ? p : next));
+    };
+    const onStorage = (e: StorageEvent) => e.key === KEY && reload();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("sck-ui-prefs", reload);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("sck-ui-prefs", reload);
+    };
+  }, []);
 
   const set = useCallback(<K extends keyof UiPrefs>(k: K, v: UiPrefs[K]) => setState((p) => ({ ...p, [k]: v })), []);
   const patch = useCallback((v: Partial<UiPrefs>) => setState((p) => ({ ...p, ...v })), []);
