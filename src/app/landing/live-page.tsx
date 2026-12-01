@@ -38,7 +38,7 @@ export function LivePage({ children }: { children: ReactNode }) {
               setLook(pool[Math.floor(Math.random() * pool.length)].id);
               setSpin((n) => n + 1);
             }}
-            className="ui-press lp-look inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pr-3.5 pl-3 text-[14px] font-semibold"
+            className="ui-press lp-look lp-shuffle-btn inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pr-3.5 pl-3 text-[14px] font-semibold"
           >
             <Shuffle className="lp-shuffle size-4" style={{ rotate: `${spin * 180}deg` }} />
             Shuffle

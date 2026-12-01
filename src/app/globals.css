@@ -1530,6 +1530,13 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 .lp-stage { background: var(--s-stage); transition: background-color 500ms ease; }
 .lp-look { background: var(--s-card); box-shadow: inset 0 0 0 1px var(--s-line); transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease, color 200ms ease; }
 .lp-shuffle { transition: rotate 420ms var(--ease-out); }
+/* Shuffle wears Solo green (same in light and dark): solid lime, ink text, a slightly deeper lip along its foot */
+.lp-look.lp-shuffle-btn {
+  background: #96ff43;
+  color: #0b0b0b;
+  box-shadow: inset 0 -2px 0 rgb(55 113 15 / 0.28), 0 6px 16px -8px rgb(79 154 28 / 0.55);
+}
+@media (hover: hover) and (pointer: fine) { .lp-look.lp-shuffle-btn:hover { background: #8cf536; } }
 .lp-look[aria-checked="true"] { background: var(--s-ink); color: var(--s-bg); box-shadow: none; }
 .lp-live-phone { --phone-shadow: drop-shadow(0 24px 30px rgb(16 52 96 / 0.25)); }
 
