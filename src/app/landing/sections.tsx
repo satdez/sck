@@ -204,7 +204,7 @@ function StoreChapter() {
             ) : (
               // the tile holds its 4:3 like the photos do; the art sizes itself inside it, never the other way round
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px]" style={{ background: TILE[o.art].bg }}>
-                <div className="absolute inset-0 grid place-items-center">{TILE[o.art].art}</div>
+                {TILE[o.art].art}
               </div>
             )}
             <div className="px-2 pt-3.5 pb-2 text-left">

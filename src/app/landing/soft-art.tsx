@@ -19,10 +19,14 @@ const solid = (d: string, face: string, edge: string, w = 9, depth = 6) => (
   </>
 );
 
+// every piece of art sits in the same square box, centred in its tile (a square viewBox in a box this shape
+// centres itself), and each drawing is centred on (50, 50) inside it
+const BOX = "absolute top-1/2 left-1/2 h-[64%] w-[64%] -translate-x-1/2 -translate-y-1/2 overflow-visible";
+
 const BOLT = "M57 12L28 55H47L40 88 73 42H54Z";
 /** a paid question: the Solo bolt, puffed up */
 export const SoftBolt = () => (
-  <svg viewBox="0 0 100 100" className="h-[62%] w-auto overflow-visible">
+  <svg viewBox="0 0 100 100" className={BOX}>
     {solid(BOLT, "#96ff43", "#4f9a1c", 10, 7)}
     {shine(47, 28, 7, 3.2, -55)}
   </svg>
@@ -32,7 +36,7 @@ export const SoftBolt = () => (
 const HANDSET =
   "M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z";
 export const SoftPhone = () => (
-  <svg viewBox="0 0 100 100" className="h-[60%] w-auto overflow-visible">
+  <svg viewBox="0 0 100 100" className={BOX}>
     {/* drawn in 24-unit icon space, scaled up; the deep tone sits a little lower for thickness */}
     <g transform="translate(6 4) scale(3.6)">
       <path d={HANDSET} {...soft("#3f78d8", 1.8)} transform="translate(0 1.4)" />
@@ -45,7 +49,7 @@ export const SoftPhone = () => (
 
 /** a thank-you: a chai cup on its saucer, steam curling up */
 export const SoftChai = () => (
-  <svg viewBox="0 0 100 100" className="h-[66%] w-auto overflow-visible">
+  <svg viewBox="0 0 100 100" className={BOX}>
     {/* steam */}
     <g className="soft-steam" fill="none" stroke="#f3b27c" strokeWidth="5" strokeLinecap="round">
       <path d="M40 30c-6-6 6-10 0-18" />
