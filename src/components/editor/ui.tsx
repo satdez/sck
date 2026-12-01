@@ -32,9 +32,9 @@ export function shrinkImage(file: File, max: number, square = false): Promise<st
   });
 }
 
-const MAX_VIDEO = 1.5 * 1024 * 1024;
+export const MAX_VIDEO = 1.5 * 1024 * 1024;
 
-function readDataUrl(file: File): Promise<string> {
+export function readDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result));

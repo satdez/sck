@@ -3,6 +3,7 @@
 import { Mail, Share } from "lucide-react";
 import { resolveTheme } from "@/lib/themes";
 import type { Portfolio, Section } from "@/lib/types";
+import { E, ep } from "./edit-context";
 import { LayoutContext } from "./layout-context";
 import { EditorialLayout } from "./editorial";
 import { ProfileBlock } from "./profile";
@@ -17,8 +18,8 @@ import { FanShop } from "../solo/fan-shop";
 
 const sectionAnchor = (s: Section) => (s.type === "contact" ? "work-with-me" : s.id);
 
-function SectionHeading({ title, className = "" }: { title: string; className?: string }) {
-  return <h2 className={`font-display text-lg font-semibold tracking-tight ${className}`}>{title}</h2>;
+function SectionHeading({ title, sec, className = "" }: { title: string; sec: string; className?: string }) {
+  return <E as="h2" path={ep.title(sec)} value={title} ph="Section title" className={`font-display text-lg font-semibold tracking-tight ${className}`} />;
 }
 
 /**
@@ -51,8 +52,8 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
             </aside>
             <main className="flex min-w-0 flex-col gap-8">
               {sections.map((s, i) => (
-                <section key={s.id} id={sectionAnchor(s)} className="flex scroll-mt-6 flex-col gap-3">
-                  <SectionHeading title={s.title} className="px-1" />
+                <section key={s.id} data-sec={s.id} id={sectionAnchor(s)} className="flex scroll-mt-6 flex-col gap-3">
+                  <SectionHeading title={s.title} sec={s.id} className="px-1" />
                   <div className="grid grid-flow-row-dense auto-rows-[152px] grid-cols-2 gap-3 @2xl:auto-rows-[176px] @2xl:grid-cols-4 @2xl:gap-4">
                     {tiles(s, i)}
                   </div>
@@ -70,8 +71,8 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
           <div className="mx-auto flex max-w-[560px] flex-col gap-8 px-4 py-6 @2xl:py-12">
             <ProfileBlock portfolio={portfolio} variant="center" />
             {sections.map((s, i) => (
-              <section key={s.id} id={sectionAnchor(s)} className="flex scroll-mt-6 flex-col gap-3">
-                <h2 className="p-label text-center">{s.title}</h2>
+              <section key={s.id} data-sec={s.id} id={sectionAnchor(s)} className="flex scroll-mt-6 flex-col gap-3">
+                <E as="h2" path={ep.title(s.id)} value={s.title} ph="Section title" className="p-label text-center" />
                 <div className="grid grid-cols-2 gap-2.5">
                   {tiles(s, i)}
                 </div>
@@ -87,10 +88,11 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
               {sections.map((s, i) => (
                 <section
                   key={s.id}
+                  data-sec={s.id}
                   id={sectionAnchor(s)}
                   className="section-card mb-5 flex break-inside-avoid scroll-mt-6 flex-col gap-4 rounded-[var(--p-radius)] bg-surface p-4 shadow-[inset_0_0_0_1px_var(--p-line)] @3xl:p-5"
                 >
-                  <SectionHeading title={s.title} />
+                  <SectionHeading title={s.title} sec={s.id} />
                   <div className="grid grid-cols-2 gap-2.5">
                     {tiles(s, i)}
                   </div>

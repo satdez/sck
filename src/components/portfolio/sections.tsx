@@ -17,6 +17,7 @@ import { useState, type ReactNode } from "react";
 import { contactTarget, embedSrc, fmtCompact, fmtInsight } from "@/lib/format";
 import type { Section, SectionOf, FeaturedItem } from "@/lib/types";
 import { PLATFORM_COLOR, PLATFORM_LABEL, PlatformIcon } from "../platform-icon";
+import { E, ep } from "./edit-context";
 import { useLayout } from "./layout-context";
 import { Tile } from "./tile";
 
@@ -73,7 +74,7 @@ function Socials({ s }: { s: SectionOf<"socials"> }) {
     <>
       {s.items.map((it, i) =>
         layout === "bento" ? (
-          <Tile key={i} index={i} size="s" href={it.url} className="flex flex-col justify-between p-4" label={`${PLATFORM_LABEL[it.platform]} ${it.handle}`}>
+          <Tile key={i} index={i} item={i} size="s" href={it.url} className="flex flex-col justify-between p-4" label={`${PLATFORM_LABEL[it.platform]} ${it.handle}`}>
             <span
               className="grid size-10 place-items-center rounded-xl text-white"
               style={{ background: PLATFORM_COLOR[it.platform], color: it.platform === "snapchat" ? "#000" : "#fff" }}
@@ -83,11 +84,11 @@ function Socials({ s }: { s: SectionOf<"socials"> }) {
             <ArrowUpRight className="absolute top-4 right-4 size-4 text-muted" />
             <div>
               <Num className="block text-2xl">{fmtCompact(it.followers)}</Num>
-              <span className="block truncate text-sm text-muted">{it.handle}</span>
+              <E path={ep.item(s.id, i, "handle")} value={it.handle} ph="@handle" className="block truncate text-sm text-muted" />
             </div>
           </Tile>
         ) : (
-          <Tile key={i} index={i} size="s" href={it.url} className="flex items-center gap-3 p-3" label={`${PLATFORM_LABEL[it.platform]} ${it.handle}`}>
+          <Tile key={i} index={i} item={i} size="s" href={it.url} className="flex items-center gap-3 p-3" label={`${PLATFORM_LABEL[it.platform]} ${it.handle}`}>
             <span
               className="grid size-9 shrink-0 place-items-center rounded-lg"
               style={{ background: PLATFORM_COLOR[it.platform], color: it.platform === "snapchat" ? "#000" : "#fff" }}
@@ -113,12 +114,12 @@ function Insights({ s, featured }: { s: SectionOf<"insights">; featured?: Sectio
     <>
       {top && <TopPost top={top} />}
       {s.items.map((it, i) => (
-        <Tile key={i} index={i + 1} size="s" className="flex flex-col justify-between gap-3 p-4">
-          <span className="p-label">{it.label}</span>
+        <Tile key={i} index={i + 1} item={i} size="s" className="flex flex-col justify-between gap-3 p-4">
+          <E path={ep.item(s.id, i, "label")} value={it.label} ph="Label" className="p-label" />
           {/* own size container: the number scales to the tile, so "860.1k" never clips */}
           <div className="@container">
             <Num className="block text-[clamp(1.25rem,27cqw,2.5rem)] leading-none whitespace-nowrap">{fmtInsight(it)}</Num>
-            {it.note && <span className="mt-1.5 block text-xs text-muted">{it.note}</span>}
+            {it.note && <E path={ep.item(s.id, i, "note")} value={it.note} className="mt-1.5 block text-xs text-muted" />}
           </div>
         </Tile>
       ))}
@@ -244,7 +245,7 @@ function Brands({ s }: { s: SectionOf<"brands"> }) {
         // split on ", " only, so "4,800 orders" stays one result
         const results = b.results.split(/,\s+/).map((x) => x.trim()).filter(Boolean);
         return (
-          <Tile key={i} index={i} size={{ bento: "l", list: "w", cards: "w" }} className="brand-tile flex flex-col">
+          <Tile key={i} index={i} item={i} size={{ bento: "l", list: "w", cards: "w" }} className="brand-tile flex flex-col">
             <div
               className="brand-head relative flex min-h-24 flex-1 items-end justify-between gap-3 p-5"
               style={{ background: `linear-gradient(160deg, color-mix(in oklab, ${b.color} 22%, var(--p-surface)), color-mix(in oklab, ${b.color} 6%, var(--p-surface)))` }}
@@ -252,14 +253,14 @@ function Brands({ s }: { s: SectionOf<"brands"> }) {
               <div className="flex items-center gap-3">
                 <BrandMark brand={b.brand} color={b.color} logo={b.logo} size={52} />
                 <div className="min-w-0">
-                  <div className="truncate font-semibold">{b.brand}</div>
-                  <div className="text-xs text-muted">{b.deliverables}</div>
+                  <E as="div" path={ep.item(s.id, i, "brand")} value={b.brand} ph="Brand" className="truncate font-semibold" />
+                  <E as="div" path={ep.item(s.id, i, "deliverables")} value={b.deliverables} ph="2 Reels · 3 Stories" className="text-xs text-muted" />
                 </div>
               </div>
-              <span className="p-label shrink-0 tabular-nums">{b.year}</span>
+              <E path={ep.item(s.id, i, "year")} value={b.year} ph="Year" className="p-label shrink-0 tabular-nums" />
             </div>
             <div className="brand-body flex flex-col gap-3 p-5">
-              <h3 className="font-display text-xl leading-snug text-balance @2xl:text-2xl">{b.campaign}</h3>
+              <E as="h3" path={ep.item(s.id, i, "campaign")} value={b.campaign} ph="Campaign" className="font-display text-xl leading-snug text-balance @2xl:text-2xl" />
               <div className="flex flex-wrap gap-1.5">
                 {results.map((r, j) => (
                   <Chip key={j} tone={j === 0 ? "accent" : "soft"}>
@@ -267,7 +268,7 @@ function Brands({ s }: { s: SectionOf<"brands"> }) {
                   </Chip>
                 ))}
               </div>
-              {b.note && <p className="text-sm text-muted">{b.note}</p>}
+              {b.note && <E as="p" multiline path={ep.item(s.id, i, "note")} value={b.note} className="text-sm text-muted" />}
             </div>
           </Tile>
         );
@@ -282,11 +283,12 @@ function Testimonials({ s }: { s: SectionOf<"testimonials"> }) {
   return (
     <>
       {s.items.map((t, i) => (
-        <Tile key={i} index={i} size="w" className="flex flex-col justify-between gap-4 p-5">
+        <Tile key={i} index={i} item={i} size="w" className="flex flex-col justify-between gap-4 p-5">
           <Quote className="size-5 text-accent" style={{ color: "var(--p-accent)" }} />
-          <p className="font-display text-lg leading-snug text-balance">{t.quote}</p>
+          <E as="p" multiline path={ep.item(s.id, i, "quote")} value={t.quote} ph="What they said" className="font-display text-lg leading-snug text-balance" />
           <p className="text-xs text-muted">
-            <span className="font-semibold text-ink">{t.name}</span> · {t.role}, {t.brand}
+            <E path={ep.item(s.id, i, "name")} value={t.name} ph="Name" className="font-semibold text-ink" /> ·{" "}
+            <E path={ep.item(s.id, i, "role")} value={t.role} ph="Role" />, <E path={ep.item(s.id, i, "brand")} value={t.brand} ph="Brand" />
           </p>
         </Tile>
       ))}
@@ -308,32 +310,32 @@ function Moments({ s }: { s: SectionOf<"moments"> }) {
         // bento rows are a fixed height: lay the moment out sideways in a wide tile so it never clips
         if (layout === "bento")
           return (
-            <Tile key={i} index={i} size="w" href={m.url || undefined} className="flex items-center gap-4 p-4 @2xl:p-5">
+            <Tile key={i} index={i} item={i} size="w" href={m.url || undefined} className="flex items-center gap-4 p-4 @2xl:p-5">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2">
                 <Icon className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="p-label">{MOMENT_LABEL[m.kind]}</span>
-                  <span className="p-label tabular-nums">{m.date}</span>
+                  <E path={ep.item(s.id, i, "date")} value={m.date} ph="When" className="p-label tabular-nums" />
                 </div>
-                <p className="mt-1 line-clamp-2 leading-snug font-semibold text-balance">{m.title}</p>
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted">{m.detail}</p>
+                <E as="p" path={ep.item(s.id, i, "title")} value={m.title} ph="Title" className="mt-1 line-clamp-2 leading-snug font-semibold text-balance" />
+                <E as="p" path={ep.item(s.id, i, "detail")} value={m.detail} ph="Detail" className="mt-0.5 line-clamp-2 text-xs text-muted" />
               </div>
             </Tile>
           );
         return (
-          <Tile key={i} index={i} size="s" href={m.url || undefined} className="flex flex-col justify-between gap-3 p-4">
+          <Tile key={i} index={i} item={i} size="s" href={m.url || undefined} className="flex flex-col justify-between gap-3 p-4">
             <div className="flex items-center justify-between">
               <span className="grid size-9 place-items-center rounded-full bg-surface-2">
                 <Icon className="size-4" />
               </span>
-              <span className="p-label tabular-nums">{m.date}</span>
+              <E path={ep.item(s.id, i, "date")} value={m.date} ph="When" className="p-label tabular-nums" />
             </div>
             <div className="min-w-0">
               <span className="p-label">{MOMENT_LABEL[m.kind]}</span>
-              <p className="mt-0.5 leading-snug font-semibold text-balance">{m.title}</p>
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted">{m.detail}</p>
+              <E as="p" path={ep.item(s.id, i, "title")} value={m.title} ph="Title" className="mt-0.5 leading-snug font-semibold text-balance" />
+              <E as="p" path={ep.item(s.id, i, "detail")} value={m.detail} ph="Detail" className="mt-0.5 line-clamp-2 text-xs text-muted" />
             </div>
           </Tile>
         );
@@ -344,7 +346,7 @@ function Moments({ s }: { s: SectionOf<"moments"> }) {
 
 /* ───────── featured ───────── */
 
-function FeaturedTile({ item, index }: { item: FeaturedItem; index: number }) {
+function FeaturedTile({ item, index, sec }: { item: FeaturedItem; index: number; sec: string }) {
   const { layout } = useLayout();
   const [playing, setPlaying] = useState(false);
   const src = embedSrc(item.platform, item.url);
@@ -368,7 +370,7 @@ function FeaturedTile({ item, index }: { item: FeaturedItem; index: number }) {
       <span className="absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black shadow-lg">
         <Play className="size-5 translate-x-px fill-current" />
       </span>
-      <p className="absolute right-3 bottom-3 left-3 line-clamp-2 text-sm leading-snug font-semibold text-white">{item.caption}</p>
+      <E as="p" path={ep.item(sec, index, "caption")} value={item.caption} ph="Caption" className="absolute right-3 bottom-3 left-3 line-clamp-2 text-sm leading-snug font-semibold text-white" />
     </>
   );
   // YouTube is 16:9: wide in bento, video-shaped elsewhere. Reels/TikToks stay tall.
@@ -377,6 +379,7 @@ function FeaturedTile({ item, index }: { item: FeaturedItem; index: number }) {
     <Tile
       size={wide ? { bento: "w", split: "s", editorial: "s", list: "s", cards: "s" } : "t"}
       index={index}
+      item={index}
       className={`bg-black text-white ${layout === "bento" ? "" : wide ? "aspect-video" : "aspect-[9/16]"}`}
       onClick={src && !playing ? () => setPlaying(true) : undefined}
       href={!src ? item.url : undefined}
@@ -391,7 +394,7 @@ function Featured({ s }: { s: SectionOf<"featured"> }) {
   return (
     <>
       {s.items.map((it, i) => (
-        <FeaturedTile key={i} index={i} item={it} />
+        <FeaturedTile key={i} index={i} item={it} sec={s.id} />
       ))}
     </>
   );
@@ -407,15 +410,15 @@ function Links({ s }: { s: SectionOf<"links"> }) {
     <>
       {s.items.map((l, i) =>
         layout === "bento" ? (
-          <Tile key={i} index={i} size={wide ? "w" : "s"} href={l.url} className="flex flex-col justify-between p-4 @2xl:p-5">
+          <Tile key={i} index={i} item={i} size={wide ? "w" : "s"} href={l.url} className="flex flex-col justify-between p-4 @2xl:p-5">
             <span className="text-3xl leading-none">{l.emoji}</span>
             <ArrowUpRight className="absolute top-4 right-4 size-4 text-muted" />
-            <span className="leading-snug font-semibold text-balance">{l.label}</span>
+            <E path={ep.item(s.id, i, "label")} value={l.label} ph="Link name" className="leading-snug font-semibold text-balance" />
           </Tile>
         ) : (
-          <Tile key={i} index={i} size="w" href={l.url} className="flex min-h-14 items-center gap-3 px-4 py-3 [[data-layout=bento]_&]:px-5">
+          <Tile key={i} index={i} item={i} size="w" href={l.url} className="flex min-h-14 items-center gap-3 px-4 py-3 [[data-layout=bento]_&]:px-5">
             <span className="text-xl">{l.emoji}</span>
-            <span className="min-w-0 flex-1 font-semibold">{l.label}</span>
+            <E path={ep.item(s.id, i, "label")} value={l.label} ph="Link name" className="min-w-0 flex-1 font-semibold" />
             <ArrowUpRight className="size-4 text-muted" />
           </Tile>
         ),
@@ -436,11 +439,12 @@ function Timeline({ s }: { s: SectionOf<"timeline"> }) {
             <Num className="text-2xl">{y}</Num>
             <ul className="mt-2 flex flex-col gap-2 border-l border-line pl-3">
               {s.items
-                .filter((x) => x.year === y)
-                .map((x, i) => (
+                .map((x, i) => ({ x, i }))
+                .filter(({ x }) => x.year === y)
+                .map(({ x, i }) => (
                   <li key={i}>
-                    <p className="text-sm font-semibold">{x.title}</p>
-                    <p className="text-xs text-muted">{x.detail}</p>
+                    <E as="p" path={ep.item(s.id, i, "title")} value={x.title} ph="Title" className="text-sm font-semibold" />
+                    <E as="p" path={ep.item(s.id, i, "detail")} value={x.detail} ph="Detail" className="text-xs text-muted" />
                   </li>
                 ))}
             </ul>
@@ -468,10 +472,10 @@ function Contact({ s }: { s: SectionOf<"contact"> }) {
     }
   };
   return (
-    <Tile size="w" className="flex flex-col justify-between gap-4 bg-accent p-5" style={{ background: "var(--p-accent)", color: "var(--p-accent-ink)" }}>
+    <Tile size="w" item={0} className="flex flex-col justify-between gap-4 bg-accent p-5" style={{ background: "var(--p-accent)", color: "var(--p-accent-ink)" }}>
       <div>
-        <p className="font-display text-2xl leading-tight">{s.title}</p>
-        <p className="mt-1 text-sm opacity-80">{c.note}</p>
+        <E as="p" path={ep.title(s.id)} value={s.title} ph="Work with me" className="font-display text-2xl leading-tight" />
+        <E as="p" multiline path={ep.item(s.id, 0, "note")} value={c.note} ph="What you're open to" className="mt-1 text-sm opacity-80" />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <a
@@ -491,7 +495,7 @@ function Contact({ s }: { s: SectionOf<"contact"> }) {
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           </button>
         )}
-        <span className="text-xs opacity-75">{c.responseTime}</span>
+        <E path={ep.item(s.id, 0, "responseTime")} value={c.responseTime} ph="Replies in 2 days" className="text-xs opacity-75" />
       </div>
     </Tile>
   );

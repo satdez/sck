@@ -316,7 +316,35 @@ a, button, [role="button"], label { touch-action: manipulation; }
 /* sticky "Work with me" bar: clear of the home indicator, and of the editor's Edit/Preview switch */
 .p-cta { bottom: max(12px, env(safe-area-inset-bottom)); padding-bottom: 4px; }
 .ios-screen .p-cta { bottom: 22px; }
-.ed-mprev .p-cta { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 64px); }
+
+/* ── phone editor: the page itself is the editor (editor/mobile/studio.tsx) ── */
+/* no long-press callouts, image drags or stray selections; text you can edit still selects normally */
+.ed-live { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ed-live img, .ed-live video { -webkit-user-drag: none; }
+.ed-live [data-edit] {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+  outline: none;
+  caret-color: var(--p-accent);
+  -webkit-tap-highlight-color: transparent;
+}
+/* just the caret: no box, no fill */
+.ed-live [data-edit]:focus {
+  /* clamped / truncated text opens up while you type in it */
+  overflow: visible;
+  text-overflow: clip;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+.ed-live span[data-edit]:focus { white-space: pre-wrap; }
+.ed-live [data-edit]:empty::before {
+  content: attr(data-ph);
+  opacity: 0.4;
+  pointer-events: none;
+}
+/* the page's own sticky Reach-out bar would sit on the editor dock */
+.ed-live .p-cta { display: none; }
 /* belt and braces: no field under 16px on touch screens (iOS Safari zooms into those) */
 @media (pointer: coarse) {
   .ed input, .ed textarea, .ed select { font-size: max(16px, 1em); }

@@ -14,15 +14,17 @@ interface TileProps {
   label?: string;
   /** position within its section, drives the entrance stagger */
   index?: number;
+  /** which item of its section this tile shows: the phone editor opens that item when it's tapped */
+  item?: number;
   children: ReactNode;
 }
 
-export function Tile({ size, href, onClick, className = "", style, rows, label, index = 0, children }: TileProps) {
+export function Tile({ size, href, onClick, className = "", style, rows, label, index = 0, item, children }: TileProps) {
   const { layout, base } = useLayout();
   const i = base + index;
   const s = resolveSize(size, layout);
   const cls = `tile enter ${spanClass(s, layout)} ${className}`;
-  const dataSize = { "data-size": s };
+  const dataSize = { "data-size": s, "data-item": item };
   const st = {
     ...style,
     ["--i" as string]: i,

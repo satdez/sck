@@ -7,7 +7,6 @@ import {
   CircleCheck,
   Copy,
   ExternalLink,
-  Eye,
   Globe,
   LoaderCircle,
   Monitor,
@@ -21,8 +20,10 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
   useEffect,
+  useDeferredValue,
   useMemo,
   useState,
+  useSyncExternalStore,
   useTransition,
   type CSSProperties,
 } from "react";
@@ -30,12 +31,14 @@ import { toast } from "sonner";
 import { checkSlug, publish } from "@/app/actions";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
 import { ShareSheet } from "@/components/share-sheet";
-import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";import { SAMPLE } from "@/lib/sample";
+import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";
+import { SAMPLE } from "@/lib/sample";
 import { resolveTheme } from "@/lib/themes";
 import type { Portfolio } from "@/lib/types";
 import { ContentPanel } from "./content-panel";
 import { DesignPanel } from "./design-panel";
 import { IPhoneFrame } from "./iphone-frame";
+import { MobileStudio } from "./mobile/studio";
 import { Segmented } from "./ui";
 import { useUiPrefs } from "./use-ui-prefs";
 import { localizeDemoAssets } from "@/lib/demo-assets";
@@ -71,6 +74,15 @@ type SlugState = {
   reason?: string;
 };
 type Tab = "content" | "design";
+
+/* lg and up get side panels + device frames; phones and small tablets edit on the page itself */
+const DESKTOP = "(min-width: 1024px)";
+const subscribeDesktop = (cb: () => void) => {
+  const mq = window.matchMedia(DESKTOP);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const useDesktop = () => useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => true);
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "content", label: "Content", icon: PenLine },
@@ -147,7 +159,7 @@ export default function Editor() {
     readLS<Portfolio>(PUBLISHED_KEY),
   );
   const [tab, setTab] = useState<Tab>("content");
-  const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
+  const desktop = useDesktop();
   const [slugState, setSlugState] = useState<SlugState>({ status: "idle" });
   const [publishing, startPublish] = useTransition();
   const device = prefs.device;
@@ -189,14 +201,16 @@ export default function Editor() {
     };
   }, [draft.slug, ownerSlug]);
 
+  // compared off the hot path: it serialises the whole draft (photos included), so it shouldn't run per keystroke
+  const settled = useDeferredValue(draft);
   const dirty = useMemo(() => {
     if (!published) return true;
     const strip = ({ publishedAt, ...rest }: Portfolio) => (
       void publishedAt,
       rest
     );
-    return JSON.stringify(strip(published)) !== JSON.stringify(strip(draft));
-  }, [draft, published]);
+    return JSON.stringify(strip(published)) !== JSON.stringify(strip(settled));
+  }, [settled, published]);
 
   const canPublish =
     !!draft.slug && slugState.status === "ok" && dirty && !publishing;
@@ -244,219 +258,226 @@ export default function Editor() {
 
   const right = prefs.side === "right";
 
+  /* ───────── top bar (phones: one slim 44px row) ───────── */
+  const topBar = (
+    <header className="ed-top flex h-11 shrink-0 items-center gap-2 border-b border-ui-line bg-ui-panel px-2 sm:h-14 sm:gap-3 sm:px-3 lg:px-4">
+      {/* back to the Creator Kit: the editor is one tool inside it (phones: the mark below does this) */}
+      <Link
+        href="/kit"
+        aria-label="Back to Creator Kit"
+        title="Back to Creator Kit"
+        className="ui-press -ml-1 hidden h-9 shrink-0 items-center gap-1 rounded-xl pr-2.5 pl-2 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
+      >
+        <ArrowLeft className="size-4" strokeWidth={2} />
+        <span className="hidden xl:inline">Kit</span>
+      </Link>
+      <span aria-hidden className="hidden h-5 w-px bg-ui-line sm:block" />
+      <Link
+        href="/kit"
+        aria-label="Solo Creator Kit home"
+        className="ui-press flex shrink-0 items-center"
+      >
+        {/* in the app the mark is just "solo" (coin o), as in the Solo top bar; the lockup is for the landing page */}
+        <span className="hidden -translate-y-1 items-center sm:inline-flex">
+          <SoloCoinWordmark height={24} />
+        </span>
+        {/* phones: just the bolt mark, so the page address gets the room */}
+        <SoloMark className="size-7 sm:hidden" />
+      </Link>
+
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:mx-auto sm:flex-none">
+        <label
+          htmlFor="slug"
+          className={`flex h-8 min-w-0 flex-1 cursor-text items-center overflow-hidden rounded-lg sm:h-9 sm:flex-none sm:rounded-xl border bg-ui-sunken px-2.5 text-sm transition-colors sm:px-2.5 ${
+            slugState.status === "bad" && draft.slug
+              ? "border-red-500/50"
+              : "border-ui-line focus-within:border-ui-ink/40"
+          }`}
+        >
+          <Globe
+            className="mr-2 hidden size-3.5 shrink-0 text-ui-muted sm:block"
+            strokeWidth={1.75}
+          />
+          <input
+            id="slug"
+            value={draft.slug}
+            placeholder="yourname"
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => {
+              const slug = e.target.value
+                .toLowerCase()
+                .replace(/[^a-z0-9-]/g, "")
+                .slice(0, 30);
+              setDraft((d) => ({ ...d, slug }));
+              setSlugState({ status: slug ? "checking" : "idle" });
+            }}
+            // grows with the name (field-sizing), so "name.sck.bio" reads as one address with no dead gap
+            size={Math.max(draft.slug.length, 8)}
+            style={{ fieldSizing: "content" } as CSSProperties}
+            // phones: shrinks (and scrolls) inside the field so ".sck.bio" never spills over the buttons
+            className="min-w-[3ch] max-w-[16ch] shrink truncate bg-transparent text-[16px] leading-none font-medium text-ui-ink outline-none placeholder:text-ui-muted/60 sm:text-sm"
+          />
+          {/* same size as the name it completes: 16px on phones (no iOS zoom on focus), 14px from sm */}
+          <span className="shrink-0 text-[16px] text-ui-muted sm:text-sm">
+            .sck.bio
+          </span>
+          <span
+            className="ml-2 hidden items-center sm:flex"
+            aria-live="polite"
+            title={slugHint}
+          >
+            {slugState.status === "checking" && (
+              <LoaderCircle className="size-4 animate-spin text-ui-muted" />
+            )}
+            {slugState.status === "ok" && draft.slug && (
+              <CircleCheck className="size-4 text-green-600" />
+            )}
+            {slugState.status === "bad" && draft.slug && (
+              <CircleAlert className="size-4 text-red-500" />
+            )}
+          </span>
+        </label>
+        {draft.slug && (
+          <button
+            type="button"
+            onClick={onCopyLink}
+            aria-label="Copy link"
+            title={copied ? "Copied" : `Copy ${draft.slug}.sck.bio`}
+            className="ui-press hidden size-9 shrink-0 items-center justify-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={copied ? "done" : "copy"}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.6 }}
+                transition={{ duration: 0.12 }}
+                className="flex"
+              >
+                {copied ? (
+                  <Check className="size-4 text-green-600" strokeWidth={2.25} />
+                ) : (
+                  <Copy className="size-4" strokeWidth={1.75} />
+                )}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        )}
+        <span className="hidden text-xs text-ui-muted xl:inline">
+          {slugHint}
+        </span>
+      </div>
+
+      <div className="hidden lg:block">
+        <Segmented
+          id="device"
+          size="sm"
+          value={device}
+          onChange={(v) => ui.set("device", v)}
+          options={[
+            {
+              value: "mobile",
+              label: <Smartphone className="size-3.5" />,
+              title: "Phone preview",
+            },
+            {
+              value: "desktop",
+              label: <Monitor className="size-3.5" />,
+              title: "Desktop preview",
+            },
+          ]}
+        />
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        {published && (
+          <>
+            <a
+              href={`/${published.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              title={
+                dirty
+                  ? "Your live page is behind this draft. Publish to update it."
+                  : "Open your live page"
+              }
+              className="ui-press relative hidden h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink md:inline-flex"
+            >
+              <ExternalLink className="size-4" /> View live
+              {/* draft is ahead of what's live: say so, instead of silently opening old content */}
+              {dirty && (
+                <span
+                  className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#f5a524]"
+                  aria-label="Unpublished changes"
+                />
+              )}
+            </a>
+            <ShareSheet
+              slug={published.slug}
+              trigger={
+                <button
+                  type="button"
+                  aria-label="Share"
+                  className="ui-press hidden size-9 place-items-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:grid"
+                >
+                  <QrCode className="size-4" />
+                </button>
+              }
+            />
+          </>
+        )}
+        <button
+          type="button"
+          onClick={onPublish}
+          disabled={!canPublish}
+          // ui-btn--primary: the theme's own primary button (Vault's NeoPOP edge, Glass's pill…), as in the app
+          className={`ui-cta ui-btn ui-btn--primary ui-press relative inline-flex h-8 shrink-0 items-center sm:h-9 gap-2 overflow-hidden rounded-lg sm:rounded-xl px-3 sm:px-4 text-[13px] sm:text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
+            !dirty && published ? "" : "disabled:opacity-45"
+          }`}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={publishing ? "p" : dirty ? "d" : "c"}
+              initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.2, ease: EASE }}
+              className="inline-flex items-center gap-1.5"
+            >
+              {publishing ? (
+                <>
+                  <LoaderCircle className="size-4 animate-spin" />{" "}
+                  Publishing
+                </>
+              ) : !published ? (
+                "Publish"
+              ) : dirty ? (
+                <>
+                  Publish<span className="hidden sm:inline"> changes</span>
+                </>
+              ) : (
+                <>
+                  <CircleCheck className="size-4" /> Live
+                </>
+              )}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+      </div>
+    </header>
+  );
+
   return (
     <MotionConfig
       reducedMotion={prefs.motion === "reduced" ? "always" : "user"}
     >
       <div className="ed flex h-dvh flex-col" {...ui.rootProps}>
-        {/* ───────── top bar ───────── */}
-        <header className="ed-top flex h-14 shrink-0 items-center gap-2 border-b border-ui-line bg-ui-panel px-3 sm:gap-3 lg:px-4">
-          {/* back to the Creator Kit: the editor is one tool inside it (phones: the mark below does this) */}
-          <Link
-            href="/kit"
-            aria-label="Back to Creator Kit"
-            title="Back to Creator Kit"
-            className="ui-press -ml-1 hidden h-9 shrink-0 items-center gap-1 rounded-xl pr-2.5 pl-2 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
-          >
-            <ArrowLeft className="size-4" strokeWidth={2} />
-            <span className="hidden xl:inline">Kit</span>
-          </Link>
-          <span aria-hidden className="hidden h-5 w-px bg-ui-line sm:block" />
-          <Link
-            href="/kit"
-            aria-label="Solo Creator Kit home"
-            className="ui-press flex shrink-0 items-center"
-          >
-            {/* in the app the mark is just "solo" (coin o), as in the Solo top bar; the lockup is for the landing page */}
-            <span className="hidden -translate-y-1 items-center sm:inline-flex">
-              <SoloCoinWordmark height={24} />
-            </span>
-            {/* phones: just the bolt mark, so the page address gets the room */}
-            <SoloMark className="size-8 sm:hidden" />
-          </Link>
+        {desktop && topBar}
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:mx-auto sm:flex-none">
-            <label
-              htmlFor="slug"
-              className={`flex h-10 min-w-0 flex-1 cursor-text items-center overflow-hidden rounded-xl sm:h-9 sm:flex-none border bg-ui-sunken px-3 text-sm transition-colors sm:px-2.5 ${
-                slugState.status === "bad" && draft.slug
-                  ? "border-red-500/50"
-                  : "border-ui-line focus-within:border-ui-ink/40"
-              }`}
-            >
-              <Globe
-                className="mr-2 hidden size-3.5 shrink-0 text-ui-muted sm:block"
-                strokeWidth={1.75}
-              />
-              <input
-                id="slug"
-                value={draft.slug}
-                placeholder="yourname"
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => {
-                  const slug = e.target.value
-                    .toLowerCase()
-                    .replace(/[^a-z0-9-]/g, "")
-                    .slice(0, 30);
-                  setDraft((d) => ({ ...d, slug }));
-                  setSlugState({ status: slug ? "checking" : "idle" });
-                }}
-                // grows with the name (field-sizing), so "name.sck.bio" reads as one address with no dead gap
-                size={Math.max(draft.slug.length, 8)}
-                style={{ fieldSizing: "content" } as CSSProperties}
-                // phones: shrinks (and scrolls) inside the field so ".sck.bio" never spills over the buttons
-                className="min-w-[3ch] max-w-[16ch] shrink truncate bg-transparent text-[16px] font-medium text-ui-ink outline-none placeholder:text-ui-muted/60 sm:text-sm"
-              />
-              {/* same size as the name it completes: 16px on phones (no iOS zoom on focus), 14px from sm */}
-              <span className="shrink-0 text-[16px] text-ui-muted sm:text-sm">
-                .sck.bio
-              </span>
-              <span
-                className="ml-2 hidden items-center sm:flex"
-                aria-live="polite"
-                title={slugHint}
-              >
-                {slugState.status === "checking" && (
-                  <LoaderCircle className="size-4 animate-spin text-ui-muted" />
-                )}
-                {slugState.status === "ok" && draft.slug && (
-                  <CircleCheck className="size-4 text-green-600" />
-                )}
-                {slugState.status === "bad" && draft.slug && (
-                  <CircleAlert className="size-4 text-red-500" />
-                )}
-              </span>
-            </label>
-            {draft.slug && (
-              <button
-                type="button"
-                onClick={onCopyLink}
-                aria-label="Copy link"
-                title={copied ? "Copied" : `Copy ${draft.slug}.sck.bio`}
-                className="ui-press hidden size-9 shrink-0 items-center justify-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={copied ? "done" : "copy"}
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.6 }}
-                    transition={{ duration: 0.12 }}
-                    className="flex"
-                  >
-                    {copied ? (
-                      <Check className="size-4 text-green-600" strokeWidth={2.25} />
-                    ) : (
-                      <Copy className="size-4" strokeWidth={1.75} />
-                    )}
-                  </motion.span>
-                </AnimatePresence>
-              </button>
-            )}
-            <span className="hidden text-xs text-ui-muted xl:inline">
-              {slugHint}
-            </span>
-          </div>
-
-          <div className="hidden lg:block">
-            <Segmented
-              id="device"
-              size="sm"
-              value={device}
-              onChange={(v) => ui.set("device", v)}
-              options={[
-                {
-                  value: "mobile",
-                  label: <Smartphone className="size-3.5" />,
-                  title: "Phone preview",
-                },
-                {
-                  value: "desktop",
-                  label: <Monitor className="size-3.5" />,
-                  title: "Desktop preview",
-                },
-              ]}
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {published && (
-              <>
-                <a
-                  href={`/${published.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={
-                    dirty
-                      ? "Your live page is behind this draft. Publish to update it."
-                      : "Open your live page"
-                  }
-                  className="ui-press relative hidden h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink md:inline-flex"
-                >
-                  <ExternalLink className="size-4" /> View live
-                  {/* draft is ahead of what's live: say so, instead of silently opening old content */}
-                  {dirty && (
-                    <span
-                      className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#f5a524]"
-                      aria-label="Unpublished changes"
-                    />
-                  )}
-                </a>
-                <ShareSheet
-                  slug={published.slug}
-                  trigger={
-                    <button
-                      type="button"
-                      aria-label="Share"
-                      className="ui-press hidden size-9 place-items-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:grid"
-                    >
-                      <QrCode className="size-4" />
-                    </button>
-                  }
-                />
-              </>
-            )}
-            <button
-              type="button"
-              onClick={onPublish}
-              disabled={!canPublish}
-              // ui-btn--primary: the theme's own primary button (Vault's NeoPOP edge, Glass's pill…), as in the app
-              className={`ui-cta ui-btn ui-btn--primary ui-press relative inline-flex h-10 shrink-0 items-center sm:h-9 gap-2 overflow-hidden rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
-                !dirty && published ? "" : "disabled:opacity-45"
-              }`}
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={publishing ? "p" : dirty ? "d" : "c"}
-                  initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                  transition={{ duration: 0.2, ease: EASE }}
-                  className="inline-flex items-center gap-1.5"
-                >
-                  {publishing ? (
-                    <>
-                      <LoaderCircle className="size-4 animate-spin" />{" "}
-                      Publishing
-                    </>
-                  ) : !published ? (
-                    "Publish"
-                  ) : dirty ? (
-                    <>
-                      Publish<span className="hidden sm:inline"> changes</span>
-                    </>
-                  ) : (
-                    <>
-                      <CircleCheck className="size-4" /> Live
-                    </>
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-          </div>
-        </header>
-
+        {!desktop ? (
+          <MobileStudio draft={draft} setDraft={setDraft} header={topBar} />
+        ) : (
         <div
           className={`flex min-h-0 flex-1 ${right ? "flex-row-reverse" : ""}`}
         >
@@ -466,7 +487,7 @@ export default function Editor() {
 
           {/* ───────── side panel ───────── */}
           <aside
-            className={`${mobileView === "edit" ? "flex" : "hidden"} w-full shrink-0 flex-col border-ui-line bg-ui-panel lg:flex lg:w-[var(--pw)] ${
+            className={`flex w-[var(--pw)] shrink-0 flex-col border-ui-line bg-ui-panel ${
               right ? "border-l" : "border-r"
             }`}
             style={{ "--pw": `${prefs.width}px` } as CSSProperties}
@@ -538,13 +559,9 @@ export default function Editor() {
 
           {/* ───────── preview ───────── */}
           <main
-            className={`ed-canvas ${mobileView === "preview" ? "flex" : "hidden"} min-w-0 flex-1 items-start justify-center overflow-hidden bg-ui-sunken lg:flex`}
+            className="ed-canvas flex min-w-0 flex-1 items-start justify-center overflow-hidden bg-ui-sunken"
           >
-            {/* phones get a plain full-bleed preview; desktop gets device frames */}
-            <div className="ed-mprev size-full overflow-y-auto lg:hidden">
-              <PortfolioView portfolio={draft} className="min-h-full" />
-            </div>
-            <div className="hidden size-full items-center justify-center p-6 lg:flex">
+            <div className="flex size-full items-center justify-center p-6">
               {device === "mobile" && prefs.frame === "device" ? (
                 <motion.div
                   key="phone-device"
@@ -597,34 +614,7 @@ export default function Editor() {
           </main>
         </div>
 
-        {/* ───────── phone: edit / preview switch ───────── */}
-        <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden">
-          <div className="w-64 rounded-2xl bg-ui-panel/90 p-1 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.3),0_0_0_1px_var(--ui-line)] backdrop-blur-xl">
-            <Segmented
-              id="mobile-view"
-              value={mobileView}
-              onChange={setMobileView}
-              options={[
-                {
-                  value: "edit",
-                  label: (
-                    <>
-                      <PenLine className="size-3.5" /> Edit
-                    </>
-                  ),
-                },
-                {
-                  value: "preview",
-                  label: (
-                    <>
-                      <Eye className="size-3.5" /> Preview
-                    </>
-                  ),
-                },
-              ]}
-            />
-          </div>
-        </div>
+        )}
       </div>
     </MotionConfig>
   );
