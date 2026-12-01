@@ -30,8 +30,7 @@ import { toast } from "sonner";
 import { checkSlug, publish } from "@/app/actions";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
 import { ShareSheet } from "@/components/share-sheet";
-import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";
-import { SAMPLE } from "@/lib/sample";
+import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";import { SAMPLE } from "@/lib/sample";
 import { resolveTheme } from "@/lib/themes";
 import type { Portfolio } from "@/lib/types";
 import { ContentPanel } from "./content-panel";
@@ -251,13 +250,13 @@ export default function Editor() {
     >
       <div className="ed flex h-dvh flex-col" {...ui.rootProps}>
         {/* ───────── top bar ───────── */}
-        <header className="ed-top flex h-14 shrink-0 items-center gap-3 border-b border-ui-line bg-ui-panel px-3 lg:px-4">
-          {/* back to the Creator Kit: the editor is one tool inside it */}
+        <header className="ed-top flex h-14 shrink-0 items-center gap-2 border-b border-ui-line bg-ui-panel px-3 sm:gap-3 lg:px-4">
+          {/* back to the Creator Kit: the editor is one tool inside it (phones: the mark below does this) */}
           <Link
             href="/kit"
             aria-label="Back to Creator Kit"
             title="Back to Creator Kit"
-            className="ui-press -ml-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-xl pr-2.5 pl-2 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink"
+            className="ui-press -ml-1 hidden h-9 shrink-0 items-center gap-1 rounded-xl pr-2.5 pl-2 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
           >
             <ArrowLeft className="size-4" strokeWidth={2} />
             <span className="hidden xl:inline">Kit</span>
@@ -279,14 +278,14 @@ export default function Editor() {
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:mx-auto sm:flex-none">
             <label
               htmlFor="slug"
-              className={`flex h-10 min-w-0 flex-1 cursor-text items-center rounded-xl sm:h-9 sm:flex-none border bg-ui-sunken pr-2.5 pl-2.5 text-sm transition-colors ${
+              className={`flex h-10 min-w-0 flex-1 cursor-text items-center overflow-hidden rounded-xl sm:h-9 sm:flex-none border bg-ui-sunken px-3 text-sm transition-colors sm:px-2.5 ${
                 slugState.status === "bad" && draft.slug
                   ? "border-red-500/50"
                   : "border-ui-line focus-within:border-ui-ink/40"
               }`}
             >
               <Globe
-                className="mr-2 size-3.5 shrink-0 text-ui-muted"
+                className="mr-2 hidden size-3.5 shrink-0 text-ui-muted sm:block"
                 strokeWidth={1.75}
               />
               <input
@@ -306,10 +305,11 @@ export default function Editor() {
                 // grows with the name (field-sizing), so "name.sck.bio" reads as one address with no dead gap
                 size={Math.max(draft.slug.length, 8)}
                 style={{ fieldSizing: "content" } as CSSProperties}
-                className="max-w-[16ch] min-w-[2ch] bg-transparent text-[16px] font-medium outline-none placeholder:text-ui-muted/60 sm:text-sm"
+                // phones: shrinks (and scrolls) inside the field so ".sck.bio" never spills over the buttons
+                className="min-w-[3ch] max-w-[16ch] shrink truncate bg-transparent text-[16px] font-medium text-ui-ink outline-none placeholder:text-ui-muted/60 sm:text-sm"
               />
               {/* same size as the name it completes: 16px on phones (no iOS zoom on focus), 14px from sm */}
-              <span className="text-[16px] text-ui-muted sm:text-sm">
+              <span className="shrink-0 text-[16px] text-ui-muted sm:text-sm">
                 .sck.bio
               </span>
               <span
@@ -334,7 +334,7 @@ export default function Editor() {
                 onClick={onCopyLink}
                 aria-label="Copy link"
                 title={copied ? "Copied" : `Copy ${draft.slug}.sck.bio`}
-                className="ui-press inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:size-9"
+                className="ui-press hidden size-9 shrink-0 items-center justify-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -409,7 +409,7 @@ export default function Editor() {
                     <button
                       type="button"
                       aria-label="Share"
-                      className="ui-press grid size-9 place-items-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink"
+                      className="ui-press hidden size-9 place-items-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:grid"
                     >
                       <QrCode className="size-4" />
                     </button>
@@ -421,7 +421,8 @@ export default function Editor() {
               type="button"
               onClick={onPublish}
               disabled={!canPublish}
-              className={`ui-cta ui-press relative inline-flex h-10 shrink-0 items-center sm:h-9 gap-2 overflow-hidden rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
+              // ui-btn--primary: the theme's own primary button (Vault's NeoPOP edge, Glass's pill…), as in the app
+              className={`ui-cta ui-btn ui-btn--primary ui-press relative inline-flex h-10 shrink-0 items-center sm:h-9 gap-2 overflow-hidden rounded-xl px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
                 !dirty && published ? "" : "disabled:opacity-45"
               }`}
             >
