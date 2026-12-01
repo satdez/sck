@@ -28,21 +28,18 @@ export const SoftBolt = () => (
   </svg>
 );
 
-/** a call: a chunky handset */
+/** a call: the classic handset silhouette (Material "call" shape, Apache 2.0), puffed up and given depth */
+const HANDSET =
+  "M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z";
 export const SoftPhone = () => (
   <svg viewBox="0 0 100 100" className="h-[60%] w-auto overflow-visible">
-    {[
-      ["#3f78d8", 6],
-      ["#5e9bff", 0],
-    ].map(([c, dy]) => (
-      <g key={c} transform={`translate(0 ${dy})`} fill={c as string} stroke={c as string} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M27 28C20 40 25 58 42 74 58 88 70 84 76 77" fill="none" strokeWidth="17" />
-        {/* the ear and mouth pads: wider than the grip, so it reads as a handset */}
-        <rect x="8" y="13" width="36" height="25" rx="12" transform="rotate(-48 26 25.5)" strokeWidth="2" />
-        <rect x="60" y="66" width="36" height="25" rx="12" transform="rotate(-48 78 78.5)" strokeWidth="2" />
-      </g>
-    ))}
-    {shine(26, 22, 6, 3, -40)}
+    {/* drawn in 24-unit icon space, scaled up; the deep tone sits a little lower for thickness */}
+    <g transform="translate(6 4) scale(3.6)">
+      <path d={HANDSET} {...soft("#3f78d8", 1.8)} transform="translate(0 1.4)" />
+      <path d={HANDSET} {...soft("#5e9bff", 1.8)} />
+    </g>
+    {shine(27, 24, 6, 3, -50)}
+    {shine(76, 76, 5, 2.4, -40)}
   </svg>
 );
 

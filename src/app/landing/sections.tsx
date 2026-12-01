@@ -202,13 +202,15 @@ function StoreChapter() {
             {"img" in o ? (
               <Image src={o.img} alt="" width={464} height={348} className="aspect-[4/3] w-full rounded-[16px] object-cover" />
             ) : (
-              <div className="grid aspect-[4/3] w-full place-items-center rounded-[16px]" style={{ background: TILE[o.art].bg }}>
-                {TILE[o.art].art}
+              // the tile holds its 4:3 like the photos do; the art sizes itself inside it, never the other way round
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px]" style={{ background: TILE[o.art].bg }}>
+                <div className="absolute inset-0 grid place-items-center">{TILE[o.art].art}</div>
               </div>
             )}
             <div className="px-2 pt-3.5 pb-2 text-left">
               <p className="line-clamp-2 min-h-[2.5em] text-[15px] leading-tight font-semibold">{o.title}</p>
-              <div className="mt-3 flex items-center justify-between">
+              {/* one fixed-height row, Buy button or not, so every card is the same height */}
+              <div className="mt-3 flex h-8 items-center justify-between">
                 <span className="text-[15px] font-semibold tabular-nums">{o.price}</span>
                 {"focus" in o ? (
                   <span className="inline-flex h-8 items-center rounded-full bg-[#96ff43] px-3.5 text-[13px] font-semibold text-[#0b0b0b]">Buy</span>

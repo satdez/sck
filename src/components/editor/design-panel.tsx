@@ -16,6 +16,7 @@ import {
   backdropDef,
   presetTheme,
   resolveTheme,
+  shuffleTheme,
   type Preset,
 } from "@/lib/themes";
 import type { BackdropKind, BackdropSpec, DisplayMode, LayoutId, ThemeSettings } from "@/lib/types";
@@ -446,20 +447,7 @@ export function DesignPanel({ theme, glowSrc, onChange }: { theme: ThemeSettings
     set({ backdrop: { kind, style, grain: r.backdrop.grain } });
   };
 
-  const shuffle = () => {
-    const pick = <T,>(xs: readonly T[], not?: T) => {
-      const pool = xs.filter((x) => x !== not);
-      return pool[Math.floor(Math.random() * pool.length)];
-    };
-    const kind = pick(BACKDROPS.map((b) => b.kind), r.backdrop.kind);
-    const d = backdropDef(kind);
-    set({
-      color: pick(COLORS.map((c) => c.id), r.color.id),
-      font: pick(FONT_PAIRS.map((f) => f.id)),
-      backdrop: { kind, style: d.styles.length ? pick(d.styles.map((s) => s.id)) : undefined, grain: Math.random() > 0.5 },
-      accent: undefined,
-    });
-  };
+  const shuffle = () => onChange(shuffleTheme(theme));
 
   const styleName =
     r.backdrop.kind === "emoji" ? r.backdrop.style ?? "" : def.styles.find((s) => s.id === r.backdrop.style)?.name ?? "—";

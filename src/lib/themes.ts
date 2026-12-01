@@ -1,4 +1,4 @@
-import { colorById, derivePalette, readableInk, type Palette } from "./palette";
+import { COLORS, colorById, derivePalette, readableInk, type Palette } from "./palette";
 import type { BackdropKind, BackdropSpec, ButtonStyle, DisplayMode, FontKey, LayoutId, ThemeSettings, TileStyle } from "./types";
 
 export { readableInk, type Palette };
@@ -326,3 +326,33 @@ export type ResolvedTheme = ReturnType<typeof resolveTheme>;
 
 /** A theme from a preset, with no overrides. */
 export const presetTheme = (p: Preset): ThemeSettings => ({ preset: p.id, mode: p.mode, layout: p.layout });
+
+const pickOne = <T,>(xs: readonly T[], not?: T): T => {
+  const pool = xs.filter((x) => x !== not);
+  const from = pool.length ? pool : xs;
+  return from[Math.floor(Math.random() * from.length)];
+};
+
+/**
+ * A fresh, random take on a theme: a new colour, font pair and background (each different from the current one).
+ * With `preset`, it first jumps to a different preset, preferring one with a different layout, so the page changes
+ * shape as well as colour. Used by the editor's Shuffle and the landing page's Shuffle.
+ */
+export function shuffleTheme(t: ThemeSettings, { preset = false }: { preset?: boolean } = {}): ThemeSettings {
+  const r = resolveTheme(t);
+  let base: ThemeSettings = t;
+  if (preset) {
+    const others = PRESETS.filter((p) => p.id !== r.preset.id);
+    const reshape = others.filter((p) => p.layout !== r.layout);
+    base = presetTheme(pickOne(reshape.length ? reshape : others));
+  }
+  const kind = pickOne(BACKDROPS.map((b) => b.kind), r.backdrop.kind);
+  const d = backdropDef(kind);
+  return {
+    ...base,
+    color: pickOne(COLORS.map((c) => c.id), r.color.id),
+    font: pickOne(FONT_PAIRS.map((f) => f.id), r.font.id),
+    backdrop: { kind, style: d.styles.length ? pickOne(d.styles.map((s) => s.id)) : undefined, grain: Math.random() > 0.5 },
+    accent: undefined,
+  };
+}
