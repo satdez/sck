@@ -2,8 +2,16 @@
 
 import { haptic } from "@/lib/haptics";
 import { Check } from "../icons";
+import type { UiPrefs } from "../editor/prefs";
 import type { UiPrefsApi } from "../editor/use-ui-prefs";
 import { skinArt, SKINS, skinTokens, type Skin } from "./skins";
+
+const DEBIT_BUTTONS: { id: UiPrefs["debitButton"]; label: string }[] = [
+  { id: "edge", label: "Edge" },
+  { id: "pill", label: "Pill" },
+  { id: "mono", label: "Mono" },
+  { id: "solo", label: "Solo green" },
+];
 
 /** A small drawing of each theme's layout: where navigation lives and the kind of surfaces it uses. */
 function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
@@ -125,6 +133,38 @@ export function SkinPicker({ api }: { api: UiPrefsApi }) {
           );
         })}
       </div>
+
+      {/* Debit's money button: each card draws the real button in that style */}
+      {current.id === "debit" && (
+        <>
+          <h2 className="ui-eyebrow mt-5 text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Buttons</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {DEBIT_BUTTONS.map((b) => {
+              const on = prefs.debitButton === b.id;
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    haptic("pick");
+                    patch({ debitButton: b.id });
+                  }}
+                  className={`ui-press flex flex-col gap-4 rounded-2xl bg-ui-panel p-4 text-left ${on ? "shadow-[inset_0_0_0_2px_var(--ui-ink)]" : "shadow-[inset_0_0_0_1px_var(--ui-line)] hover:shadow-[inset_0_0_0_1px_var(--ui-ink)]"}`}
+                >
+                  <span className="grid h-16 place-items-center">
+                    <span className={`db-btn db-${b.id} pointer-events-none inline-flex h-10 items-center px-5 text-[14px] font-semibold whitespace-nowrap`}>Withdraw</span>
+                  </span>
+                  <span className="flex items-center justify-between text-[14px] font-semibold">
+                    {b.label}
+                    {on && <Check className="size-4" strokeWidth={2.4} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </section>
   );
 }

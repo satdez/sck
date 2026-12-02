@@ -5,7 +5,7 @@ import { toneById, toneTokens, UI_FONTS } from "../editor/prefs";
 import { loadUiPrefs } from "../editor/use-ui-prefs";
 import { skinTokens } from "./skins";
 
-const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner", "data-ui-art", "data-ui-objects"] as const;
+const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner", "data-ui-art", "data-ui-objects", "data-ui-dbtn"] as const;
 
 /**
  * Applies the editor's chrome preferences (tone, corners, font, button style, density,
@@ -77,6 +77,7 @@ export function ChromePrefs() {
       root.setAttribute("data-ui-skin", p.skin);
       root.setAttribute("data-ui-dark", String(dark));
       root.setAttribute("data-ui-button", p.button);
+      root.setAttribute("data-ui-dbtn", p.debitButton);
       root.setAttribute("data-ui-density", p.density);
       root.setAttribute("data-ui-motion", p.motion);
       root.setAttribute("data-ui-canvas", p.canvas);

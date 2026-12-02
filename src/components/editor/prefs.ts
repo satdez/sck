@@ -39,6 +39,8 @@ export interface UiPrefs {
   objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot";
   /** every theme but Debit: line icons (off) or the chosen object set (on) */
   objIcons: "on" | "off";
+  /** Debit's money button: the raised gold edge, a pill, monochrome, or Solo green (see globals.css "Debit button styles") */
+  debitButton: "edge" | "pill" | "mono" | "solo";
   /** the art layer (components/solo/art): shader ribbons, spectrum, fluted glass, prism, burst, contours */
   art: "on" | "off";
 }
@@ -67,6 +69,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   art: "on",
   objects: "brandspot",
   objIcons: "off",
+  debitButton: "edge",
 };
 
 /* ───────── tones ───────── */
@@ -158,6 +161,7 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (out.art !== "on" && out.art !== "off") out.art = DEFAULT_PREFS.art;
   if (out.objIcons !== "on" && out.objIcons !== "off") out.objIcons = DEFAULT_PREFS.objIcons;
   if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
+  if (!["edge", "pill", "mono", "solo"].includes(out.debitButton as string)) out.debitButton = DEFAULT_PREFS.debitButton;
   if (out.editing !== "page" && out.editing !== "panel") out.editing = DEFAULT_PREFS.editing;
   return out as unknown as UiPrefs;
 }

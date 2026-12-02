@@ -123,6 +123,7 @@ export function useUiPrefs() {
       "data-ui-skin": prefs.skin,
       "data-ui-dark": dark ? "true" : "false",
       "data-ui-button": prefs.button,
+      "data-ui-dbtn": prefs.debitButton,
       "data-ui-density": prefs.density,
       "data-ui-motion": prefs.motion,
       "data-ui-canvas": prefs.canvas,

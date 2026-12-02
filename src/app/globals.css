@@ -1839,7 +1839,8 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 [data-ui-skin="debit"] .ui-btn { border-radius: 6px !important; }
 [data-ui-skin="debit"] .ui-btn--ghost { box-shadow: inset 0 0 0 1.5px var(--ui-line); }
 :root[data-ui-skin="debit"] :is(.ui-cta, .ui-btn--primary),
-.debit-pop {
+.debit-pop,
+.db-btn.db-edge {
   --edge: var(--ui-brand-edge, #b38e30);
   background: linear-gradient(180deg, var(--ui-brand-hi, #ffdb7d), var(--ui-brand, #ffcb45) 60%) !important;
   color: var(--ui-brand-ink, #0d0d0d) !important;
@@ -1852,9 +1853,60 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
   .debit-pop:hover { filter: brightness(1.04); }
 }
 :root[data-ui-skin="debit"] :is(.ui-cta, .ui-btn--primary):not(:disabled):active,
-.debit-pop:active {
+.debit-pop:active,
+.db-btn.db-edge:active {
   transform: translate(2px, 4px) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 var(--edge) !important;
+}
+
+/* Debit button styles (Preferences › Buttons, html[data-ui-dbtn]): Edge above is the default; these three replace it.
+   .db-btn.db-<style> draws the same look on the preview cards, whatever is picked. */
+.db-btn { transition: transform 140ms ease-out, box-shadow 160ms ease-out, filter 150ms ease; }
+/* Pill: fully round, a soft lit face and a shadow tinted by the colour, sinks a little when pressed */
+:root[data-ui-skin="debit"][data-ui-dbtn="pill"] :is(.ui-cta, .ui-btn--primary, .debit-pop),
+.db-btn.db-pill {
+  background: linear-gradient(180deg, var(--ui-brand-hi, #ffdb7d), var(--ui-brand, #ffcb45)) !important;
+  color: var(--ui-brand-ink, #0d0d0d) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -1px 0 rgb(0 0 0 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 8px 18px -8px color-mix(in oklab, var(--ui-brand, #ffcb45) 75%, black) !important;
+}
+:root[data-ui-skin="debit"][data-ui-dbtn="pill"] :is(.ui-cta, .ui-btn--primary, .debit-pop):not(:disabled):active,
+.db-btn.db-pill:active {
+  transform: scale(0.97) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(0 0 0 / 0.12) !important;
+}
+/* Mono: the page's own ink (near-black on light, near-white on dark), so it always stands off the page; slightly
+   sharp corners */
+:root[data-ui-skin="debit"][data-ui-dbtn="mono"] :is(.ui-cta, .ui-btn--primary, .debit-pop),
+.db-btn.db-mono {
+  background: var(--ui-ink) !important;
+  color: var(--ui-bg) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 18px -10px rgb(0 0 0 / 0.4) !important;
+}
+/* Solo green: the logo lime with black text on dark (15.6:1); on light the lime would vanish into the page, so a
+   deeper Solo green with white text (5.3:1 text, 4.8:1 against the page); slightly sharp corners */
+:root[data-ui-skin="debit"][data-ui-dbtn="solo"] :is(.ui-cta, .ui-btn--primary, .debit-pop),
+.db-btn.db-solo {
+  background: #3a7a12 !important;
+  color: #fff !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(20 50 5 / 0.2), 0 8px 18px -10px rgb(30 70 8 / 0.55) !important;
+}
+:root[data-ui-dark="true"][data-ui-skin="debit"][data-ui-dbtn="solo"] :is(.ui-cta, .ui-btn--primary, .debit-pop),
+:root[data-ui-dark="true"] .db-btn.db-solo {
+  background: #96ff43 !important;
+  color: #0b0b0b !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -2px 0 #74d82a, 0 8px 20px -10px rgb(150 255 67 / 0.35) !important;
+}
+:root[data-ui-skin="debit"]:is([data-ui-dbtn="mono"], [data-ui-dbtn="solo"]) :is(.ui-cta, .ui-btn--primary, .debit-pop):not(:disabled):active,
+.db-btn:is(.db-mono, .db-solo):active {
+  transform: translateY(1px) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12) !important;
 }
 
 /* small tags ("Pro") */
