@@ -36,6 +36,11 @@ type Props = {
 export function E({ path, value, as: Tag = "span", className, ph, multiline, max }: Props) {
   const api = useContext(EditContext);
   if (!api) return <Tag className={className}>{value}</Tag>;
+  // Text inside a card ("s:<id>.<i>.<key>") is not typed into on the page: the card is one module, and a tap
+  // anywhere on it opens that card's own sheet. Empty fields still show their placeholder, faded.
+  if (/^s:[^.]+\.\d+\./.test(path)) {
+    return <Tag className={className}>{value || <span className="opacity-40">{ph}</span>}</Tag>;
+  }
   return <Live api={api} path={path} value={value} Tag={Tag} className={className} ph={ph} multiline={multiline} max={max} />;
 }
 
