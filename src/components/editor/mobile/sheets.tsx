@@ -686,14 +686,9 @@ export function ProfileSheet({
             </span>
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <FieldRow label="Name" htmlFor="m-pf-name">
-            <input id="m-pf-name" enterKeyHint="next" className={inputCls} value={p.name} onChange={(e) => set("name", e.target.value)} />
-          </FieldRow>
-          <FieldRow label="Handle" htmlFor="m-pf-handle">
-            <input id="m-pf-handle" enterKeyHint="next" autoCapitalize="none" className={inputCls} value={p.handle} onChange={(e) => set("handle", e.target.value)} />
-          </FieldRow>
-        </div>
+        <FieldRow label="Name" htmlFor="m-pf-name">
+          <input id="m-pf-name" enterKeyHint="next" className={inputCls} value={p.name} onChange={(e) => set("name", e.target.value)} />
+        </FieldRow>
         <FieldRow label="Bio" htmlFor="m-pf-bio" hint={`${p.bio.length}/160`}>
           <textarea id="m-pf-bio" rows={2} maxLength={160} className={`${inputCls} resize-none`} value={p.bio} onChange={(e) => set("bio", e.target.value)} />
         </FieldRow>
@@ -707,7 +702,6 @@ export function ProfileSheet({
         </FieldRow>
         <div className="flex flex-col rounded-[14px] bg-ui-sunken px-3.5 py-2">
           <Switch label="Open to collabs" checked={p.available} onChange={(v) => set("available", v)} />
-          <Switch label="Verified stats badge" checked={p.verified} onChange={(v) => set("verified", v)} />
         </div>
       </div>
     </EdSheet>
@@ -829,12 +823,11 @@ export function LocationSheet({ draft, setDraft, open, onClose }: { draft: Portf
 
 /* ───────── a single switch: tapping the pill on the page opens just that ───────── */
 
-export function ToggleSheet({ draft, setDraft, which, onClose }: { draft: Portfolio; setDraft: SetDraft; which: "available" | "verified" | null; onClose: () => void }) {
+export function ToggleSheet({ draft, setDraft, which, onClose }: { draft: Portfolio; setDraft: SetDraft; which: "available" | null; onClose: () => void }) {
   const w = useSticky(which) ?? "available";
   const p = draft.profile;
   const copy = {
     available: { title: "Open to collabs", label: "Show “Open to collabs”", hint: "The green pill under your photo that tells brands you take work." },
-    verified: { title: "Verified stats", label: "Verified stats badge", hint: "The tick beside your handle. It says your numbers are synced from your platforms." },
   }[w];
   return (
     <EdSheet

@@ -85,7 +85,6 @@ export function ShopView({ portfolio, design, preview }: { portfolio: Portfolio;
           <img src={p.avatar} alt="" className="size-12 rounded-full object-cover" />
           <div className="min-w-0">
             <p className="truncate font-semibold">{p.name}</p>
-            <p className="truncate text-[13px] text-muted">{p.handle}</p>
           </div>
         </div>
         <h1 className="font-display text-[2.1rem] leading-[1.05] tracking-tight text-balance">{d.headline || `${first}'s shop`}</h1>

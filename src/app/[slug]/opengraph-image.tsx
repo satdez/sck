@@ -37,7 +37,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <img src={p.profile.avatar} width={300} height={300} style={{ borderRadius: 999, objectFit: "cover" }} alt="" />
         <div style={{ display: "flex", flexDirection: "column", gap: 18, flex: 1 }}>
           <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2, lineHeight: 1 }}>{p.profile.name}</div>
-          <div style={{ fontSize: 30, opacity: 0.7 }}>{p.profile.handle}</div>
           <div style={{ fontSize: 30, lineHeight: 1.3 }}>{p.profile.bio}</div>
           <div style={{ display: "flex", gap: 16, marginTop: 12 }}>
             {total > 0 && (

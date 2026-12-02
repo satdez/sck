@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, MapPin, Share } from "lucide-react";
+import { MapPin, Share } from "lucide-react";
 import type { Portfolio } from "@/lib/types";
 import { ShareSheet } from "../share-sheet";
 import { E, useEditing } from "./edit-context";
@@ -78,12 +78,6 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
   const name = (
     <E as="h1" path="profile.name" value={p.name} ph="Your name" className="min-w-0 max-w-full font-display text-[2.25rem] leading-[1.02] tracking-tight text-balance [overflow-wrap:anywhere] @4xl:text-5xl" />
   );
-  const handle = (
-    <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-      <E path="profile.handle" value={p.handle} ph="@handle" className="min-w-0 [overflow-wrap:anywhere]" />
-      {p.verified && <BadgeCheck data-ed-field="verified" className="size-4 shrink-0 text-[var(--p-accent)]" aria-label="Stats synced from platforms" />}
-    </p>
-  );
   const meta = (center?: boolean) => (
     <div data-ed-field="tags" className={`flex flex-wrap items-center gap-1.5 ${center ? "justify-center" : ""}`}>
       {p.tags.map((t) => (
@@ -112,7 +106,6 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
         </div>
         <div className="flex min-w-0 flex-col gap-2 px-1">
           {name}
-          {handle}
         </div>
         <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="px-1 text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         <div className="px-1">{meta()}</div>
@@ -132,7 +125,6 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
         <Avatar src={p.avatar} name={p.name} className="-mt-16 size-24" />
         <div className="flex min-w-0 max-w-full flex-col items-center gap-1.5">
           {name}
-          {handle}
         </div>
         <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[38ch] text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         {meta(true)}
@@ -153,7 +145,6 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
           <Avatar src={p.avatar} name={p.name} className="-mt-14 size-24 @3xl:-mt-20 @3xl:size-32" />
           <div className="flex min-w-0 flex-col gap-1.5">
             {name}
-            {handle}
           </div>
         </div>
         <Actions slug={portfolio.slug} name={p.name} label={p.reachLabel} />

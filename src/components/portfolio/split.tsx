@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, BadgeCheck, Mail, MapPin, Share, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Share, TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { fmtCompact, sum } from "@/lib/format";
 import type { Portfolio, SectionOf } from "@/lib/types";
@@ -60,8 +60,7 @@ export function SplitLayout({ portfolio }: { portfolio: Portfolio }) {
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">Creator</p>
             <p className="flex items-center gap-1 truncate font-semibold">
-              <E path="profile.handle" value={p.handle} ph="@handle" />
-              {p.verified && <BadgeCheck className="size-4 shrink-0 text-[var(--p-accent)]" aria-label="Stats synced from platforms" />}
+              {p.name}
             </p>
           </div>
           <ShareSheet

@@ -29,10 +29,7 @@ function ProfileEditor({ profile, onChange }: { profile: Profile; onChange: (p: 
           <MediaInput id="pf-avatar" label="Photo" value={profile.avatar} max={256} square onChange={(url) => set("avatar", url)} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <TextInput id="pf-name" label="Name" value={profile.name} onChange={(e) => set("name", e.target.value)} />
-        <TextInput id="pf-handle" label="Handle" value={profile.handle} onChange={(e) => set("handle", e.target.value)} />
-      </div>
+      <TextInput id="pf-name" label="Name" value={profile.name} onChange={(e) => set("name", e.target.value)} />
       <FieldRow label="One-line bio" htmlFor="pf-bio" hint={`${profile.bio.length}/120`}>
         <textarea
           id="pf-bio"
@@ -63,7 +60,6 @@ function ProfileEditor({ profile, onChange }: { profile: Profile; onChange: (p: 
       />
       <div className="flex flex-col gap-1 rounded-xl border border-ui-line px-3 py-2">
         <Switch label="Open to collabs" checked={profile.available} onChange={(v) => set("available", v)} />
-        <Switch label="Show verified stats badge" checked={profile.verified} onChange={(v) => set("verified", v)} />
       </div>
     </PanelCard>
   );

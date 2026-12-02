@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
     return { title: "Not found · sck.bio" };
   }
   return {
-    title: `${p.profile.name} (${p.profile.handle}) · sck.bio`,
+    title: `${p.profile.name} · sck.bio`,
     description: p.profile.bio,
   };
 }

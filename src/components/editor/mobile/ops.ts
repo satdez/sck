@@ -16,7 +16,7 @@ export type AnyMeta = {
 export const metaOf = (t: SectionType) => SECTION_META[t] as unknown as AnyMeta;
 export const itemsOf = (s: Section) => s.items as unknown as Item[];
 
-const PROFILE_TEXT = new Set<keyof Profile>(["name", "handle", "bio", "location"]);
+const PROFILE_TEXT = new Set<keyof Profile>(["name", "bio", "location"]);
 
 /** Writes in-place text edits ("profile.name", "s:<id>.title", "s:<id>.<i>.<key>") into the draft. */
 export function applyText(d: Portfolio, path: string, value: string): Portfolio {

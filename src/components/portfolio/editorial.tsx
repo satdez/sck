@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, BadgeCheck, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import type { ReactNode } from "react";
 import { contactTarget, fmtCompact, fmtInsight, sum } from "@/lib/format";
 import type { Portfolio, Section, SectionOf } from "@/lib/types";
@@ -207,8 +207,7 @@ export function EditorialLayout({ portfolio }: { portfolio: Portfolio }) {
         {/* masthead */}
         <div className="enter flex items-center justify-between border-b border-line pb-3" style={{ ["--i" as string]: 0 }}>
           <span className="p-label flex items-center gap-1.5">
-            <E path="profile.handle" value={p.handle} ph="@handle" />
-            {p.verified && <BadgeCheck className="size-3.5 text-[var(--p-accent)]" aria-label="Stats synced from platforms" />}
+            {p.name}
           </span>
           <span data-ed-field="tags" className="p-label hidden @xl:block">{p.tags.slice(0, 3).join(" · ")}</span>
           <E path="profile.location" value={p.location} ph="City" className="p-label" />

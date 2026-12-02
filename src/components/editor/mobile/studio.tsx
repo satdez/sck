@@ -30,7 +30,7 @@ type Sheet =
   | { k: "location" }
   | { k: "tags" }
   | { k: "reach" }
-  | { k: "toggle"; which: "available" | "verified" }
+  | { k: "toggle"; which: "available" }
   | { k: "photo"; which: "avatar" | "banner" }
   | { k: "blocks" }
   | { k: "add" }
@@ -225,7 +225,7 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
     }
     // a tap on one small thing opens just that thing, not the whole profile form
     const field = t.closest<HTMLElement>("[data-ed-field]")?.dataset.edField;
-    if (field === "available" || field === "verified") {
+    if (field === "available") {
       setSheet({ k: "toggle", which: field });
       reveal(`[data-ed-field="${field}"]`);
       return;

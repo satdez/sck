@@ -19,13 +19,18 @@ export type Platform =
 
 export interface Profile {
   name: string;
-  handle: string; // display handle, e.g. "@satish"
+  /** no longer shown: the socials block carries real per-platform handles. Kept so saved pages still load. */
+  handle: string;
   avatar: string;
   banner: { type: "image" | "video"; url: string };
   bio: string; // one-liner
   tags: string[]; // niches
   location: string;
-  verified: boolean; // data synced from platforms (future: real OAuth sync)
+  /**
+   * Not shown and not editable. The badge is to be earned, not switched on: it returns once deals are real,
+   * for creators who have completed collaborations through Solo. Kept so saved pages still load.
+   */
+  verified: boolean;
   available: boolean; // "open to collabs"
   /** text on the Reach out button; blank means "Reach out" */
   reachLabel?: string;
