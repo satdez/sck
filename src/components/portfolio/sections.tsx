@@ -481,7 +481,7 @@ function Contact({ s }: { s: SectionOf<"contact"> }) {
         <a
           href={t.href}
           {...(t.external ? { target: "_blank", rel: "noopener noreferrer" } : null)}
-          className="ui-press inline-flex h-11 items-center gap-2 rounded-full bg-[var(--p-accent-ink)] pr-5 pl-4 text-sm leading-none font-semibold text-[var(--p-accent)]"
+          className="p-btn h-11 pr-5 pl-4 text-sm leading-none !bg-[var(--p-accent-ink)] !text-[var(--p-accent)]"
         >
           <Mail className="size-[18px] shrink-0" strokeWidth={2} /> <span className="truncate">{t.label}</span>
         </a>
@@ -490,7 +490,7 @@ function Contact({ s }: { s: SectionOf<"contact"> }) {
             type="button"
             onClick={copy}
             aria-label="Copy email"
-            className="ui-press grid size-11 place-items-center rounded-full border border-current/25"
+            className="p-btn size-11 border border-current/25 !bg-transparent !text-current"
           >
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           </button>

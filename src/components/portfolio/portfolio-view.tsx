@@ -54,7 +54,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
               {sections.map((s, i) => (
                 <section key={s.id} data-sec={s.id} id={sectionAnchor(s)} className="flex scroll-mt-6 flex-col gap-3">
                   <SectionHeading title={s.title} sec={s.id} className="px-1" />
-                  <div className="grid grid-flow-row-dense auto-rows-[152px] grid-cols-2 gap-3 @2xl:auto-rows-[176px] @2xl:grid-cols-4 @2xl:gap-4">
+                  <div className="grid grid-flow-row-dense auto-rows-[minmax(152px,auto)] grid-cols-2 gap-3 @2xl:auto-rows-[minmax(176px,auto)] @2xl:grid-cols-4 @2xl:gap-4">
                     {tiles(s, i)}
                   </div>
                 </section>
