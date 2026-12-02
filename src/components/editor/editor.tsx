@@ -13,7 +13,9 @@ import {
   Palette,
   PenLine,
   QrCode,
+  Redo2,
   Smartphone,
+  Undo2,
   type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
@@ -40,6 +42,7 @@ import { DesignPanel } from "./design-panel";
 import { IPhoneFrame } from "./iphone-frame";
 import { MobileStudio } from "./mobile/studio";
 import { Segmented } from "./ui";
+import { useHistory } from "./use-history";
 import { useUiPrefs } from "./use-ui-prefs";
 import { localizeDemoAssets } from "@/lib/demo-assets";
 
@@ -140,7 +143,7 @@ function Rail({
 export default function Editor() {
   const ui = useUiPrefs();
   const { prefs } = ui;
-  const [draft, setDraft] = useState<Portfolio>(() => {
+  const history = useHistory<Portfolio>(() => {
     const base = readLS<Portfolio>(DRAFT_KEY) ?? freshDraft();
     // arriving from the landing page's "Claim" field: use that name
     const claimed = new URLSearchParams(window.location.search).get("slug");
@@ -155,6 +158,7 @@ export default function Editor() {
     }
     return base;
   });
+  const { value: draft, set: setDraft, undo, redo, canUndo, canRedo } = history;
   const [published, setPublished] = useState<Portfolio | null>(() =>
     readLS<Portfolio>(PUBLISHED_KEY),
   );
@@ -174,6 +178,22 @@ export default function Editor() {
     if (window.location.search.includes("slug="))
       window.history.replaceState(null, "", "/editor");
   }, []);
+
+  // Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z (or Ctrl+Y). Inside a text field the browser's own undo handles the typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k !== "z" && k !== "y") return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable]:not([contenteditable=false])")) return;
+      e.preventDefault();
+      if (k === "y" || e.shiftKey) redo();
+      else undo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   // autosave draft (debounced)
   useEffect(() => {
@@ -223,7 +243,7 @@ export default function Editor() {
         return;
       }
       const next = { ...draft, slug: r.slug, publishedAt: r.publishedAt };
-      setDraft(next);
+      history.replace(next); // stamping the publish isn't an edit to undo
       setPublished(next);
       writeLS(PUBLISHED_KEY, next);
       toast.success("Published", {
@@ -391,6 +411,26 @@ export default function Editor() {
       </div>
 
       <div className="flex items-center gap-1.5">
+        <div className="flex items-center">
+          {(
+            [
+              { icon: Undo2, label: "Undo", keys: "Ctrl+Z", on: canUndo, run: undo },
+              { icon: Redo2, label: "Redo", keys: "Ctrl+Shift+Z", on: canRedo, run: redo },
+            ] as const
+          ).map(({ icon: Icon, label, keys, on, run }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              title={`${label} (${keys})`}
+              disabled={!on}
+              onClick={run}
+              className="ui-press grid size-8 place-items-center rounded-lg text-ui-ink hover:bg-ui-sunken disabled:pointer-events-none disabled:opacity-30 sm:size-9 sm:rounded-xl"
+            >
+              <Icon className="size-[17px]" strokeWidth={1.9} />
+            </button>
+          ))}
+        </div>
         {published && (
           <>
             <a
