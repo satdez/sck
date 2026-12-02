@@ -431,7 +431,7 @@ function DisplayDrawer({ theme, set }: { theme: ThemeSettings; set: (p: Partial<
 
 /* ───────── panel ───────── */
 
-export function DesignPanel({ theme, glowSrc, onChange }: { theme: ThemeSettings; glowSrc?: string; onChange: (t: ThemeSettings) => void }) {
+export function DesignPanel({ theme, glowSrc, onChange, noShuffle }: { theme: ThemeSettings; glowSrc?: string; onChange: (t: ThemeSettings) => void; /** the host shows its own Shuffle button */ noShuffle?: boolean }) {
   const r = resolveTheme(theme);
   const set = (patch: Partial<ThemeSettings>) => onChange({ ...theme, ...patch });
   const setBackdrop = (patch: Partial<BackdropSpec>) => set({ backdrop: { ...r.backdrop, ...patch } });
@@ -471,9 +471,11 @@ export function DesignPanel({ theme, glowSrc, onChange }: { theme: ThemeSettings
                 Reset
               </ActionButton>
             )}
-            <ActionButton primary icon={Shuffle} label="Shuffle colour, font and background" onClick={shuffle}>
-              Shuffle
-            </ActionButton>
+            {!noShuffle && (
+              <ActionButton primary icon={Shuffle} label="Shuffle colour, font and background" onClick={shuffle}>
+                Shuffle
+              </ActionButton>
+            )}
           </span>
         }
       >

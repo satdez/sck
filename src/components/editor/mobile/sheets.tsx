@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   Camera,
+  Check,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -11,9 +12,14 @@ import {
   EyeOff,
   GripVertical,
   ImagePlus,
+  Layers,
   Link2,
   Loader2,
+  MapPin,
+  MessageCircle,
   Plus,
+  Search,
+  Shuffle,
   Trash2,
   X,
   type LucideIcon,
@@ -23,6 +29,7 @@ import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } 
 import { toast } from "sonner";
 import { Drawer } from "vaul";
 import type { Portfolio, Profile, Section, SectionType } from "@/lib/types";
+import { shuffleTheme } from "@/lib/themes";
 import { DesignPanel } from "../design-panel";
 import { SECTION_META, type Field } from "../schema";
 import { FieldRow, inputCls, MAX_VIDEO, readDataUrl, shrinkImage, Switch } from "../ui";
@@ -72,8 +79,8 @@ export function EdSheet({
           className="app ed-sheet fixed inset-x-0 z-50 mx-auto flex max-w-lg flex-col rounded-t-[26px] bg-ui-panel text-ui-ink shadow-[0_-16px_48px_-16px_rgb(0_0_0/0.4),0_0_0_1px_var(--ui-line)] outline-none"
           style={{ bottom: kb.inset, maxHeight: kb.inset ? kb.height - 8 : max }}
         >
-          <div className="mx-auto mt-2 h-1.5 w-9 shrink-0 rounded-full bg-ui-line" />
-          <div className="flex items-center gap-3 px-5 pt-2.5 pb-3">
+          <div className={`mx-auto h-1.5 w-9 shrink-0 rounded-full bg-ui-line ${live ? "mt-1.5" : "mt-2"}`} />
+          <div className={`flex items-center gap-3 px-5 ${live ? "pt-1 pb-1.5" : "pt-2.5 pb-3"}`}>
             {Icon && (
               <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-ui-sunken">
                 <Icon className="size-[17px]" strokeWidth={1.9} />
@@ -85,8 +92,8 @@ export function EdSheet({
             </div>
             {head}
             {live && (
-              <button type="button" aria-label="Close" onClick={onClose} className="ui-press grid size-9 place-items-center rounded-full bg-ui-sunken text-ui-muted">
-                <X className="size-4" />
+              <button type="button" aria-label="Close" onClick={onClose} className="ui-press grid size-8 place-items-center rounded-full bg-ui-sunken text-ui-muted">
+                <X className="size-3.5" />
               </button>
             )}
           </div>
@@ -501,6 +508,132 @@ export function SectionSheet({
   );
 }
 
+/* ───────── the Reach out button ───────── */
+
+export function ReachSheet({ draft, setDraft, open, onClose, onPreview }: { draft: Portfolio; setDraft: SetDraft; open: boolean; onClose: () => void; onPreview: () => void }) {
+  const label = draft.profile.reachLabel ?? "";
+  return (
+    <EdSheet
+      open={open}
+      onClose={onClose}
+      icon={MessageCircle}
+      title="Reach out button"
+      sub="How brands start a chat with you"
+      max="58dvh"
+      footer={
+        <>
+          <button type="button" className={btnGhost} onClick={onPreview}>
+            Try it
+          </button>
+          <button type="button" className={btnInk} onClick={onClose}>
+            Done
+          </button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4 pt-1">
+        <FieldRow label="Button text" htmlFor="m-reach-label" hint={`${label.length}/20`}>
+          <input
+            id="m-reach-label"
+            enterKeyHint="done"
+            maxLength={20}
+            placeholder="Reach out"
+            className={inputCls}
+            value={label}
+            onChange={(e) => setDraft((d) => ({ ...d, profile: { ...d.profile, reachLabel: e.target.value } }))}
+          />
+        </FieldRow>
+        <div className="flex flex-wrap gap-1.5">
+          {["Reach out", "Work with me", "Book me", "Collab"].map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setDraft((d) => ({ ...d, profile: { ...d.profile, reachLabel: t === "Reach out" ? "" : t } }))}
+              className={`ui-press h-9 rounded-full px-3.5 text-sm font-medium ${(label || "Reach out") === t ? "bg-ui-ink text-ui-panel" : "bg-ui-sunken"}`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <p className="rounded-[14px] bg-ui-sunken px-3.5 py-3 text-xs leading-relaxed text-ui-muted">
+          Visitors fill in their brand, email and a note. The message lands in your Solo inbox and a chat opens, so you don’t set up an address or form.
+        </p>
+      </div>
+    </EdSheet>
+  );
+}
+
+/* ───────── niches ───────── */
+
+function TagsField({ draft, setDraft }: { draft: Portfolio; setDraft: SetDraft }) {
+  const p = draft.profile;
+  const set = (tags: string[]) => setDraft((d) => ({ ...d, profile: { ...d.profile, tags } }));
+  const [tag, setTag] = useState("");
+  const addTag = () => {
+    const t = tag.trim();
+    if (t && !p.tags.includes(t)) set([...p.tags, t]);
+    setTag("");
+  };
+  return (
+        <FieldRow label="Niches" htmlFor="m-pf-tag">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-[12px] border border-ui-line p-1.5">
+            {p.tags.map((t) => (
+              <span key={t} className="inline-flex h-8 items-center gap-1 rounded-full bg-ui-sunken pr-1 pl-3 text-sm font-medium">
+                {t}
+                <button type="button" aria-label={`Remove ${t}`} onClick={() => set(p.tags.filter((x) => x !== t))} className="grid size-6 place-items-center rounded-full text-ui-muted">
+                  <X className="size-3.5" />
+                </button>
+              </span>
+            ))}
+            <input
+              id="m-pf-tag"
+              value={tag}
+              enterKeyHint="done"
+              placeholder={p.tags.length ? "Add" : "Tech, Travel…"}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v.endsWith(",")) {
+                  const t = v.slice(0, -1).trim();
+                  if (t && !p.tags.includes(t)) set([...p.tags, t]);
+                  setTag("");
+                } else setTag(v);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addTag();
+                }
+                if (e.key === "Backspace" && !tag && p.tags.length) set(p.tags.slice(0, -1));
+              }}
+              onBlur={addTag}
+              className="h-8 min-w-20 flex-1 bg-transparent px-1.5 text-[16px] outline-none placeholder:text-ui-muted/70"
+            />
+          </div>
+        </FieldRow>
+  );
+}
+
+export function TagsSheet({ draft, setDraft, open, onClose }: { draft: Portfolio; setDraft: SetDraft; open: boolean; onClose: () => void }) {
+  return (
+    <EdSheet
+      open={open}
+      onClose={onClose}
+      title="Niches"
+      sub="What you make content about"
+      max="50dvh"
+      footer={
+        <button type="button" className={btnInk} onClick={onClose}>
+          Done
+        </button>
+      }
+    >
+      <div className="pt-1">
+        <TagsField draft={draft} setDraft={setDraft} />
+      </div>
+    </EdSheet>
+  );
+}
+
 /* ───────── profile ───────── */
 
 export function ProfileSheet({
@@ -509,21 +642,17 @@ export function ProfileSheet({
   open,
   onClose,
   onPhoto,
+  onLocation,
 }: {
   draft: Portfolio;
   setDraft: SetDraft;
   open: boolean;
   onClose: () => void;
   onPhoto: (w: "avatar" | "banner") => void;
+  onLocation: () => void;
 }) {
   const p = draft.profile;
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setDraft((d) => ({ ...d, profile: { ...d.profile, [k]: v } }));
-  const [tag, setTag] = useState("");
-  const addTag = () => {
-    const t = tag.trim();
-    if (t && !p.tags.includes(t)) set("tags", [...p.tags, t]);
-    setTag("");
-  };
   return (
     <EdSheet
       open={open}
@@ -568,48 +697,162 @@ export function ProfileSheet({
         <FieldRow label="Bio" htmlFor="m-pf-bio" hint={`${p.bio.length}/160`}>
           <textarea id="m-pf-bio" rows={2} maxLength={160} className={`${inputCls} resize-none`} value={p.bio} onChange={(e) => set("bio", e.target.value)} />
         </FieldRow>
-        <FieldRow label="Niches" htmlFor="m-pf-tag">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-[12px] border border-ui-line p-1.5">
-            {p.tags.map((t) => (
-              <span key={t} className="inline-flex h-8 items-center gap-1 rounded-full bg-ui-sunken pr-1 pl-3 text-sm font-medium">
-                {t}
-                <button type="button" aria-label={`Remove ${t}`} onClick={() => set("tags", p.tags.filter((x) => x !== t))} className="grid size-6 place-items-center rounded-full text-ui-muted">
-                  <X className="size-3.5" />
-                </button>
-              </span>
-            ))}
-            <input
-              id="m-pf-tag"
-              value={tag}
-              enterKeyHint="done"
-              placeholder={p.tags.length ? "Add" : "Tech, Travel…"}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v.endsWith(",")) {
-                  const t = v.slice(0, -1).trim();
-                  if (t && !p.tags.includes(t)) set("tags", [...p.tags, t]);
-                  setTag("");
-                } else setTag(v);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addTag();
-                }
-                if (e.key === "Backspace" && !tag && p.tags.length) set("tags", p.tags.slice(0, -1));
-              }}
-              onBlur={addTag}
-              className="h-8 min-w-20 flex-1 bg-transparent px-1.5 text-[16px] outline-none placeholder:text-ui-muted/70"
-            />
-          </div>
-        </FieldRow>
+        <TagsField draft={draft} setDraft={setDraft} />
         <FieldRow label="Location" htmlFor="m-pf-loc">
-          <input id="m-pf-loc" enterKeyHint="done" className={inputCls} value={p.location} onChange={(e) => set("location", e.target.value)} />
+          <button id="m-pf-loc" type="button" onClick={onLocation} className={`${inputCls} ui-press flex items-center gap-2 text-left`}>
+            <MapPin className="size-4 shrink-0 text-ui-muted" />
+            <span className={`min-w-0 flex-1 truncate ${p.location ? "" : "text-ui-muted"}`}>{p.location || "Choose a country"}</span>
+            <ChevronRight className="size-4 shrink-0 text-ui-muted" />
+          </button>
         </FieldRow>
         <div className="flex flex-col rounded-[14px] bg-ui-sunken px-3.5 py-2">
           <Switch label="Open to collabs" checked={p.available} onChange={(v) => set("available", v)} />
           <Switch label="Verified stats badge" checked={p.verified} onChange={(v) => set("verified", v)} />
         </div>
+      </div>
+    </EdSheet>
+  );
+}
+
+/* ───────── location: country picker + optional city ───────── */
+
+type Country = { code: string; name: string; flag: string };
+
+let countryCache: Country[] | null = null;
+function useCountries(): Country[] {
+  if (countryCache) return countryCache;
+  const out: Country[] = [];
+  try {
+    const names = new Intl.DisplayNames(["en"], { type: "region" });
+    for (let a = 65; a <= 90; a++) {
+      for (let b = 65; b <= 90; b++) {
+        const code = String.fromCharCode(a, b);
+        let name: string | undefined;
+        try {
+          name = names.of(code);
+        } catch {
+          continue;
+        }
+        if (!name || name === code || /^(Unknown|Outlying|Pseudo)/i.test(name)) continue;
+        out.push({ code, name, flag: String.fromCodePoint(0x1f1e6 + a - 65, 0x1f1e6 + b - 65) });
+      }
+    }
+  } catch {
+    /* no Intl.DisplayNames: the city field still works */
+  }
+  countryCache = out.sort((x, y) => x.name.localeCompare(y.name));
+  return countryCache;
+}
+
+export function LocationSheet({ draft, setDraft, open, onClose }: { draft: Portfolio; setDraft: SetDraft; open: boolean; onClose: () => void }) {
+  const countries = useCountries();
+  const loc = draft.profile.location;
+  const [q, setQ] = useState("");
+  const set = (v: string) => setDraft((d) => ({ ...d, profile: { ...d.profile, location: v } }));
+  const done = () => {
+    setQ("");
+    onClose();
+  };
+
+  // "Bengaluru, India" → city + country (the country is whatever follows the last comma, if it is a real one)
+  const i = loc.lastIndexOf(",");
+  const tail = (i >= 0 ? loc.slice(i + 1) : loc).trim().toLowerCase();
+  const current = countries.find((c) => c.name.toLowerCase() === tail);
+  const city = current ? (i >= 0 ? loc.slice(0, i).trim() : "") : loc;
+  const join = (c: string, country?: string) => [c.trim(), country].filter(Boolean).join(", ");
+
+  const list = q.trim() ? countries.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())) : countries;
+  return (
+    <EdSheet
+      open={open}
+      onClose={done}
+      icon={MapPin}
+      title="Location"
+      sub={loc || "Where are you based?"}
+      max="82dvh"
+      footer={
+        <>
+          {loc && (
+            <button type="button" className={btnGhost} onClick={() => set("")}>
+              Clear
+            </button>
+          )}
+          <button type="button" className={btnInk} onClick={done}>
+            Done
+          </button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4 pt-1">
+        <FieldRow label="City (optional)" htmlFor="m-loc-city">
+          <input
+            id="m-loc-city"
+            enterKeyHint="done"
+            autoComplete="address-level2"
+            placeholder="Bengaluru"
+            className={inputCls}
+            value={city}
+            onChange={(e) => set(join(e.target.value, current?.name))}
+          />
+        </FieldRow>
+        <FieldRow label="Country" htmlFor="m-loc-q">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ui-muted" />
+            <input id="m-loc-q" type="search" enterKeyHint="search" placeholder="Search countries" className={`${inputCls} pl-10`} value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </FieldRow>
+        <div className="flex flex-col overflow-hidden rounded-[14px] shadow-[inset_0_0_0_1px_var(--ui-line)]">
+          {list.map((c) => {
+            const on = current?.code === c.code;
+            return (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => {
+                  set(join(city, c.name));
+                  done();
+                }}
+                className={`ui-press flex min-h-12 items-center gap-3 border-b border-ui-line px-3.5 text-left text-[15px] last:border-b-0 ${on ? "bg-ui-sunken font-semibold" : ""}`}
+              >
+                <span className="text-xl leading-none">{c.flag}</span>
+                <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                {on && <Check className="size-4 shrink-0" />}
+              </button>
+            );
+          })}
+          {!list.length && <p className="px-3.5 py-6 text-center text-sm text-ui-muted">No country called “{q}”</p>}
+        </div>
+      </div>
+    </EdSheet>
+  );
+}
+
+/* ───────── a single switch: tapping the pill on the page opens just that ───────── */
+
+export function ToggleSheet({ draft, setDraft, which, onClose }: { draft: Portfolio; setDraft: SetDraft; which: "available" | "verified" | null; onClose: () => void }) {
+  const w = useSticky(which) ?? "available";
+  const p = draft.profile;
+  const copy = {
+    available: { title: "Open to collabs", label: "Show “Open to collabs”", hint: "The green pill under your photo that tells brands you take work." },
+    verified: { title: "Verified stats", label: "Verified stats badge", hint: "The tick beside your handle. It says your numbers are synced from your platforms." },
+  }[w];
+  return (
+    <EdSheet
+      open={!!which}
+      onClose={onClose}
+      title={copy.title}
+      max="40dvh"
+      footer={
+        <button type="button" className={btnInk} onClick={onClose}>
+          Done
+        </button>
+      }
+    >
+      <div className="flex flex-col gap-3 pt-1">
+        <div className="rounded-[14px] bg-ui-sunken px-3.5 py-2">
+          <Switch label={copy.label} checked={p[w]} onChange={(v) => setDraft((d) => ({ ...d, profile: { ...d.profile, [w]: v } }))} />
+        </div>
+        <p className="px-1 text-xs text-ui-muted">{copy.hint}</p>
       </div>
     </EdSheet>
   );
@@ -808,9 +1051,18 @@ export function BlocksSheet({
 
 const ADD_ORDER: SectionType[] = ["links", "featured", "socials", "insights", "brands", "testimonials", "moments", "audience", "timeline", "contact"];
 
-export function AddSheet({ draft, open, onClose, onAdd }: { draft: Portfolio; open: boolean; onClose: () => void; onAdd: (t: SectionType) => void }) {
+export function AddSheet({ draft, open, onClose, onAdd, onBlocks }: { draft: Portfolio; open: boolean; onClose: () => void; onAdd: (t: SectionType) => void; onBlocks: () => void }) {
   return (
-    <EdSheet open={open} onClose={onClose} title="Add a block">
+    <EdSheet
+      open={open}
+      onClose={onClose}
+      title="Add a block"
+      head={
+        <button type="button" onClick={onBlocks} className="ui-press inline-flex h-9 items-center gap-1.5 rounded-full bg-ui-sunken px-3 text-[13px] font-semibold">
+          <Layers className="size-3.5" /> Blocks
+        </button>
+      }
+    >
       <div className="grid grid-cols-2 gap-2 pt-1">
         {ADD_ORDER.map((t) => {
           const meta = SECTION_META[t];
@@ -841,9 +1093,25 @@ export function AddSheet({ draft, open, onClose, onAdd }: { draft: Portfolio; op
 export function ThemeSheet({ draft, setDraft, open, onClose }: { draft: Portfolio; setDraft: SetDraft; open: boolean; onClose: () => void }) {
   const glowSrc = draft.profile.banner.type === "image" && draft.profile.banner.url ? draft.profile.banner.url : draft.profile.avatar;
   return (
-    <EdSheet open={open} onClose={onClose} title="Theme" live max="58dvh">
+    <EdSheet
+      open={open}
+      onClose={onClose}
+      title="Theme"
+      live
+      max="58dvh"
+      head={
+        <button
+          type="button"
+          aria-label="Shuffle colour, font and background"
+          onClick={() => setDraft((d) => ({ ...d, theme: shuffleTheme(d.theme) }))}
+          className="ui-press ui-cta inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold"
+        >
+          <Shuffle className="size-3.5" /> Shuffle
+        </button>
+      }
+    >
       <div className="pt-1 pb-2">
-        <DesignPanel theme={draft.theme} glowSrc={glowSrc} onChange={(theme) => setDraft((d) => ({ ...d, theme }))} />
+        <DesignPanel noShuffle theme={draft.theme} glowSrc={glowSrc} onChange={(theme) => setDraft((d) => ({ ...d, theme }))} />
       </div>
     </EdSheet>
   );

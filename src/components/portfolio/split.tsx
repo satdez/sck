@@ -158,8 +158,8 @@ export function SplitLayout({ portfolio }: { portfolio: Portfolio }) {
             <ReachOut
               name={p.name}
               trigger={
-                <button type="button" className="p-btn h-12 w-full text-[15px]" style={{ borderRadius: "calc(var(--p-radius) * 0.6)" }}>
-                  <Mail className="size-4" /> Reach out
+                <button type="button" data-ed-field="reach" className="p-btn h-12 w-full text-[15px]" style={{ borderRadius: "calc(var(--p-radius) * 0.6)" }}>
+                  <Mail className="size-4" /> {p.reachLabel || "Reach out"}
                 </button>
               }
             />

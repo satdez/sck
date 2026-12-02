@@ -155,9 +155,7 @@ export function Checkout({ offer, creator, onClose }: { offer: Offer; creator: s
           </Btn>
           <p className="flex items-center justify-center gap-1.5 text-[11.5px] text-ui-muted">
             <ShieldCheck className="size-3.5" /> Checkout by
-            <span className="grid h-5 place-items-center rounded-[6px] bg-[#0b0b0b] px-1.5">
-              <SoloLogo height={9} />
-            </span>
+            <SoloLogo height={10} color="currentColor" className="text-ui-ink" />
             · prototype, no money moves
           </p>
         </div>

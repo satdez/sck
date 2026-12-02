@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Eye, Layers, Monitor, Palette, Plus, SlidersHorizontal, Smartphone, Tablet } from "lucide-react";
+import { ArrowLeft, Eye, Layers, Monitor, Palette, Plus, Smartphone, Tablet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   memo,
@@ -14,11 +14,12 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import { toast } from "sonner";
 import { EditContext, type EditApi } from "@/components/portfolio/edit-context";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
 import type { Portfolio, SectionType } from "@/lib/types";
-import { applyText, newSection, pathLabel } from "./ops";
-import { AddSheet, BlocksSheet, ItemSheet, PhotoSheet, ProfileSheet, SectionSheet, ThemeSheet, type ItemTarget } from "./sheets";
+import { applyText, newSection } from "./ops";
+import { AddSheet, BlocksSheet, ItemSheet, LocationSheet, PhotoSheet, ProfileSheet, ReachSheet, SectionSheet, TagsSheet, ThemeSheet, ToggleSheet, type ItemTarget } from "./sheets";
 import { useKeyboard } from "./use-keyboard";
 
 type SetDraft = Dispatch<SetStateAction<Portfolio>>;
@@ -26,6 +27,10 @@ type Sheet =
   | { k: "item"; t: ItemTarget }
   | { k: "section"; sec: string }
   | { k: "profile" }
+  | { k: "location" }
+  | { k: "tags" }
+  | { k: "reach" }
+  | { k: "toggle"; which: "available" | "verified" }
   | { k: "photo"; which: "avatar" | "banner" }
   | { k: "blocks" }
   | { k: "add" }
@@ -36,7 +41,6 @@ type Device = "phone" | "tablet" | "desktop";
 const EASE = [0.23, 1, 0.32, 1] as const;
 const HOLD_MS = 420;
 const SLOP = 10;
-const BAR_H = 52;
 const HINT_KEY = "sck.ed.hint.v1";
 
 interface Lift {
@@ -176,7 +180,7 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
     const id = window.setTimeout(() => {
       const r = el.getBoundingClientRect();
       const sr = sc.getBoundingClientRect();
-      const bottom = Math.min(sr.bottom, (kb.inset ? kb.bottom : window.innerHeight) - BAR_H - 16);
+      const bottom = Math.min(sr.bottom, (kb.inset ? kb.bottom : window.innerHeight) - 16);
       const top = Math.max(sr.top, (window.visualViewport?.offsetTop ?? 0)) + 12;
       if (r.bottom > bottom) sc.scrollBy({ top: r.bottom - bottom + 8, behavior: "smooth" });
       else if (r.top < top) sc.scrollBy({ top: r.top - top - 8, behavior: "smooth" });
@@ -219,7 +223,20 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
       if (item && sec.contains(item) && item.dataset.item) return openItem({ sec: sec.dataset.sec, i: Number(item.dataset.item) });
       return openSection(sec.dataset.sec);
     }
-    if (t.closest("[data-ed-profile], [data-ed-field]")) setSheet({ k: "profile" });
+    // a tap on one small thing opens just that thing, not the whole profile form
+    const field = t.closest<HTMLElement>("[data-ed-field]")?.dataset.edField;
+    if (field === "available" || field === "verified") {
+      setSheet({ k: "toggle", which: field });
+      reveal(`[data-ed-field="${field}"]`);
+      return;
+    }
+    if (field === "location") return setSheet({ k: "location" });
+    if (field === "tags") return setSheet({ k: "tags" });
+    if (field === "reach") return setSheet({ k: "reach" });
+    // Reach out and Share are for visitors: say so instead of doing nothing, and offer the way to try them
+    if (t.closest("[data-ed-profile] button")) {
+      toast("Visitors use this button. Try it in Preview.", { action: { label: "Preview", onClick: () => (setSheet(null), setMode("preview")) } });
+    }
   };
 
   /* ───── long-press a section: lift it, drag it, drop it ───── */
@@ -397,19 +414,7 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
         ? `[data-sec="${CSS.escape(sheet.sec)}"]`
         : null;
 
-  const typingMore = () => {
-    const path = typing;
-    (document.activeElement as HTMLElement | null)?.blur();
-    if (!path) return;
-    if (path.startsWith("profile.")) return setSheet({ k: "profile" });
-    const m = /^s:([^.]+)\.(?:title|(\d+)\.(\w+))$/.exec(path);
-    if (!m) return;
-    if (m[2] !== undefined) openItem({ sec: m[1], i: Number(m[2]), focus: m[3] });
-    else openSection(m[1]);
-  };
-
   const editing = mode === "edit";
-  const bioLen = typing === "profile.bio" ? draft.profile.bio.length : null;
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col bg-ui-sunken">
@@ -458,7 +463,7 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
         <div
           ref={scroller}
           className={`no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain ${editing ? "ed-live" : "ed-mprev"}`}
-          style={{ paddingBottom: editing ? (kb.inset ? kb.inset + BAR_H : 96) : undefined }}
+          style={{ paddingBottom: editing ? (kb.inset ? kb.inset + 16 : 96) : undefined }}
           onPointerDownCapture={editing ? onPointerDownCapture : undefined}
           onClickCapture={onClickCapture}
           onPointerDown={onPointerDown}
@@ -493,42 +498,6 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
         </>
       )}
 
-      {/* keyboard bar: rides on top of the keys while you type on the page */}
-      <AnimatePresence>
-        {editing && typing && (
-          <motion.div
-            key="kbar"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.16, ease: EASE }}
-            className="fixed inset-x-0 z-40 flex items-center gap-2 border-t border-ui-line bg-ui-panel/95 px-3 backdrop-blur-xl"
-            style={{
-              top: kb.inset ? kb.bottom - BAR_H : undefined,
-              bottom: kb.inset ? undefined : 0,
-              height: kb.inset ? BAR_H : `calc(${BAR_H}px + env(safe-area-inset-bottom))`,
-              paddingBottom: kb.inset ? 0 : "env(safe-area-inset-bottom)",
-            }}
-            onPointerDown={(e) => e.preventDefault() /* keep the caret where it is */}
-          >
-            <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ui-muted">
-              {pathLabel(draft, typing)}
-              {bioLen !== null && <span className="ml-1.5 tabular-nums">{bioLen}/160</span>}
-            </span>
-            <button type="button" onClick={typingMore} className="ui-press inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-ui-ink shadow-[inset_0_0_0_1px_var(--ui-line)]">
-              <SlidersHorizontal className="size-3.5" /> More
-            </button>
-            <button
-              type="button"
-              onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
-              className="ui-press inline-flex h-9 items-center gap-1.5 rounded-full bg-ui-ink px-3.5 text-[13px] font-semibold text-ui-panel"
-            >
-              <Check className="size-3.5" strokeWidth={2.5} /> Done
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* first visit: how this works, once */}
       <AnimatePresence>
         {editing && hint && !typing && !sheet && (
@@ -557,17 +526,16 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="fixed inset-x-0 z-30 mx-auto flex w-fit items-center gap-1 rounded-[22px] bg-ui-panel/92 p-1.5 shadow-[0_12px_36px_-10px_rgb(0_0_0/0.4),0_0_0_1px_var(--ui-line)] backdrop-blur-xl"
+            className="fixed inset-x-0 z-30 mx-auto flex w-fit items-center gap-1 rounded-full bg-ui-panel/92 p-1.5 shadow-[0_12px_36px_-10px_rgb(0_0_0/0.4),0_0_0_1px_var(--ui-line)] backdrop-blur-xl"
             style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
           >
             <>
                 <DockBtn icon={Palette} label="Theme" on={sheet?.k === "theme"} onClick={() => setSheet(sheet?.k === "theme" ? null : { k: "theme" })} />
-                <DockBtn icon={Layers} label="Blocks" on={sheet?.k === "blocks"} onClick={() => setSheet({ k: "blocks" })} />
                 <button
                   type="button"
                   aria-label="Add a block"
                   onClick={() => setSheet({ k: "add" })}
-                  className="ui-press ui-cta mx-1 grid size-12 place-items-center rounded-[16px] shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)]"
+                  className="ui-press ui-cta mx-1.5 grid size-12 place-items-center rounded-full shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)]"
                 >
                   <Plus className="size-5" strokeWidth={2.4} />
                 </button>
@@ -586,7 +554,11 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
         onSection={openSection}
       />
       <SectionSheet draft={draft} setDraft={setDraft} sec={sheet?.k === "section" ? sheet.sec : null} onClose={close} onItem={openItem} />
-      <ProfileSheet draft={draft} setDraft={setDraft} open={sheet?.k === "profile"} onClose={close} onPhoto={(which) => setSheet({ k: "photo", which })} />
+      <ProfileSheet draft={draft} setDraft={setDraft} open={sheet?.k === "profile"} onClose={close} onPhoto={(which) => setSheet({ k: "photo", which })} onLocation={() => setSheet({ k: "location" })} />
+      <LocationSheet draft={draft} setDraft={setDraft} open={sheet?.k === "location"} onClose={close} />
+      <ReachSheet draft={draft} setDraft={setDraft} open={sheet?.k === "reach"} onClose={close} onPreview={() => (setSheet(null), setMode("preview"))} />
+      <TagsSheet draft={draft} setDraft={setDraft} open={sheet?.k === "tags"} onClose={close} />
+      <ToggleSheet draft={draft} setDraft={setDraft} which={sheet?.k === "toggle" ? sheet.which : null} onClose={close} />
       <PhotoSheet draft={draft} setDraft={setDraft} which={sheet?.k === "photo" ? sheet.which : null} onClose={close} />
       <BlocksSheet
         draft={draft}
@@ -596,7 +568,7 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
         onOpen={openSection}
         onAdd={() => setSheet({ k: "add" })}
       />
-      <AddSheet draft={draft} open={sheet?.k === "add"} onClose={close} onAdd={addBlock} />
+      <AddSheet draft={draft} open={sheet?.k === "add"} onClose={close} onAdd={addBlock} onBlocks={() => setSheet({ k: "blocks" })} />
       <ThemeSheet draft={draft} setDraft={setDraft} open={sheet?.k === "theme"} onClose={close} />
     </div>
   );
@@ -608,7 +580,7 @@ function DockBtn({ icon: Icon, label, onClick, on }: { icon: typeof Eye; label: 
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`ui-press flex h-12 w-[62px] flex-col items-center justify-center gap-1 rounded-[16px] text-[11px] font-medium transition-colors ${
+      className={`ui-press flex h-12 w-[76px] flex-col items-center justify-center gap-[3px] rounded-full text-[10.5px] leading-none font-medium transition-colors ${
         on ? "bg-ui-sunken text-ui-ink" : "text-ui-muted"
       }`}
     >

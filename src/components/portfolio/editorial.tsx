@@ -134,7 +134,7 @@ function IndexList({ s }: { s: SectionOf<"socials"> }) {
   );
 }
 
-function Closing({ s, name }: { s: SectionOf<"contact">; name: string }) {
+function Closing({ s, name, label }: { s: SectionOf<"contact">; name: string; label?: string }) {
   const c = s.items[0];
   if (!c) return null;
   const t = contactTarget(c);
@@ -148,8 +148,8 @@ function Closing({ s, name }: { s: SectionOf<"contact">; name: string }) {
         <ReachOut
           name={name}
           trigger={
-            <button type="button" className="p-btn h-12 px-6 text-[15px]">
-              <Mail className="size-4" /> Reach out
+            <button type="button" data-ed-field="reach" className="p-btn h-12 px-6 text-[15px]">
+              <Mail className="size-4" /> {label || "Reach out"}
             </button>
           }
         />
@@ -181,7 +181,7 @@ export function EditorialLayout({ portfolio }: { portfolio: Portfolio }) {
       case "socials":
         return <IndexList s={s} />;
       case "contact":
-        return <Closing s={s} name={p.name} />;
+        return <Closing s={s} name={p.name} label={p.reachLabel} />;
       default:
         return (
           <LayoutContext.Provider value={{ layout: "editorial", base: 6 + i * 2 }}>
@@ -232,7 +232,7 @@ export function EditorialLayout({ portfolio }: { portfolio: Portfolio }) {
               <Avatar src={p.avatar} name={p.name} className="size-12 ring-0" />
               <Availability on={p.available} />
             </div>
-            <Actions slug={portfolio.slug} name={portfolio.profile.name} />
+            <Actions slug={portfolio.slug} name={portfolio.profile.name} label={p.reachLabel} />
           </div>
         </div>
 

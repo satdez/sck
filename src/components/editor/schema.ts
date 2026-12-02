@@ -182,6 +182,7 @@ export const SECTION_META: { [K in SectionType]: Meta<K> } = {
     icon: Mail,
     single: true,
     fields: [
+      { key: "heading", label: "Card heading", type: "text", placeholder: "Work with me" },
       { key: "email", label: "Email", type: "text" },
       { key: "url", label: "Or a contact page", type: "url", placeholder: "https://", hint: "Used when you don't list an email" },
       { key: "note", label: "What you’re open to", type: "textarea" },

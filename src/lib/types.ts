@@ -27,6 +27,8 @@ export interface Profile {
   location: string;
   verified: boolean; // data synced from platforms (future: real OAuth sync)
   available: boolean; // "open to collabs"
+  /** text on the Reach out button; blank means "Reach out" */
+  reachLabel?: string;
 }
 
 /* ---------- section items ---------- */
@@ -98,6 +100,8 @@ export interface TimelineItem {
 }
 
 export interface ContactItem {
+  /** the card's own headline, separate from the section title above it */
+  heading?: string;
   email: string;
   /** where to send people when there's no public email (e.g. a YouTube About page) */
   url?: string;

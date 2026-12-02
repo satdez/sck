@@ -125,8 +125,8 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
             <ReachOut
               name={portfolio.profile.name}
               trigger={
-                <button type="button" className="p-btn h-12 flex-1 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.45)]">
-                  <Mail className="size-4" /> Reach out
+                <button type="button" data-ed-field="reach" className="p-btn h-12 flex-1 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.45)]">
+                  <Mail className="size-4" /> {portfolio.profile.reachLabel || "Reach out"}
                 </button>
               }
             />

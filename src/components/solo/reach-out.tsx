@@ -42,9 +42,7 @@ export function ReachOut({ name, trigger }: { name: string; trigger: ReactNode }
         <Drawer.Content className="app fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[94dvh] max-w-md flex-col rounded-t-[28px] bg-ui-panel text-ui-ink outline-none">
           <div className="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-ui-line" />
           <div className="flex items-center gap-2.5 px-6 pt-4">
-            <span className="grid h-7 place-items-center rounded-lg bg-[#0b0b0b] px-2">
-              <SoloLogo height={12} />
-            </span>
+            <SoloLogo height={14} color="currentColor" />
             <span className="text-[12px] font-semibold text-ui-muted">Messages go to {first}&apos;s Solo inbox</span>
           </div>
           <div className="px-6 pt-3 pb-2">

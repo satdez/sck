@@ -474,28 +474,28 @@ function Contact({ s }: { s: SectionOf<"contact"> }) {
   return (
     <Tile size="w" item={0} className="flex flex-col justify-between gap-4 bg-accent p-5" style={{ background: "var(--p-accent)", color: "var(--p-accent-ink)" }}>
       <div>
-        <E as="p" path={ep.title(s.id)} value={s.title} ph="Work with me" className="font-display text-2xl leading-tight" />
+        <E as="p" path={ep.item(s.id, 0, "heading")} value={c.heading ?? "Work with me"} ph="Work with me" className="font-display text-2xl leading-tight [overflow-wrap:anywhere]" />
         <E as="p" multiline path={ep.item(s.id, 0, "note")} value={c.note} ph="What you're open to" className="mt-1 text-sm opacity-80" />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <a
           href={t.href}
           {...(t.external ? { target: "_blank", rel: "noopener noreferrer" } : null)}
-          className="ui-press inline-flex items-center gap-2 rounded-full bg-[var(--p-accent-ink)] px-4 py-2 text-sm font-semibold text-[var(--p-accent)]"
+          className="ui-press inline-flex h-11 items-center gap-2 rounded-full bg-[var(--p-accent-ink)] pr-5 pl-4 text-sm leading-none font-semibold text-[var(--p-accent)]"
         >
-          <Mail className="size-4" /> {t.label}
+          <Mail className="size-[18px] shrink-0" strokeWidth={2} /> <span className="truncate">{t.label}</span>
         </a>
         {c.email && (
           <button
             type="button"
             onClick={copy}
             aria-label="Copy email"
-            className="ui-press grid size-9 place-items-center rounded-full border border-current/25"
+            className="ui-press grid size-11 place-items-center rounded-full border border-current/25"
           >
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           </button>
         )}
-        <E path={ep.item(s.id, 0, "responseTime")} value={c.responseTime} ph="Replies in 2 days" className="text-xs opacity-75" />
+        <E path={ep.item(s.id, 0, "responseTime")} value={c.responseTime} ph="Replies in 2 days" className="pl-1 text-xs leading-none opacity-75" />
       </div>
     </Tile>
   );

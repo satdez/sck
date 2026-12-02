@@ -3,7 +3,7 @@
 import { BadgeCheck, MapPin, Share } from "lucide-react";
 import type { Portfolio } from "@/lib/types";
 import { ShareSheet } from "../share-sheet";
-import { E } from "./edit-context";
+import { E, useEditing } from "./edit-context";
 import { ReachOut } from "../solo/reach-out";
 
 type Variant = "side" | "center" | "cover";
@@ -31,7 +31,16 @@ export function Avatar({ src, name, className = "" }: { src: string; name: strin
 }
 
 export function Availability({ on }: { on: boolean }) {
-  if (!on) return null;
+  const editing = useEditing();
+  if (!on) {
+    // while editing, a switched-off pill stays on the page so it can be tapped back on
+    return editing ? (
+      <span data-ed-field="available" className="inline-flex items-center gap-2 rounded-full border border-dashed border-[var(--p-line)] px-3 py-1.5 text-xs font-medium text-muted">
+        <span className="size-2 rounded-full bg-[var(--p-line)]" />
+        Not open to collabs
+      </span>
+    ) : null;
+  }
   return (
     <span data-ed-field="available" className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-medium shadow-[inset_0_0_0_1px_var(--p-line)]">
       <span className="live-dot size-2 rounded-full bg-[#22c55e]" />
@@ -40,14 +49,14 @@ export function Availability({ on }: { on: boolean }) {
   );
 }
 
-export function Actions({ slug, name, center }: { slug: string; name: string; center?: boolean }) {
+export function Actions({ slug, name, center, label }: { slug: string; name: string; center?: boolean; label?: string }) {
   return (
     <div className={`flex gap-2 ${center ? "justify-center" : ""}`}>
       <ReachOut
         name={name}
         trigger={
-          <button type="button" className="p-btn h-11 px-5 text-sm">
-            Reach out
+          <button type="button" data-ed-field="reach" className="p-btn h-11 px-5 text-sm">
+            {label || "Reach out"}
           </button>
         }
       />
@@ -67,12 +76,12 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
   const p = portfolio.profile;
 
   const name = (
-    <E as="h1" path="profile.name" value={p.name} ph="Your name" className="font-display text-[2.25rem] leading-[1.02] tracking-tight text-balance @4xl:text-5xl" />
+    <E as="h1" path="profile.name" value={p.name} ph="Your name" className="min-w-0 max-w-full font-display text-[2.25rem] leading-[1.02] tracking-tight text-balance [overflow-wrap:anywhere] @4xl:text-5xl" />
   );
   const handle = (
-    <p className="flex items-center gap-1.5 text-sm text-muted">
-      <E path="profile.handle" value={p.handle} ph="@handle" />
-      {p.verified && <BadgeCheck className="size-4 text-[var(--p-accent)]" aria-label="Stats synced from platforms" />}
+    <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+      <E path="profile.handle" value={p.handle} ph="@handle" className="min-w-0 [overflow-wrap:anywhere]" />
+      {p.verified && <BadgeCheck data-ed-field="verified" className="size-4 shrink-0 text-[var(--p-accent)]" aria-label="Stats synced from platforms" />}
     </p>
   );
   const meta = (center?: boolean) => (
@@ -84,8 +93,8 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
       ))}
       {p.location && (
         <span className="inline-flex items-center gap-1 px-1 text-xs text-muted">
-          <MapPin className="size-3.5" />
-          <E path="profile.location" value={p.location} ph="City" />
+          <MapPin className="size-3.5 shrink-0" />
+          <span data-ed-field="location" className="[overflow-wrap:anywhere]">{p.location}</span>
         </span>
       )}
     </div>
@@ -101,14 +110,14 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
           <Avatar src={p.avatar} name={p.name} className="size-24 @4xl:size-28" />
           <Availability on={p.available} />
         </div>
-        <div className="flex flex-col gap-2 px-1">
+        <div className="flex min-w-0 flex-col gap-2 px-1">
           {name}
           {handle}
         </div>
-        <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="px-1 text-[15px] leading-relaxed text-pretty" />
+        <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="px-1 text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         <div className="px-1">{meta()}</div>
         <div className="px-1">
-          <Actions slug={portfolio.slug} name={p.name} />
+          <Actions slug={portfolio.slug} name={p.name} label={p.reachLabel} />
         </div>
       </div>
     );
@@ -121,14 +130,14 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
           <Banner p={p} className="aspect-[16/7] w-full" />
         </div>
         <Avatar src={p.avatar} name={p.name} className="-mt-16 size-24" />
-        <div className="flex flex-col items-center gap-1.5">
+        <div className="flex min-w-0 max-w-full flex-col items-center gap-1.5">
           {name}
           {handle}
         </div>
-        <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[38ch] text-[15px] leading-relaxed text-pretty" />
+        <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[38ch] text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         {meta(true)}
         <Availability on={p.available} />
-        <Actions slug={portfolio.slug} name={p.name} center />
+        <Actions slug={portfolio.slug} name={p.name} center label={p.reachLabel} />
       </div>
     );
   }
@@ -142,15 +151,15 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
       <div className="flex flex-col gap-4 px-2 @3xl:flex-row @3xl:items-end @3xl:justify-between">
         <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-end @3xl:gap-5">
           <Avatar src={p.avatar} name={p.name} className="-mt-14 size-24 @3xl:-mt-20 @3xl:size-32" />
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             {name}
             {handle}
           </div>
         </div>
-        <Actions slug={portfolio.slug} name={p.name} />
+        <Actions slug={portfolio.slug} name={p.name} label={p.reachLabel} />
       </div>
       <div className="flex flex-col gap-3 px-2 @3xl:flex-row @3xl:items-center @3xl:justify-between">
-        <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[56ch] text-[15px] leading-relaxed text-pretty" />
+        <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[56ch] text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         <Availability on={p.available} />
       </div>
       <div className="px-2">{meta()}</div>
