@@ -126,14 +126,21 @@ export function SplitLayout({ portfolio }: { portfolio: Portfolio }) {
           )}
           <E as="h1" path="profile.name" value={p.name} ph="Your name" className="font-display text-[clamp(2.5rem,7cqw,4rem)] leading-[1.02] font-semibold tracking-[-0.025em] text-balance" />
           <div className="flex flex-col gap-4">
+            {/* the total adds up the Socials counts, so in the editor a tap opens Socials to change them */}
             {reach > 0 && (
-              <InfoRow
-                icon={<TrendingUp className="size-5" strokeWidth={1.75} />}
-                title={`${fmtCompact(reach)} followers`}
-                sub={`Across ${socials?.items.length} platforms`}
-              />
+              <div data-sec={socials?.id} data-ed-field="followers">
+                <InfoRow
+                  icon={<TrendingUp className="size-5" strokeWidth={1.75} />}
+                  title={`${fmtCompact(reach)} followers`}
+                  sub={`Across ${socials?.items.length} platform${socials?.items.length === 1 ? "" : "s"}`}
+                />
+              </div>
             )}
-            {p.location && <InfoRow icon={<MapPin className="size-5" strokeWidth={1.75} />} title={p.location} sub={c?.responseTime} />}
+            {p.location && (
+              <div data-ed-field="location">
+                <InfoRow icon={<MapPin className="size-5" strokeWidth={1.75} />} title={p.location} sub={c?.responseTime} />
+              </div>
+            )}
           </div>
         </header>
 
