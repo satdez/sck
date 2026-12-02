@@ -27,6 +27,8 @@ export interface UiPrefs {
   button: "flat" | "lip" | "pill";
   density: "comfortable" | "compact";
   motion: "full" | "reduced";
+  /** desktop: edit on the page itself (like phones) or in the side panel */
+  editing: "page" | "panel";
   nav: "tabs" | "rail";
   side: "left" | "right";
   width: "340" | "400" | "460";
@@ -51,6 +53,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   button: "lip",
   density: "comfortable",
   motion: "full",
+  editing: "page",
   nav: "tabs",
   side: "left",
   width: "400",
@@ -147,6 +150,7 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (!["lucide", "phosphor", "iconoir"].includes(out.icons as string)) out.icons = DEFAULT_PREFS.icons;
   if (!["thin", "light", "regular", "bold", "fill", "duotone"].includes(out.iconWeight as string)) out.iconWeight = DEFAULT_PREFS.iconWeight;
   if (out.art !== "on" && out.art !== "off") out.art = DEFAULT_PREFS.art;
+  if (out.editing !== "page" && out.editing !== "panel") out.editing = DEFAULT_PREFS.editing;
   return out as unknown as UiPrefs;
 }
 

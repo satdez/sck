@@ -48,7 +48,7 @@ export function SplitLayout({ portfolio }: { portfolio: Portfolio }) {
   return (
     // Phones: the two columns dissolve (display: contents) and each block takes an order, so the
     // name and the booking card come right after the cover instead of after the socials list.
-    <div className="mx-auto grid max-w-[1080px] gap-7 px-4 py-6 @3xl:grid-cols-[minmax(280px,340px)_1fr] @3xl:gap-14 @3xl:px-8 @3xl:py-14">
+    <div className="mx-auto grid max-w-[1080px] gap-7 px-4 pt-4 pb-6 @3xl:grid-cols-[minmax(280px,340px)_1fr] @3xl:gap-14 @3xl:px-8 @3xl:py-14">
       {/* ── left: the creator ── */}
       <aside className="contents @3xl:sticky @3xl:top-10 @3xl:flex @3xl:flex-col @3xl:gap-7 @3xl:self-start">
         <div data-ed-profile className="enter tile order-1 aspect-[4/3] w-full shadow-[0_24px_60px_-30px_rgb(0_0_0/0.45)] @3xl:aspect-square" style={{ ["--i" as string]: 0 }}>

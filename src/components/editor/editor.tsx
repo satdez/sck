@@ -28,6 +28,7 @@ import {
   useSyncExternalStore,
   useTransition,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import { toast } from "sonner";
 import { checkSlug, publish } from "@/app/actions";
@@ -287,8 +288,8 @@ export default function Editor() {
 
   const right = prefs.side === "right";
 
-  /* ───────── top bar (phones: one slim 44px row) ───────── */
-  const topBar = (
+  /* ───────── top bar (phones: one slim 44px row) · `tools`: the on-page editor's own buttons on desktop ───────── */
+  const topBar = (tools?: ReactNode) => (
     <header className="ed-top flex h-11 shrink-0 items-center gap-2 border-b border-ui-line bg-ui-panel px-2 sm:h-14 sm:gap-3 sm:px-3 lg:px-4">
       {/* back to the Creator Kit: the editor is one tool inside it (phones: the mark below does this) */}
       <Link
@@ -351,52 +352,40 @@ export default function Editor() {
           <span className="shrink-0 text-[16px] text-ui-muted sm:text-sm">
             .sck.bio
           </span>
-          <span
-            className="ml-2 hidden items-center sm:flex"
-            aria-live="polite"
-            title={slugHint}
-          >
-            {slugState.status === "checking" && (
-              <LoaderCircle className="size-4 animate-spin text-ui-muted" />
-            )}
+          {/* status while it matters (checking, taken); once the name is good, the spot becomes Copy link */}
+          <span className="ml-1.5 hidden items-center sm:flex" aria-live="polite" title={slugHint}>
+            {slugState.status === "checking" && <LoaderCircle className="mx-1 size-4 animate-spin text-ui-muted" />}
+            {slugState.status === "bad" && draft.slug && <CircleAlert className="mx-1 size-4 text-red-500" />}
             {slugState.status === "ok" && draft.slug && (
-              <CircleCheck className="size-4 text-green-600" />
-            )}
-            {slugState.status === "bad" && draft.slug && (
-              <CircleAlert className="size-4 text-red-500" />
+              <button
+                type="button"
+                onClick={onCopyLink}
+                aria-label="Copy link"
+                title={copied ? "Copied" : `Copy ${draft.slug}.sck.bio`}
+                className="ui-press -mr-1 grid size-7 place-items-center rounded-lg text-ui-muted hover:bg-ui-panel hover:text-ui-ink"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={copied ? "done" : "copy"}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.12 }}
+                    className="flex"
+                  >
+                    {copied ? <Check className="size-4 text-green-600" strokeWidth={2.25} /> : <Copy className="size-4" strokeWidth={1.75} />}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
             )}
           </span>
         </label>
-        {draft.slug && (
-          <button
-            type="button"
-            onClick={onCopyLink}
-            aria-label="Copy link"
-            title={copied ? "Copied" : `Copy ${draft.slug}.sck.bio`}
-            className="ui-press hidden size-9 shrink-0 items-center justify-center rounded-xl text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={copied ? "done" : "copy"}
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6 }}
-                transition={{ duration: 0.12 }}
-                className="flex"
-              >
-                {copied ? (
-                  <Check className="size-4 text-green-600" strokeWidth={2.25} />
-                ) : (
-                  <Copy className="size-4" strokeWidth={1.75} />
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-        )}
         <span className="hidden text-xs text-ui-muted xl:inline">
           {slugHint}
         </span>
       </div>
+
+      {tools && <div className="hidden items-center gap-1 lg:flex">{tools}</div>}
 
       <div className="hidden lg:block">
         <Segmented
@@ -451,9 +440,11 @@ export default function Editor() {
                   ? "Your live page is behind this draft. Publish to update it."
                   : "Open your live page"
               }
-              className="ui-press relative hidden h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink md:inline-flex"
+              aria-label="View live"
+              className="ui-press relative hidden h-9 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium whitespace-nowrap text-ui-muted hover:bg-ui-sunken hover:text-ui-ink md:inline-flex"
             >
-              <ExternalLink className="size-4" /> View live
+              {/* label only where there's room: on a laptop-width bar it would wrap */}
+              <ExternalLink className="size-4" /> <span className="hidden 2xl:inline">View live</span>
               {/* draft is ahead of what's live: say so, instead of silently opening old content */}
               {dirty && (
                 <span
@@ -481,7 +472,7 @@ export default function Editor() {
           onClick={() => setConfirming(true)}
           disabled={!canPublish}
           // ui-btn--primary: the theme's own primary button (Vault's NeoPOP edge, Glass's pill…), as in the app
-          className={`ui-cta ui-btn ui-btn--primary ui-press relative inline-flex h-8 shrink-0 items-center sm:h-9 gap-2 overflow-hidden rounded-lg sm:rounded-xl px-3 sm:px-4 text-[13px] sm:text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
+          className={`ui-cta ui-btn ui-btn--primary ui-press relative inline-flex h-8 shrink-0 items-center whitespace-nowrap sm:h-9 gap-2 overflow-hidden rounded-lg sm:rounded-xl px-3 sm:px-4 text-[13px] sm:text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
             !dirty && published ? "" : "disabled:opacity-45"
           }`}
         >
@@ -522,7 +513,7 @@ export default function Editor() {
       reducedMotion={prefs.motion === "reduced" ? "always" : "user"}
     >
       <div className="ed flex h-dvh flex-col" {...ui.rootProps}>
-        {desktop && topBar}
+        {desktop && prefs.editing !== "page" && topBar()}
 
         <PublishSheet
           open={confirming}
@@ -533,8 +524,8 @@ export default function Editor() {
           onConfirm={onPublish}
         />
 
-        {!desktop ? (
-          <MobileStudio draft={draft} setDraft={setDraft} header={topBar} />
+        {!desktop || prefs.editing === "page" ? (
+          <MobileStudio draft={draft} setDraft={setDraft} header={desktop ? topBar : topBar()} wide={desktop} frame={device} />
         ) : (
         <div
           className={`flex min-h-0 flex-1 ${right ? "flex-row-reverse" : ""}`}

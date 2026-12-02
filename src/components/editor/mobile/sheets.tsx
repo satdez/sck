@@ -25,7 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Reorder, useDragControls } from "motion/react";
-import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { toast } from "sonner";
 import { Drawer } from "vaul";
 import type { Portfolio, Profile, Section, SectionType } from "@/lib/types";
@@ -68,19 +68,28 @@ export function EdSheet({
   live?: boolean;
 }) {
   const kb = useKeyboard();
+  const wide = useWide();
+  // desktop: a panel docked on the right, the page stays live beside it (clicking another part swaps the panel)
+  const docked = wide;
+  const keepOpen = live || docked;
   return (
-    <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} repositionInputs={false} modal={!live}>
+    <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} repositionInputs={false} modal={!keepOpen} direction={docked ? "right" : "bottom"}>
       <Drawer.Portal>
-        {!live && <Drawer.Overlay className="fixed inset-0 z-50 bg-black/25" />}
+        {!keepOpen && <Drawer.Overlay className="fixed inset-0 z-50 bg-black/25" />}
         <Drawer.Content
           aria-describedby={undefined}
-          onPointerDownOutside={live ? (e) => e.preventDefault() : undefined}
-          onInteractOutside={live ? (e) => e.preventDefault() : undefined}
-          className="app ed-sheet fixed inset-x-0 z-50 mx-auto flex max-w-lg flex-col rounded-t-[26px] bg-ui-panel text-ui-ink shadow-[0_-16px_48px_-16px_rgb(0_0_0/0.4),0_0_0_1px_var(--ui-line)] outline-none"
-          style={{ bottom: kb.inset, maxHeight: kb.inset ? kb.height - 8 : max }}
+          onPointerDownOutside={keepOpen ? (e) => e.preventDefault() : undefined}
+          onInteractOutside={keepOpen ? (e) => e.preventDefault() : undefined}
+          className={
+            docked
+              ? // after:hidden: vaul pads the drawer's far side with an ::after filler; a floating panel would show it in its margin
+                "app ed-sheet fixed top-[68px] right-3 bottom-3 z-50 flex w-[380px] flex-col after:hidden! rounded-[22px] bg-ui-panel text-ui-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45),0_0_0_1px_var(--ui-line)] outline-none"
+              : "app ed-sheet fixed inset-x-0 z-50 mx-auto flex max-w-lg flex-col rounded-t-[26px] bg-ui-panel text-ui-ink shadow-[0_-16px_48px_-16px_rgb(0_0_0/0.4),0_0_0_1px_var(--ui-line)] outline-none"
+          }
+          style={docked ? undefined : { bottom: kb.inset, maxHeight: kb.inset ? kb.height - 8 : max }}
         >
-          <div className={`mx-auto h-1.5 w-9 shrink-0 rounded-full bg-ui-line ${live ? "mt-1.5" : "mt-2"}`} />
-          <div className={`flex items-center gap-3 px-5 ${live ? "pt-1 pb-1.5" : "pt-2.5 pb-3"}`}>
+          {!docked && <div className={`mx-auto h-1.5 w-9 shrink-0 rounded-full bg-ui-line ${live ? "mt-1.5" : "mt-2"}`} />}
+          <div className={`flex items-center gap-3 px-5 ${docked ? "pt-4 pb-3" : live ? "pt-1 pb-1.5" : "pt-2.5 pb-3"}`}>
             {Icon && (
               <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-ui-sunken">
                 <Icon className="size-[17px]" strokeWidth={1.9} />
@@ -91,7 +100,7 @@ export function EdSheet({
               {sub && <div className="mt-0.5 truncate text-xs text-ui-muted">{sub}</div>}
             </div>
             {head}
-            {live && (
+            {keepOpen && (
               <button type="button" aria-label="Close" onClick={onClose} className="ui-press grid size-8 place-items-center rounded-full bg-ui-sunken text-ui-muted">
                 <X className="size-3.5" />
               </button>
@@ -117,6 +126,15 @@ export function EdSheet({
     </Drawer.Root>
   );
 }
+
+const WIDE = "(min-width: 1024px)";
+const subscribeWide = (cb: () => void) => {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+/** Same breakpoint as the editor's desktop layout. */
+const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
 
 /* Sheets keep showing their last target while they animate closed. */
 function useSticky<T>(v: T | null): T | null {

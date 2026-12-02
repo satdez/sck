@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Eye, Layers, Monitor, Palette, Plus, Smartphone, Tablet } from "lucide-react";
+import { ArrowLeft, Eye, Layers, Monitor, Palette, PenLine, Plus, Smartphone, Tablet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   memo,
@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { EditContext, type EditApi } from "@/components/portfolio/edit-context";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
+import { resolveTheme } from "@/lib/themes";
 import type { Portfolio, SectionType } from "@/lib/types";
 import { applyText, newSection } from "./ops";
 import { AddSheet, BlocksSheet, ItemSheet, LocationSheet, PhotoSheet, ProfileSheet, ReachSheet, SectionSheet, TagsSheet, ThemeSheet, ToggleSheet, type ItemTarget } from "./sheets";
@@ -75,7 +76,22 @@ const DEVICES = [
   { id: "desktop", icon: Monitor, label: "Desktop" },
 ] as const;
 
-export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; setDraft: SetDraft; header: ReactNode }) {
+export function MobileStudio({
+  draft,
+  setDraft,
+  header,
+  wide = false,
+  frame = "mobile",
+}: {
+  draft: Portfolio;
+  setDraft: SetDraft;
+  /** phones: the bar itself · desktop: a function that places the page tools (Theme, Blocks, Add, Preview) in it */
+  header: ReactNode | ((tools: ReactNode) => ReactNode);
+  /** desktop: sheets dock on the right, the page makes room for them, hover shows what's editable */
+  wide?: boolean;
+  /** desktop only: edit the page at phone width (a centred column) or at full width */
+  frame?: "mobile" | "desktop";
+}) {
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [device, setDevice] = useState<Device>("phone");
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -208,11 +224,16 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
       return;
     }
     const t = e.target as HTMLElement;
-    if (t.closest("[data-edit]")) return; // the caret is already in it
-    if (wasTyping.current) {
-      // first tap outside the text just puts the keyboard away, like any notes app
-      wasTyping.current = false;
+    if (t.closest("[data-edit]")) {
+      // the caret is already in it · desktop: typing on the page, so the panel for something else steps aside
+      if (wide) setSheet(null);
       return;
+    }
+    if (wasTyping.current) {
+      wasTyping.current = false;
+      // phones: first tap outside the text just puts the keyboard away, like any notes app.
+      // desktop has no keyboard to dismiss, so the click goes straight to what was clicked.
+      if (!wide) return;
     }
     if (hint) dismissHint();
     const photo = t.closest<HTMLElement>("[data-ed-photo]")?.dataset.edPhoto as "avatar" | "banner" | undefined;
@@ -236,7 +257,10 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
     // Reach out and Share are for visitors: say so instead of doing nothing, and offer the way to try them
     if (t.closest("[data-ed-profile] button")) {
       toast("Visitors use this button. Try it in Preview.", { action: { label: "Preview", onClick: () => (setSheet(null), setMode("preview")) } });
+      return;
     }
+    // desktop: a click on empty page or canvas puts the open panel away
+    if (wide) setSheet(null);
   };
 
   /* ───── long-press a section: lift it, drag it, drop it ───── */
@@ -412,22 +436,62 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
       ? `[data-sec="${CSS.escape(sheet.t.sec)}"] [data-item="${sheet.t.i}"], [data-sec="${CSS.escape(sheet.t.sec)}"][data-item="${sheet.t.i}"]`
       : sheet?.k === "section"
         ? `[data-sec="${CSS.escape(sheet.sec)}"]`
-        : null;
+        : // the small profile parts too, so it's always clear what the open panel is editing
+          sheet?.k === "photo"
+          ? `[data-ed-photo="${sheet.which}"]`
+          : sheet?.k === "toggle"
+            ? `[data-ed-field="${sheet.which}"]`
+            : sheet?.k === "location" || sheet?.k === "tags" || sheet?.k === "reach"
+              ? `[data-ed-field="${sheet.k}"]`
+              : null;
 
   const editing = mode === "edit";
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col bg-ui-sunken">
       {/* selection + lifted styling for whatever is being edited right now */}
+      {/* desktop: the docked panel is non-modal, but the dialog underneath still sets pointer-events:none on <body>,
+          which swallowed every click on the page while a panel was open. The page must stay clickable beside it. */}
+      {wide && editing && sheet && <style>{`body{pointer-events:auto!important}`}</style>}
+      {/* desktop: hovering shows what a click will edit */}
+      {wide && (
+        <style>{`@media (hover:hover){.ed-live [data-item]:hover,.ed-live [data-ed-photo]:hover,.ed-live [data-ed-field]:hover,.ed-live [data-sec]>h2:hover{outline:1.5px dashed color-mix(in oklab,var(--p-ink) 35%,transparent);outline-offset:3px;border-radius:var(--p-radius);cursor:pointer}.ed-live [data-edit]:not([data-edit^="s:"]):hover{outline:1.5px dashed color-mix(in oklab,var(--p-ink) 35%,transparent);outline-offset:3px;border-radius:6px;cursor:text}.ed-live [data-edit]:focus{outline:1.5px solid color-mix(in oklab,var(--p-accent) 70%,transparent);outline-offset:3px;border-radius:6px}}`}</style>
+      )}
       {(selected || lift) && (
         <style>{`${selected ? `.ed-live ${selected.split(", ").join(", .ed-live ")}{outline:1.5px solid color-mix(in oklab,var(--p-accent) 55%,transparent);outline-offset:2px;border-radius:var(--p-radius)}` : ""}${
           lift ? `.ed-live [data-sec="${CSS.escape(lift.id)}"]{opacity:.3;transition:opacity .2s}` : ""
         }`}</style>
       )}
 
-      {/* edit: the editor's own top bar · preview: one slim bar, back + devices, so the page gets the screen */}
-      {editing ? (
-        header
+      {/* desktop: one top bar that carries the page tools, in edit and preview alike */}
+      {/* phones · edit: the editor's own top bar · preview: one slim bar, back + devices, so the page gets the screen */}
+      {wide && typeof header === "function" ? (
+        header(
+          <>
+            <TopTool icon={Palette} label="Theme" on={sheet?.k === "theme"} disabled={!editing} onClick={() => setSheet(sheet?.k === "theme" ? null : { k: "theme" })} />
+            <TopTool icon={Layers} label="Blocks" on={sheet?.k === "blocks"} disabled={!editing} onClick={() => setSheet(sheet?.k === "blocks" ? null : { k: "blocks" })} />
+            <button
+              type="button"
+              disabled={!editing}
+              onClick={() => setSheet(sheet?.k === "add" ? null : { k: "add" })}
+              className="ui-press ui-cta inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] leading-none font-semibold whitespace-nowrap disabled:opacity-40"
+            >
+              <Plus className="size-4" strokeWidth={2.4} /> Add block
+            </button>
+            <span className="mx-1 h-5 w-px bg-ui-line" aria-hidden />
+            <TopTool
+              icon={editing ? Eye : PenLine}
+              label={editing ? "Preview" : "Edit"}
+              on={!editing}
+              onClick={() => {
+                setSheet(null);
+                setMode(editing ? "preview" : "edit");
+              }}
+            />
+          </>,
+        )
+      ) : editing ? (
+        (header as ReactNode)
       ) : (
         <div className="flex h-10 shrink-0 items-center gap-1 border-b border-ui-line bg-ui-panel px-1.5">
           <button
@@ -459,11 +523,16 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
         </div>
       )}
 
-      {editing || device === "phone" ? (
+      {editing || wide || device === "phone" ? (
         <div
           ref={scroller}
           className={`no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain ${editing ? "ed-live" : "ed-mprev"}`}
-          style={{ paddingBottom: editing ? (kb.inset ? kb.inset + 16 : 96) : undefined }}
+          style={{
+            paddingBottom: editing ? (kb.inset ? kb.inset + 16 : 96) : undefined,
+            // desktop: the docked sheet takes the right edge; the page slides over so nothing hides under it
+            paddingRight: wide && editing && sheet ? 404 : undefined,
+            transition: wide ? "padding-right 260ms cubic-bezier(0.23,1,0.32,1)" : undefined,
+          }}
           onPointerDownCapture={editing ? onPointerDownCapture : undefined}
           onClickCapture={onClickCapture}
           onPointerDown={onPointerDown}
@@ -471,7 +540,17 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
         >
-          <Page draft={draft} api={editing ? api : null} />
+          {wide && frame === "mobile" ? (
+            <div
+              className="mx-auto my-6 w-[420px] max-w-full overflow-hidden shadow-[0_0_0_1px_var(--ui-line),0_30px_80px_-40px_rgb(0_0_0/0.5)]"
+              // concentric with the page's tiles: their radius plus the page's 16px inset
+              style={{ borderRadius: resolveTheme(draft.theme).radius + 16 }}
+            >
+              <Page draft={draft} api={editing ? api : null} />
+            </div>
+          ) : (
+            <Page draft={draft} api={editing ? api : null} />
+          )}
         </div>
       ) : (
         <ScaledPreview portfolio={draft} width={device === "tablet" ? 820 : 1280} />
@@ -511,14 +590,14 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
             className="fixed inset-x-0 z-30 mx-auto w-fit rounded-full bg-ui-ink px-4 py-2 text-[13px] font-medium text-ui-panel shadow-lg"
             style={{ bottom: "calc(max(1rem, env(safe-area-inset-bottom)) + 76px)" }}
           >
-            Tap anything to edit · hold a section to move it
+            {wide ? "Click anything to edit · hold a section to drag it" : "Tap anything to edit · hold a section to move it"}
           </motion.button>
         )}
       </AnimatePresence>
 
       {/* dock */}
       <AnimatePresence>
-        {editing && !typing && !lift && (
+        {editing && !wide && !typing && !lift && (
           <motion.nav
             key="dock"
             aria-label="Page tools"
@@ -574,6 +653,23 @@ export function MobileStudio({ draft, setDraft, header }: { draft: Portfolio; se
   );
 }
 
+function TopTool({ icon: Icon, label, onClick, on, disabled }: { icon: typeof Eye; label: string; onClick: () => void; on?: boolean; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={on}
+      className={`ui-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] leading-none font-semibold whitespace-nowrap text-ui-ink transition-[background-color,box-shadow] disabled:opacity-40 ${
+        on ? "bg-ui-sunken shadow-[inset_0_0_0_1.5px_var(--ui-ink)]" : "bg-ui-sunken hover:shadow-[inset_0_0_0_1px_var(--ui-line)]"
+      }`}
+    >
+      <Icon className="size-4" strokeWidth={1.9} />
+      {label}
+    </button>
+  );
+}
+
 function DockBtn({ icon: Icon, label, onClick, on }: { icon: typeof Eye; label: string; onClick: () => void; on?: boolean }) {
   return (
     <button
@@ -602,14 +698,14 @@ function ScaledPreview({ portfolio, width }: { portfolio: Portfolio; width: numb
     return () => ro.disconnect();
   }, []);
   const pad = 12;
-  const s = size.w ? (size.w - pad * 2) / width : 0;
+  const s = size.w ? Math.min(1, (size.w - pad * 2) / width) : 0;
   const h = size.h - pad * 2;
   return (
     <div ref={box} className="relative min-h-0 flex-1 overflow-hidden">
       {s > 0 && (
         <div
           className="absolute overflow-hidden rounded-[14px] bg-ui-panel shadow-[0_0_0_1px_var(--ui-line),0_20px_50px_-24px_rgb(0_0_0/0.4)]"
-          style={{ left: pad, top: pad, width: width * s, height: h }}
+          style={{ left: Math.max(pad, (size.w - width * s) / 2), top: pad, width: width * s, height: h }}
         >
           <div className="flex h-6 items-center gap-1 border-b border-ui-line px-2.5">
             <span className="size-1.5 rounded-full bg-ui-line" />

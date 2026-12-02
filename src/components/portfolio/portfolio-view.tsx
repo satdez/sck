@@ -46,7 +46,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
     >
       <LayoutContext.Provider value={ctx}>
         {layout === "bento" && (
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-6 @4xl:grid-cols-[minmax(300px,360px)_1fr] @4xl:gap-12 @4xl:px-8 @4xl:py-14">
+          <div className="mx-auto grid max-w-[1200px] gap-10 px-4 pt-4 pb-6 @4xl:grid-cols-[minmax(300px,360px)_1fr] @4xl:gap-12 @4xl:px-8 @4xl:py-14">
             <aside className="@4xl:sticky @4xl:top-14 @4xl:self-start">
               <ProfileBlock portfolio={portfolio} variant="side" />
             </aside>
@@ -68,7 +68,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
         {layout === "editorial" && <EditorialLayout portfolio={portfolio} />}
 
         {layout === "list" && (
-          <div className="mx-auto flex max-w-[560px] flex-col gap-8 px-4 py-6 @2xl:py-12">
+          <div className="mx-auto flex max-w-[560px] flex-col gap-8 px-4 pt-4 pb-6 @2xl:py-12">
             <ProfileBlock portfolio={portfolio} variant="center" />
             {sections.map((s, i) => (
               <section key={s.id} data-sec={s.id} id={sectionAnchor(s)} className="flex scroll-mt-6 flex-col gap-3">
@@ -82,7 +82,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
         )}
 
         {layout === "cards" && (
-          <div className="mx-auto flex max-w-[1080px] flex-col gap-8 px-4 py-6 @3xl:px-8 @3xl:py-12">
+          <div className="mx-auto flex max-w-[1080px] flex-col gap-8 px-4 pt-4 pb-6 @3xl:px-8 @3xl:py-12">
             <ProfileBlock portfolio={portfolio} variant="cover" />
             <div className="columns-1 gap-5 @3xl:columns-2">
               {sections.map((s, i) => (

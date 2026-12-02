@@ -202,7 +202,7 @@ export function EditorialLayout({ portfolio }: { portfolio: Portfolio }) {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-14 px-4 py-6 @3xl:gap-20 @3xl:px-10 @3xl:py-10">
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-14 px-4 pt-4 pb-6 @3xl:gap-20 @3xl:px-10 @3xl:py-10">
       <header data-ed-profile className="flex flex-col gap-6">
         {/* masthead */}
         <div className="enter flex items-center justify-between border-b border-line pb-3" style={{ ["--i" as string]: 0 }}>

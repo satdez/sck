@@ -273,6 +273,12 @@ export function PreferencesPanel({ api }: { api: UiPrefsApi }) {
       </Group>
 
       <Group title="Layout">
+        <Row label="Editing on desktop">
+          {seg("editing", [
+            { value: "page", label: "On the page" },
+            { value: "panel", label: "Side panel" },
+          ])}
+        </Row>
         <Row label="Navigation">
           {seg("nav", [
             { value: "tabs", label: "Tabs" },
