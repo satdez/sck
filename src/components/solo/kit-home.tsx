@@ -7,7 +7,11 @@ import { toast } from "sonner";
 import { inr } from "@/lib/solo/money";
 import { nextStep } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
+import { DebitHome } from "./debit-home";
+import { Obj3D } from "./debit-ui";
 import { KitTools } from "./kit-tools";
+import { ModeSwitch } from "./mode-switch";
+import { useSkin } from "./skins";
 import { SoloMark } from "../solo-logo";
 import { AppShell } from "./shell";
 import { BrandMark, Card, Chip } from "./ui";
@@ -16,7 +20,13 @@ import { BrandMark, Card, Chip } from "./ui";
 const BOLT =
   "M34.3935 10.6074C34.8683 9.812 33.8919 9.0402 33.2119 9.5723L14.7412 24.0351C14.1472 24.4701 14.3755 25.2848 14.9941 25.4473L23.1465 27.5889L16.6084 39.3828C16.131 40.1789 17.1096 40.9512 17.79 40.417L36.3027 25.9219C36.8085 25.5241 36.6461 24.7176 36.0078 24.5478L27.8652 22.3916L34.3935 10.6074Z";
 
+/** Debit lays Home out its own way (CRED's home); every other theme shares this one. */
 export function KitHome() {
+  const skin = useSkin();
+  return skin.id === "debit" ? <DebitHome /> : <KitHomeDefault />;
+}
+
+function KitHomeDefault() {
   const s = useSolo((x) => x);
   const router = useRouter();
   const first = s.creator.name.split(" ")[0];
@@ -35,7 +45,10 @@ export function KitHome() {
       <div className="flex flex-col gap-8">
         {/* the kit leads: Home is where you open your tools. Money lives on Payouts. */}
         <div className="enter flex flex-col gap-5" style={{ ["--i" as string]: 0 }}>
-          <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
+            <ModeSwitch />
+          </div>
           <KitTools />
         </div>
 
@@ -45,8 +58,11 @@ export function KitHome() {
             <Card className="overflow-hidden">
               {questions.length > 0 && (
                 <Link href="/kit/store" className="flex items-center gap-3 border-b border-ui-line px-4 py-3.5 transition-colors hover:bg-ui-sunken/60">
-                  <span className="grid size-10 place-items-center rounded-lg bg-ui-accent text-ui-accent-ink">
+                  <span className="ui-ico-flat grid size-10 place-items-center rounded-lg bg-ui-accent text-ui-accent-ink">
                     <Zap className="size-[18px]" />
+                  </span>
+                  <span className="ui-ico-3d debit-obj-well hidden !size-10">
+                    <Obj3D name="high-voltage" size={40} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-semibold">

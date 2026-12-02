@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Home, Inbox, Landmark, MessageCircleReply, PenLine, ShieldCheck, ShoppingBag, UserRound, Wallet, Briefcase } from "@/components/icons";
+import { Building2, Home, Inbox, Landmark, MessageCircleReply, PenLine, ShieldCheck, ShoppingBag, UserRound, Wallet } from "@/components/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -9,6 +9,8 @@ import { useSolo } from "@/lib/solo/store";
 import type { Role } from "@/lib/solo/types";
 import { SoloCoinWordmark } from "../solo-logo";
 import { ChromePrefs } from "./chrome";
+import { DebitTabs } from "./debit-tabs";
+import type { Obj } from "./debit-ui";
 import { RoleSwitch } from "./role-switch";
 import { useSkin, type NavLook, type Skin } from "./skins";
 import { BrandMark, CreatorMark, VerifiedBadge } from "./ui";
@@ -28,7 +30,6 @@ function useNav(role: Role): NavItem[] {
     return [
       { href: "/kit", label: "Home", icon: Home, anim: "hop" },
       { href: "/inbox", label: "Inbox", icon: Inbox, badge: unreadCreator, anim: "drop" },
-      { href: "/kit/deals", label: "Deals", icon: Briefcase, anim: "rock" },
       { href: "/kit/store", label: "Store", icon: ShoppingBag, badge: storeTodo, anim: "swing" },
       { href: "/kit/payouts", label: "Payouts", icon: Wallet, anim: "flip" },
       { href: "/kit/dm", label: "Automation", short: "DMs", icon: MessageCircleReply, desktopOnly: true },
@@ -120,6 +121,7 @@ function LiveDot({ color = "#22c55e", square }: { color?: string; square?: boole
  *  fluid   a Dynamic Island: a black capsule floating in the bar, round Edit
  *  glass   a frosted capsule with a lit top edge, squircle accent Edit
  *  invite  a quiet hairline chip with your avatar and the address, black Edit (Luma's event link)
+ *  debit   a capsule tinted from the palette hue, hairline edge, black round Edit
  */
 function MobileNotch({ skin }: { skin: Skin["id"] }) {
   const creator = useSolo((s) => s.creator);
@@ -145,6 +147,19 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
           <span className="notch-edit__face notch-mono grid size-full place-items-center bg-ui-ink text-ui-bg">
             <PenLine className="size-[18px]" />
           </span>
+        </Link>
+      </div>
+    );
+
+  if (skin === "debit")
+    return (
+      <div className="debit-live mx-3 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full pr-1 pl-3.5 md:hidden">
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+          <LiveDot />
+          <SlugTicker slug={creator.slug} className="text-[13.5px] font-semibold" domain="font-medium text-ui-muted" />
+        </Link>
+        <Link {...edit} className="ui-press grid size-8 shrink-0 place-items-center rounded-full bg-ui-ink text-ui-bg">
+          <PenLine className="size-4" />
         </Link>
       </div>
     );
@@ -255,6 +270,9 @@ function Identity({ role }: { role: Role }) {
     </span>
   );
 }
+
+/** Debit's tab icons: a 3D object per section */
+const DEBIT_OBJ: Record<string, Obj> = { "/kit": "house", "/inbox": "inbox-tray", "/kit/store": "shopping-bags", "/kit/payouts": "money-bag" };
 
 const isActive = (path: string, href: string) => (href === "/kit" || href === "/brand" ? path === href : path.startsWith(href));
 
@@ -485,7 +503,22 @@ export function SoloFrame({ children }: { children: ReactNode }) {
       {children}
 
       <RoleSwitch />
-      {/* Vault phones: Profile takes the Payouts tab; payouts live inside the profile page */}
+      {skin.id === "debit" && role === "creator" ? (
+        // Debit phones: the usual tabs, each icon a 3D object in brushed metal
+        <DebitTabs
+          tabs={nav
+            .filter((n) => !n.desktopOnly)
+            .map((n) => ({
+              href: n.href,
+              label: n.label,
+              obj: DEBIT_OBJ[n.href] ?? "house",
+              badge: n.badge,
+              anim: n.anim,
+              active: isActive(path, n.href),
+            }))}
+        />
+      ) : (
+      /* Vault phones: Profile takes the Payouts tab; payouts live inside the profile page */
       <BottomTabs
         nav={
           skin.id === "vault" && role === "creator"
@@ -494,6 +527,7 @@ export function SoloFrame({ children }: { children: ReactNode }) {
         }
         path={path}
       />
+      )}
     </div>
   );
 }

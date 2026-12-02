@@ -90,6 +90,44 @@ function VaultHero({ d }: { d: HeroData }) {
   );
 }
 
+/* ───────── Debit (CRED) ───────── */
+
+const grouped = (n: number) => n.toLocaleString("en-IN");
+
+/**
+ * Debit's money view on the landing's sky: the amount with a small hung ₹, then what's held in escrow and the
+ * payout account on navy pills over the cloud bank.
+ */
+function DebitHero({ d }: { d: HeroData }) {
+  return (
+    <section aria-label="Paid to you" className="dh-card relative isolate overflow-hidden rounded-[22px] text-white">
+      <span className="dh-light" aria-hidden />
+      <span className="dh-grain" aria-hidden />
+      <div className="relative px-6 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-7">
+        <p className="text-[13px] font-medium text-white">Paid to you</p>
+        <p className="mt-3 flex items-start gap-[0.08em] leading-[0.85]">
+          <span className="dh-rupee display">₹</span>
+          <span className="display text-[clamp(3rem,11vw,5.25rem)] tracking-[-0.035em]">
+            <CountUp value={d.paid} format={grouped} />
+          </span>
+        </p>
+
+        {/* over the cloud bank: solid navy pills, so they read on white cloud */}
+        <div className="mt-24 flex flex-wrap items-center gap-1.5 sm:mt-28 sm:gap-2">
+          <span className="dh-pill">
+            <Lock className="size-3.5 shrink-0" />
+            <span className="tabular-nums">{inr(d.escrow)}</span> in escrow
+          </span>
+          <span className="dh-pill min-w-0 sm:ml-auto">
+            <Landmark className="size-3.5 shrink-0" />
+            <span className="truncate">{d.payoutTo}</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ───────── Fluid (Family) ───────── */
 
 function FluidHero({ d }: { d: HeroData }) {
@@ -209,6 +247,7 @@ export function SkinHero({
   d: HeroData;
 }) {
   if (kind === "vault") return <VaultHero d={d} />;
+  if (kind === "debit") return <DebitHero d={d} />;
   if (kind === "focus") return <FluidHero d={d} />;
   if (kind === "quad") return <QuadHero d={d} />;
   return <InviteHero d={d} />;

@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHero } from "./page-hero";
+import { Obj3D, type Obj } from "./debit-ui";
 import {
   ArrowLeft,
   AtSign,
@@ -36,7 +37,7 @@ import { deleteDmRule, newDmRuleId, saveDmRule, setInstagramConnected, toggleDmR
 import type { DmRule, DmTrigger, IgPost, Offer, SoloState } from "@/lib/solo/types";
 import { AppShell } from "./shell";
 import { Field, fieldCls, Sheet } from "./sheet";
-import { BrandMark, Btn, Card, Chip, Empty, SectionTitle } from "./ui";
+import { BrandMark, Btn, Card, Chip, Collapse, Empty, SectionTitle } from "./ui";
 import { PlatformGlyph } from "./whatsapp-icon";
 
 /* ───────────── shared bits ───────────── */
@@ -161,6 +162,9 @@ function blankRule(): DmRule {
     stats: { sent: 0, tapped: 0, follows: 0, emails: 0, sales: 0, revenue: 0 },
   };
 }
+
+/** Debit's 3D object for each template */
+const TEMPLATE_OBJ: Record<string, Obj> = { "Send a link": "link", "Sell in the DM": "shopping-bags", "Grow followers": "bust-in-silhouette", "Brand deal code": "briefcase" };
 
 const TEMPLATES: {
   title: string;
@@ -436,8 +440,12 @@ function Overview({ onOpen }: { onOpen: (r: DmRule, fresh: boolean) => void }) {
                   onClick={() => onOpen(t.make(), true)}
                   className="ui-press flex flex-col gap-3 rounded-2xl border border-ui-line bg-ui-panel p-4 text-left hover:bg-ui-sunken"
                 >
-                  <span className="grid size-9 place-items-center rounded-xl bg-ui-sunken">
+                  <span className="ui-ico-flat grid size-9 place-items-center rounded-xl bg-ui-sunken">
                     <t.icon className="size-4" />
+                  </span>
+                  {/* Debit draws the same tile with a 3D object (CSS swaps the two) */}
+                  <span className="ui-ico-3d debit-obj-well hidden">
+                    <Obj3D name={TEMPLATE_OBJ[t.title] ?? "link"} size={30} />
                   </span>
                   <span className="block text-[14px] font-semibold">{t.title}</span>
                 </button>
@@ -507,7 +515,7 @@ function Totals({ earned, sales, sent, tapped, follows, emails }: { earned: numb
           <ChevronDown className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
-      {open && (
+      <Collapse open={open}>
         <div className="grid grid-cols-2 gap-px border-t border-ui-line bg-ui-line sm:grid-cols-4">
           {tiles.map((t) => (
             <div key={t.label} className="flex flex-col gap-0.5 bg-ui-panel px-4 py-3">
@@ -516,7 +524,7 @@ function Totals({ earned, sales, sent, tapped, follows, emails }: { earned: numb
             </div>
           ))}
         </div>
-      )}
+      </Collapse>
     </Card>
   );
 }
@@ -567,7 +575,7 @@ function RuleCard({ r, s, selected, onSelect, onEdit }: { r: DmRule; s: SoloStat
             <span className="truncate font-heading text-[15px] leading-tight font-semibold">{r.name || "Untitled"}</span>
             {!r.on && <Chip className="!px-1.5 !py-0 !text-[10.5px]">Paused</Chip>}
             {selected && (
-              <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[#96ff43] px-1.5 py-px text-[10.5px] font-bold text-black lg:inline-flex">
+              <span className="hidden shrink-0 items-center gap-1 rounded-full bg-ui-brand px-1.5 py-px text-[10.5px] font-bold text-[var(--ui-brand-ink,#000)] lg:inline-flex">
                 <span className="size-1.5 rounded-full bg-black" /> In preview
               </span>
             )}
@@ -1423,7 +1431,7 @@ function useScript(rule: DmRule): SimStep[] {
                 <button
                   type="button"
                   onClick={() => tap("Buy")}
-                  className={`h-8 w-full rounded-lg bg-black text-[12.5px] font-semibold text-white transition-shadow ${waiting ? "shadow-[0_0_0_3px_#96ff43]" : ""}`}
+                  className={`h-8 w-full rounded-lg bg-black text-[12.5px] font-semibold text-white transition-shadow ${waiting ? "shadow-[0_0_0_3px_var(--ui-brand)]" : ""}`}
                 >
                   Buy · {inr(o.price)}
                 </button>
@@ -1498,7 +1506,7 @@ function DmButton({ label, waiting, tap, inline }: { label: string; waiting: boo
     <button
       type="button"
       onClick={() => tap(label)}
-      className={`${inline ? "" : "mt-2"} grid h-8 w-full place-items-center rounded-lg bg-white/90 px-2 text-[12px] font-semibold text-black transition-shadow ${waiting ? "shadow-[0_0_0_3px_#96ff43]" : ""}`}
+      className={`${inline ? "" : "mt-2"} grid h-8 w-full place-items-center rounded-lg bg-white/90 px-2 text-[12px] font-semibold text-black transition-shadow ${waiting ? "shadow-[0_0_0_3px_var(--ui-brand)]" : ""}`}
     >
       <span className="truncate">{label}</span>
     </button>

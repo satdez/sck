@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { DealsScreen } from "@/components/solo/kit-pages";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Deals · Solo" };
-
+// The Deals page was removed (2026-12-02): every deal lives in its Inbox chat, so old links land there.
 export default function Page() {
-  return <DealsScreen />;
+  redirect("/inbox");
 }

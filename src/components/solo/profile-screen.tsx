@@ -76,7 +76,7 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
         <div className="flex flex-col items-center gap-3 pt-2 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
           {isBrand ? <BrandMark brand={brand} size={72} /> : <CreatorMark name={creator.name} src={creator.avatar} size={72} />}
           <div className="min-w-0">
-            <h1 className="ui-title flex items-center justify-center gap-1.5 font-heading text-[clamp(1.5rem,5vw,1.875rem)] leading-tight font-semibold tracking-tight sm:justify-start">
+            <h1 className="ui-title ui-name flex items-center justify-center gap-1.5 font-heading text-[clamp(1.5rem,5vw,1.875rem)] leading-tight font-semibold tracking-tight sm:justify-start">
               <span className="truncate">{isBrand ? brand.name : creator.name}</span>
             </h1>
             <p className="mt-0.5 truncate text-sm text-ui-muted">{isBrand ? `${brand.category} · ${brand.handle}` : `${creator.handle} · ${creator.niche}`}</p>

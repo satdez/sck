@@ -14,7 +14,7 @@ import { DEFAULT_PREFS, normalizePrefs, prefsFromSearch, type SkinId, type UiPre
 
 export type Frame = "bar" | "dock";
 export type NavLook = "pill" | "underline" | "plain";
-export type HomeHero = "today" | "vault" | "focus" | "quad" | "invite";
+export type HomeHero = "today" | "vault" | "debit" | "focus" | "quad" | "invite";
 
 export interface Skin {
   id: SkinId;
@@ -32,6 +32,7 @@ export interface Skin {
 const SANS_HEAD = "var(--f-gilroy), var(--f-inter), system-ui, sans-serif";
 /** Vault's display serif: LT Remark, in CRED's Cirka role (high-contrast serif over a geometric sans). */
 const REMARK = "var(--f-remark), var(--f-serif), Georgia, serif";
+const GILROY = "var(--f-gilroy), var(--f-inter), system-ui, sans-serif";
 
 export const SKINS: Skin[] = [
   // Solo's house style: calm neutrals, lime only on the one money/create action per region
@@ -59,6 +60,23 @@ export const SKINS: Skin[] = [
       any: { "--font-display": REMARK, "--font-heading": SANS_HEAD, "--ui-r": "2px", "--ui-r-s": "2px", "--ui-r-l": "3px" },
     },
     art: { bg: "#0a0a0a", panel: "#141414", ink: "#f4efe3", accent: "#f4efe3", line: "#2a2a2a" },
+  },
+  // CRED's craft on Solo's own screens: a white page, hairline cards, Gilroy with a serif for big headlines,
+  // 3D objects, dark cards lit from below, a black phone tab bar, and NeoPOP yellow on the one money action
+  {
+    id: "debit",
+    name: "Debit",
+    frame: "bar",
+    nav: "underline",
+    home: "debit",
+    prefs: { icons: "phosphor", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#0d0d0d", font: "gilroy", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    tokens: {
+      // NeoPOP's popWhite / popBlack ramps; muted is a step darker than CRED's #8A8A8A so small grey text holds 4.5:1
+      light: { "--ui-bg": "#ffffff", "--ui-panel": "#ffffff", "--ui-sunken": "#f5f5f6", "--ui-line": "#e8e8e8", "--ui-ink": "#0d0d0d", "--ui-muted": "#737373", "--ui-accent": "#0d0d0d", "--ui-accent-ink": "#ffffff" },
+      dark: { "--ui-bg": "#0d0d0d", "--ui-panel": "#161616", "--ui-sunken": "#1f1f1f", "--ui-line": "#2a2a2a", "--ui-ink": "#fbfbfb", "--ui-muted": "#8a8a8a", "--ui-accent": "#fbfbfb", "--ui-accent-ink": "#0d0d0d" },
+      any: { "--ui-font": GILROY, "--font-heading": GILROY, "--font-display": REMARK, "--ui-r": "14px", "--ui-r-s": "10px", "--ui-r-l": "18px" },
+    },
+    art: { bg: "#ffffff", panel: "#ffffff", ink: "#0d0d0d", accent: "#0d0d0d", line: "#e6e6e6" },
   },
   // after Family / Apple Wallet: soft and springy, a floating dock in thumb reach on every screen
   {
@@ -154,6 +172,15 @@ export const PALETTES: Record<SkinId, Palette[]> = {
     { id: "midnight", name: "Midnight", hue: { h: 265, c: 0.11, l: 0.76 }, tint: 0.014 },
     { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
   ],
+  // Debit: ink stays black; the hue is the NeoPOP button, its edge, the page pill and the coin.
+  // The default is NeoPOP's "mannna" yellow (#FFCB45) as a hue.
+  debit: [
+    { id: "sun", name: "Sun", hue: { h: 86, c: 0.16, l: 0.87 } },
+    { id: "solo", name: "Solo", hue: SOLO_GREEN },
+    { id: "pink", name: "Pink", hue: { h: 8, c: 0.19, l: 0.7 } },
+    { id: "violet", name: "Violet", hue: { h: 285, c: 0.2, l: 0.62 } },
+    { id: "orange", name: "Orange", hue: { h: 52, c: 0.18, l: 0.76 } },
+  ],
   fluid: [
     { id: "mono", name: "Mono" },
     { id: "blush", name: "Blush", hue: { h: 5, c: 0.17, l: 0.68 }, tint: 0.012 },
@@ -208,7 +235,20 @@ export function skinTokens(id: string, dark: boolean, palette?: string, base: To
   const p = paletteById(id, palette);
   const out: Tokens = { ...t?.any, ...(dark ? t?.dark : t?.light), ...p.tokens?.any, ...(dark ? p.tokens?.dark : p.tokens?.light) };
 
-  if (p.hue) {
+  if (p.hue && skin.id === "debit") {
+    // Debit keeps its black accent; the palette only drives the money colour (brand) and the coin
+    const { h, c, l } = p.hue;
+    const s = accentScale(p.hue, dark);
+    Object.assign(out, {
+      "--ui-brand": s.solid,
+      "--ui-brand-ink": readableInk(s.solid),
+      "--ui-brand-hi": oklchHex(Math.min(0.97, l + 0.06), c * 0.75, h),
+      "--ui-brand-edge": oklchHex(Math.max(0.32, l - 0.27), c * 0.8, h),
+      "--ui-brand-soft": dark ? oklchHex(0.24, c * 0.3, h) : oklchHex(0.975, c * 0.18, h),
+      "--ui-brand-line": dark ? oklchHex(0.42, c * 0.5, h) : oklchHex(0.86, c * 0.6, h),
+      ...(p.hue === SOLO_GREEN ? {} : coinStops(p.hue)),
+    });
+  } else if (p.hue) {
     const s = accentScale(p.hue, dark);
     if (p.tint) {
       const under = { ...base, ...out };
@@ -240,7 +280,8 @@ export function skinArt(s: Skin, palette?: string): Skin["art"] & { brand: strin
   const p = paletteById(s.id, palette);
   if (!p.hue && !p.tokens) return { ...s.art, brand: "#96ff43" };
   const base = { "--ui-bg": s.art.bg, "--ui-panel": s.art.panel, "--ui-ink": s.art.ink, "--ui-line": s.art.line };
-  const d: Tokens = { ...base, ...skinTokens(s.id, true, p.id, base) };
+  // Debit is a light theme at heart, so its drawing is the light version
+  const d: Tokens = { ...base, ...skinTokens(s.id, s.id !== "debit", p.id, base) };
   return { bg: d["--ui-bg"], panel: d["--ui-panel"], ink: d["--ui-ink"], line: d["--ui-line"], accent: d["--ui-accent"] ?? s.art.accent, brand: d["--ui-brand"] ?? "#96ff43" };
 }
 
@@ -258,6 +299,7 @@ function readPrefs(): UiPrefs {
 }
 const readSkin = (): SkinId => readPrefs().skin;
 const readArt = () => readPrefs().art === "on";
+const readObjects = () => readPrefs().objects;
 
 function subscribe(cb: () => void) {
   const onStorage = (e: StorageEvent) => e.key === KEY && cb();
@@ -272,6 +314,31 @@ function subscribe(cb: () => void) {
 export function useSkin(): Skin {
   const id = useSyncExternalStore(subscribe, readSkin, () => DEFAULT_PREFS.skin);
   return skinById(id);
+}
+
+/** Whether the app is showing dark right now (light / dark / system resolved). Light during SSR. */
+const readDark = () => {
+  const m = readPrefs().mode;
+  return m === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : m === "dark";
+};
+export function useDark(): boolean {
+  return useSyncExternalStore(subscribe, readDark, () => false);
+}
+
+/** Saves a new light/dark mode (keeping every other preference) and tells the app frame to repaint. */
+export function setUiMode(mode: UiPrefs["mode"]) {
+  try {
+    const stored = normalizePrefs(JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {});
+    localStorage.setItem(KEY, JSON.stringify({ ...stored, mode }));
+  } catch {
+    /* storage blocked */
+  }
+  window.dispatchEvent(new Event("sck-ui-prefs"));
+}
+
+/** The Debit theme's object set (Preferences › Objects). */
+export function useObjects(): UiPrefs["objects"] {
+  return useSyncExternalStore(subscribe, readObjects, () => DEFAULT_PREFS.objects);
 }
 
 /** Whether the art layer is on (Preferences › Art). Off during SSR, so art only ever appears after hydration. */

@@ -8,7 +8,7 @@ import { cancelDeal, fundDeal, lapseDeal, markLive, openDispute, rateDeal, revie
 import type { Deliverable, DraftComment, Thread } from "@/lib/solo/types";
 import { PlatformGlyph } from "./whatsapp-icon";
 import { Field, fieldCls, Sheet } from "./sheet";
-import { Btn, Chip } from "./ui";
+import { Btn, Chip, Collapse } from "./ui";
 
 export function Rail({ thread }: { thread: Thread }) {
   const at = railIndex(thread.stage);
@@ -22,7 +22,7 @@ export function Rail({ thread }: { thread: Thread }) {
           const done = i < at || paid;
           const now = i === at && !paid;
           return (
-            <li key={r.key} title={r.label} aria-current={now ? "step" : undefined} className={`h-1.5 min-w-0 flex-1 rounded-full transition-colors duration-300 ${done ? "bg-ui-ink" : now ? "bg-ui-accent shadow-[0_0_0_1px_rgb(0_0_0/0.15)]" : "bg-ui-line"}`}>
+            <li key={r.key} title={r.label} aria-current={now ? "step" : undefined} className={`h-1.5 min-w-0 flex-1 rounded-full transition-colors duration-300 ${done ? "bg-ui-ink" : now ? "rail-now bg-ui-accent shadow-[0_0_0_1px_rgb(0_0_0/0.15)]" : "bg-ui-line"}`}>
               <span className="sr-only">{r.label}</span>
             </li>
           );
@@ -103,9 +103,9 @@ export function DealPanel({ thread, viewer, names, action }: { thread: Thread; v
           <span className="font-heading text-2xl font-semibold tabular-nums">{inr(viewer === "creator" ? m.payout : m.brandPays)}</span>
         </div>
         <button type="button" aria-expanded={breakdown} onClick={() => setBreakdown(!breakdown)} className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-ui-muted hover:text-ui-ink">
-          Breakdown <ChevronDown className={`size-3.5 transition-transform ${breakdown ? "rotate-180" : ""}`} />
+          Breakdown <ChevronDown className={`size-3.5 transition-transform duration-200 ${breakdown ? "rotate-180" : ""}`} />
         </button>
-        {breakdown && (
+        <Collapse open={breakdown}>
         <div className="mt-2 flex flex-col gap-1 border-t border-ui-line pt-2 text-[12.5px] text-ui-muted">
           <div className="flex justify-between">
             <span>Deal value</span>
@@ -129,7 +129,7 @@ export function DealPanel({ thread, viewer, names, action }: { thread: Thread; v
             </div>
           )}
         </div>
-        )}
+        </Collapse>
       </div>
 
       {/* the stage action */}

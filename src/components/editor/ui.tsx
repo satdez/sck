@@ -156,7 +156,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" className="relative flex rounded-xl bg-ui-sunken p-1">
+    <div role="radiogroup" className="ui-seg relative flex rounded-xl bg-ui-sunken p-1">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -174,7 +174,7 @@ export function Segmented<T extends string>({
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 rounded-lg bg-ui-panel shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-line)]"
+                className="ui-seg-thumb absolute inset-0 rounded-lg bg-ui-panel shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-line)]"
                 transition={{ type: "spring", bounce: 0, duration: 0.3 }}
               />
             )}

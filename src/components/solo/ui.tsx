@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Tone } from "@/lib/solo/stages";
 import type { Brand } from "@/lib/solo/types";
@@ -90,7 +91,7 @@ const toneCls: Record<Tone, string> = {
 };
 
 export function Chip({ tone = "neutral", children, className = "" }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${toneCls[tone]} ${className}`}>{children}</span>;
+  return <span data-tone={tone} className={`ui-chip inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${toneCls[tone]} ${className}`}>{children}</span>;
 }
 
 /*
@@ -145,10 +146,36 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   );
 }
 
+/**
+ * A section that opens and closes (Breakdown, To do...). Height and opacity ease together on the editor's curve, and
+ * the content settles 6px into place; closing is a touch quicker. Instant with reduced motion (OS or Preferences).
+ */
+export function Collapse({ open, children, className = "" }: { open: boolean; children: ReactNode; className?: string }) {
+  const osReduce = useReducedMotion();
+  const reduce = osReduce || (typeof document !== "undefined" && document.documentElement.dataset.uiMotion === "reduced");
+  const ease = [0.23, 1, 0.32, 1] as const;
+  return (
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          initial={reduce ? false : { height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1, transition: { duration: reduce ? 0 : 0.28, ease } }}
+          exit={{ height: 0, opacity: 0, transition: { duration: reduce ? 0 : 0.2, ease } }}
+          className={`overflow-hidden ${className}`}
+        >
+          <motion.div initial={reduce ? false : { y: -6 }} animate={{ y: 0, transition: { duration: reduce ? 0 : 0.32, ease } }} exit={{ y: -6, transition: { duration: reduce ? 0 : 0.2, ease } }}>
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function Empty({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>
+      <span className="ui-empty-ico grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>
       <p className="font-semibold">{title}</p>
       <p className="max-w-[32ch] text-sm text-pretty text-ui-muted">{body}</p>
     </div>

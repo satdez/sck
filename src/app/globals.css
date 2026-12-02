@@ -896,12 +896,12 @@ button.tile:active {
 :is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico svg { width: 22px; height: 22px; stroke-width: 1.7; }
 :is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-glow[aria-current="page"] .tab-ico svg { stroke-width: 2.1; }
 
-:is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim="hop"]   { animation: tab-hop 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both; transform-origin: 50% 100%; }
-:is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim="drop"]  { animation: tab-drop 560ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-:is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim="rock"]  { animation: tab-rock 640ms ease-out both; transform-origin: 50% 90%; }
-:is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim="swing"] { animation: tab-swing 760ms ease-out both; transform-origin: 50% 0%; }
-:is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim="flip"]  { animation: tab-flip 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-:is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim="pop"]   { animation: tab-pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+:is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim="hop"]   { animation: tab-hop 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both; transform-origin: 50% 100%; }
+:is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim="drop"]  { animation: tab-drop 560ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+:is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim="rock"]  { animation: tab-rock 640ms ease-out both; transform-origin: 50% 90%; }
+:is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim="swing"] { animation: tab-swing 760ms ease-out both; transform-origin: 50% 0%; }
+:is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim="flip"]  { animation: tab-flip 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+:is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim="pop"]   { animation: tab-pop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
 @keyframes tab-hop {
   0% { transform: translateY(0) scale(1, 1); }
@@ -942,7 +942,7 @@ button.tile:active {
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-ico[data-anim] { animation: none; }
+  :is([data-ui-skin="vault"], [data-ui-skin="studio"], [data-ui-skin="debit"]) .tab-ico[data-anim] { animation: none; }
   :is([data-ui-skin="vault"], [data-ui-skin="studio"]) .tab-glow::before { transition: none; }
 }
 
@@ -1245,6 +1245,13 @@ html[data-ui-motion="reduced"] :is(.burst-spin, .burst-breathe) { animation: non
    the line colour (the tail's hairline), ::after is the fill on top, which also covers the ring where the tail
    joins, so bubble and tail read as one outline with no seam. Mine has no ring, so no hairline layer. */
 .msg { position: relative; border-radius: 18px; --tw: 16px; }
+/* how far each theme's tail sticks out sideways (tw x 0.75; invite's flag is its full width; vault's wedge drops below) */
+:root { --msg-over: 12px; }
+:root[data-ui-skin="fluid"] { --msg-over: 14px; }
+:root[data-ui-skin="invite"] { --msg-over: 10px; }
+:root:is([data-ui-skin="vault"], [data-ui-skin="debit"]) { --msg-over: 0px; }
+.msg-row--mine { padding-right: var(--msg-over); }
+.msg-row--them { padding-left: var(--msg-over); }
 .msg--them { box-shadow: 0 0 0 1px var(--ui-line); }
 .msg::before, .msg::after { content: ""; position: absolute; pointer-events: none; }
 .msg::after { background: inherit; }
@@ -1276,6 +1283,13 @@ html[data-ui-motion="reduced"] :is(.burst-spin, .burst-breathe) { animation: non
   -webkit-mask: var(--tail-line) 0 0 / 100% 100% no-repeat;
   mask: var(--tail-line) 0 0 / 100% 100% no-repeat;
 }
+
+/* ── debit: no tail; a calm rounded bubble whose sender-side bottom corner tightens to point at the sender ── */
+[data-ui-skin="debit"] .msg { border-radius: 20px; padding: 9px 15px; }
+[data-ui-skin="debit"] .msg--mine { border-bottom-right-radius: 6px; }
+[data-ui-skin="debit"] .msg--them { border-bottom-left-radius: 6px; }
+[data-ui-skin="debit"] .msg::before,
+[data-ui-skin="debit"] .msg::after { display: none; }
 
 [data-ui-skin="fluid"] .msg { border-radius: 22px; --tw: 19px; }
 [data-ui-skin="fluid"] .msg--mine { border-bottom-right-radius: 0; }
@@ -1769,3 +1783,267 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
   30% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
   100% { transform: translateY(var(--drift)) rotate(var(--r1)) scale(1); opacity: 1; }
 }
+
+/* ───────────────── Debit: CRED's craft, Solo's content ─────────────────
+   Screens keep Solo's own structure and words; what's borrowed is the material: a white page, hairline cards with a
+   whisper of shadow, Gilroy with a serif (LT Remark) for big headlines only, 3D objects, dark cards lit from below,
+   a black tab bar under a page with rounded bottom corners, and NeoPOP yellow (a lit face on a solid edge, no blur)
+   on the one money action per region. Ink stays black; the palette hue (skins.ts) drives --ui-brand* and the coin. */
+
+/* type */
+[data-ui-skin="debit"] :is(h1, .display):not(.portfolio *, .lp *) {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+}
+[data-ui-skin="debit"] .ui-title { font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -0.015em; }
+[data-ui-skin="debit"] .ui-eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.18em; color: var(--ui-muted); }
+
+/* the wordmark: black letters on white (white on black), the o a gold coin from the palette's hue */
+:root[data-ui-skin="debit"] .solo-wm {
+  --coin-face-0: inherit; --coin-face-1: inherit; --coin-face-2: inherit;
+  --coin-rim-0: inherit; --coin-rim-1: inherit; --coin-rim-2: inherit; --coin-rim-3: inherit; --coin-rim-4: inherit;
+}
+:root[data-ui-skin="debit"][data-ui-dark="true"] .solo-wm { --ui-brand: #fbfbfb; }
+
+/* surfaces */
+.debit-card { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 16px; }
+[data-ui-skin="debit"] :is(.ui-card, .debit-card) { box-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 10px 24px -20px rgb(0 0 0 / 0.22); }
+[data-ui-skin="debit"][data-ui-dark="true"] :is(.ui-card, .debit-card) { box-shadow: none; }
+[data-ui-skin="debit"] .skin-bar { background: color-mix(in oklab, var(--ui-bg) 88%, transparent) !important; }
+.debit-tile { transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  [data-ui-skin="debit"] .debit-tile:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 28px -18px rgb(0 0 0 / 0.28); }
+}
+.debit-tile:active { transform: scale(0.98); }
+/* a 3D object sits in a soft well: a pale disc with a faint inner edge */
+.debit-obj-well {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+/* no tile behind the object: it stands on its own and fills the slot (sets like Candy bring their own disc) */
+.debit-obj-well .debit-obj {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.14));
+  transition: transform 260ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .debit-obj-well .debit-obj { transform: translateY(-2px) rotate(-4deg); }
+}
+
+/* buttons: NeoPOP elevated for the money action; black for solid; a hairline ghost */
+[data-ui-skin="debit"] .ui-btn { border-radius: 6px !important; }
+[data-ui-skin="debit"] .ui-btn--ghost { box-shadow: inset 0 0 0 1.5px var(--ui-line); }
+:root[data-ui-skin="debit"] :is(.ui-cta, .ui-btn--primary),
+.debit-pop {
+  --edge: var(--ui-brand-edge, #b38e30);
+  background: linear-gradient(180deg, var(--ui-brand-hi, #ffdb7d), var(--ui-brand, #ffcb45) 60%) !important;
+  color: var(--ui-brand-ink, #0d0d0d) !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 2px 0 0 var(--edge), 2px 4px 0 var(--edge), 0 4px 0 var(--edge) !important;
+  transition: transform 110ms ease-out, box-shadow 110ms ease-out, filter 150ms ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui-skin="debit"] :is(.ui-cta, .ui-btn--primary):hover,
+  .debit-pop:hover { filter: brightness(1.04); }
+}
+:root[data-ui-skin="debit"] :is(.ui-cta, .ui-btn--primary):not(:disabled):active,
+.debit-pop:active {
+  transform: translate(2px, 4px) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 var(--edge) !important;
+}
+
+/* small tags ("Pro") */
+.debit-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #0d0d0d;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+[data-ui-dark="true"] .debit-tag { background: #fbfbfb; color: #0d0d0d; }
+
+/* coming soon: capsules with a 3D object, a tint from the object's colour fading in from the left */
+.debit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  /* the object (26px) sits 9px from the left, the same as its gap above and below */
+  padding: 0 18px 0 9px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-ink);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--tint) 75%, var(--ui-panel)), var(--ui-panel) 60%);
+  box-shadow: inset 0 0 0 1.5px #e2e2e4, inset 0 -2px 0 rgb(0 0 0 / 0.035), 0 1px 2px rgb(0 0 0 / 0.04);
+}
+[data-ui-dark="true"] .debit-chip {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--tint) 14%, var(--ui-panel)), var(--ui-panel) 60%);
+  box-shadow: inset 0 0 0 1.5px var(--ui-line);
+}
+
+/* dark cards: near-black with a tinted light rising from the bottom; a 3D object tucked in the corner */
+.debit-dark { background: #121212; color: #fff; isolation: isolate; box-shadow: 0 18px 36px -24px rgb(0 0 0 / 0.55); }
+.debit-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 30%, var(--tint) 100%);
+  pointer-events: none;
+}
+.debit-dark--gold { --tint: color-mix(in oklab, var(--ui-brand, #ffcb45) 24%, #121212); }
+.debit-dark--teal { --tint: oklch(0.34 0.075 232); }
+[data-ui-dark="true"] .debit-dark { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+.debit-corner-obj { filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.5)); transition: transform 400ms cubic-bezier(0.3, 0.7, 0.4, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .debit-dark:hover .debit-corner-obj { transform: translateY(-3px) rotate(-4deg); }
+}
+
+/* Debit money card (money-heroes DebitHero): the landing's sky (night sky in dark mode), drifting very slowly,
+   a navy wash at the top so the white figure reads (about 7:1 at the text), and the cloud bank along the bottom
+   where the legend sits on solid navy pills */
+.dh-card {
+  background: #2c6fb0;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 28px 56px -28px rgb(12 40 80 / 0.55);
+}
+:root[data-ui-dark="true"] .dh-card { background: #0d1a30; }
+.dh-light {
+  position: absolute;
+  inset: -4% -6%;
+  z-index: -2;
+  pointer-events: none;
+  background: url(/landing/sky.webp) 50% 100% / cover no-repeat;
+  animation: dh-drift 48s ease-in-out infinite alternate;
+}
+:root[data-ui-dark="true"] .dh-light { background-image: url(/landing/sky-night.webp); }
+@keyframes dh-drift { to { transform: translate3d(-4%, 0, 0) scale(1.04); } }
+.dh-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(8 34 72 / 0.5) 0%, rgb(8 34 72 / 0.22) 48%, transparent 66%);
+}
+:root[data-ui-dark="true"] .dh-grain { background: linear-gradient(180deg, rgb(2 8 20 / 0.35), transparent 60%); }
+.dh-pill {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px;
+  background: #0f2d52; color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  box-shadow: 0 6px 16px -8px rgb(8 30 60 / 0.6);
+}
+:root[data-ui-dark="true"] .dh-pill { background: #0a1426; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+@media (prefers-reduced-motion: reduce) { .dh-light { animation: none; } }
+[data-ui-motion="reduced"] .dh-light { animation: none; }
+/* the ₹ hangs at cap height, smaller, like a currency mark on a statement */
+.dh-rupee { font-size: clamp(1.4rem, 4.6vw, 2.25rem); line-height: 1; margin-top: 0.18em; color: #fff; }
+/* the phone page pill: tinted from the palette hue, hairline edge */
+.debit-live { background: var(--ui-brand-soft); box-shadow: inset 0 0 0 1.5px var(--ui-brand-line); color: var(--ui-ink); }
+
+/* phones: a black tab bar. The page ends in rounded corners over it; icons are 3D objects in brushed metal. */
+:root[data-ui-skin="debit"] { --tabs-h: 64px; }
+.debit-tabs { background: #000; }
+/* only the two corners are drawn (black outside a 22px quarter-circle), so scrolling content runs right down to the
+   bar with no band or cut above it */
+.debit-tabs::before,
+.debit-tabs::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.debit-tabs::before { left: 0; background: radial-gradient(circle at 100% 0, transparent 21.5px, #000 22px); }
+.debit-tabs::after { right: 0; background: radial-gradient(circle at 0 0, transparent 21.5px, #000 22px); }
+.debit-tab { color: #8a8a8a; transition: color 250ms ease; }
+.debit-tab[aria-current="page"] { color: #fff; }
+.debit-tab::before {
+  content: "";
+  position: absolute;
+  inset: 4px 10%;
+  background: radial-gradient(50% 50% at 50% 38%, rgb(255 255 255 / 0.13), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.debit-tab[aria-current="page"]::before { opacity: 1; }
+.debit-metal { filter: grayscale(1) brightness(0.62) contrast(1.2); transition: filter 250ms ease; }
+.debit-tab[aria-current="page"] .debit-metal { filter: grayscale(1) brightness(1.12) contrast(1.12) drop-shadow(0 0 8px rgb(255 255 255 / 0.22)); }
+.debit-tab:active .tab-ico { transform: scale(0.86); transition: transform 90ms ease; }
+@media (max-width: 767px) {
+  [data-ui-skin="debit"] main.max-w-6xl { padding-bottom: calc(var(--tabs-h) + 56px); }
+}
+
+/* ── Debit across every tab (Inbox, Deals, Store, Payouts, DMs): the shared pieces in Home's materials ── */
+
+/* status chips become small tracked tags with tones that hold contrast in both modes */
+[data-ui-skin="debit"] .ui-chip {
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-ui-skin="debit"] .ui-chip[data-tone="neutral"] { background: transparent; color: var(--ui-muted); box-shadow: inset 0 0 0 1px var(--ui-line); }
+[data-ui-skin="debit"] .ui-chip[data-tone="accent"] { background: var(--ui-ink); color: var(--ui-bg); }
+[data-ui-skin="debit"] .ui-chip[data-tone="good"] { background: #e3f6ea; color: #136c37; }
+[data-ui-skin="debit"] .ui-chip[data-tone="warn"] { background: var(--ui-brand-soft); color: color-mix(in oklab, var(--ui-brand-edge) 75%, #000); box-shadow: inset 0 0 0 1px var(--ui-brand-line); }
+[data-ui-skin="debit"] .ui-chip[data-tone="bad"] { background: #fde6e3; color: #b42318; }
+[data-ui-skin="debit"][data-ui-dark="true"] .ui-chip[data-tone="good"] { background: #10301d; color: #6fe09b; }
+[data-ui-skin="debit"][data-ui-dark="true"] .ui-chip[data-tone="warn"] { color: var(--ui-brand); }
+[data-ui-skin="debit"][data-ui-dark="true"] .ui-chip[data-tone="bad"] { background: #3a1410; color: #ff9b8f; }
+
+/* buttons: all square-cornered like Home's NeoPOP button; the solid one is elevated on a solid edge too */
+[data-ui-skin="debit"] .ui-btn { border-radius: 4px !important; }
+:root[data-ui-skin="debit"] .ui-btn--solid {
+  --edge: #5c5c5c;
+  box-shadow: 2px 0 0 var(--edge), 2px 3px 0 var(--edge), 0 3px 0 var(--edge);
+  transition: transform 110ms ease-out, box-shadow 110ms ease-out, opacity 150ms ease !important;
+}
+:root[data-ui-skin="debit"][data-ui-dark="true"] .ui-btn--solid { --edge: #8a8a8a; }
+:root[data-ui-skin="debit"] .ui-btn--solid:not(:disabled):active { transform: translate(2px, 3px) !important; box-shadow: none; }
+:root[data-ui-skin="debit"] .ui-btn--solid:disabled { box-shadow: none; }
+
+/* deal progress: the current step is the palette colour, as on Home */
+[data-ui-skin="debit"] .rail-now { background: var(--ui-brand) !important; box-shadow: inset 0 0 0 1px var(--ui-brand-edge) !important; }
+
+/* icon wells: the soft well Home's tool tiles use, for empty states; Debit swaps flat icons for 3D where it has them */
+[data-ui-skin="debit"] .ui-empty-ico { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(180deg, #f7f7f8, #efeff1); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04); color: var(--ui-ink); }
+[data-ui-skin="debit"][data-ui-dark="true"] .ui-empty-ico { background: linear-gradient(180deg, #222, #1a1a1a); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05); }
+/* 3D objects in place of line icons: Debit always, any other theme when Preferences turns them on.
+   Each spot renders both (.ui-ico-flat + .ui-ico-3d) and this picks one. */
+:is([data-ui-skin="debit"], [data-ui-objects="on"]) .ui-ico-flat { display: none; }
+:is([data-ui-skin="debit"], [data-ui-objects="on"]) .ui-ico-3d { display: grid; }
+:is([data-ui-skin="debit"], [data-ui-objects="on"]) .ui-ico-3d-inline { display: inline-block; }
+
+/* tabs: no box after a tap; a soft ring only for keyboard focus */
+.debit-tab:focus { outline: none; }
+.debit-tab:focus-visible { outline: 2px solid rgb(255 255 255 / 0.7); outline-offset: -6px; border-radius: 12px; }
+
+/* Debit: the secondary button is NeoPOP too: a hairline face on a solid edge in the line colour, so it pairs with
+   the yellow one beside it (same height, same press) */
+:root[data-ui-skin="debit"] .ui-btn--ghost {
+  --edge: color-mix(in oklab, var(--ui-line) 70%, var(--ui-ink));
+  background: var(--ui-panel);
+  box-shadow: inset 0 0 0 1.5px var(--ui-line), 2px 0 0 var(--edge), 2px 4px 0 var(--edge), 0 4px 0 var(--edge);
+  transition: transform 110ms ease-out, box-shadow 110ms ease-out !important;
+}
+:root[data-ui-skin="debit"] .ui-btn--ghost:not(:disabled):active { transform: translate(2px, 4px) !important; box-shadow: inset 0 0 0 1.5px var(--ui-line); }
+:root[data-ui-skin="debit"][data-ui-dark="true"] .ui-btn--ghost { --edge: #3a3a3a; }
+/* segmented toggles: squared to match the buttons; corners nest (outer 8 − 4px padding = inner 4) */
+[data-ui-skin="debit"] .ui-seg { border-radius: 8px !important; }
+[data-ui-skin="debit"] .ui-seg-thumb { border-radius: 4px !important; }

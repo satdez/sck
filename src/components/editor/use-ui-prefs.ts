@@ -15,7 +15,7 @@ import { skinTokens } from "../solo/skins";
 
 const KEY = "sck.ui.v1";
 const FONT_MIGRATED = "sck.ui.font-inter";
-const VAULT_MIGRATED = "sck.ui.skin-vault";
+const DEBIT_MIGRATED = "sck.ui.skin-debit";
 
 function subscribeDark(cb: () => void) {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -42,15 +42,15 @@ export function loadUiPrefs(): UiPrefs {
   } catch {
     /* storage blocked */
   }
-  // One-time migration: Vault became the default theme. Everyone who saved another theme moves to it once
-  // (with Vault's own palette); picking a theme in Preferences afterwards sticks.
+  // One-time migration: Debit, with Lucide icons and Brand spot objects, became the default. Everyone who saved
+  // something else moves to it once (with Debit's own palette); picking in Preferences afterwards sticks.
   try {
-    if (!localStorage.getItem(VAULT_MIGRATED)) {
-      if (stored && stored.skin !== "vault") {
-        stored = { ...stored, skin: "vault", palette: "" };
+    if (!localStorage.getItem(DEBIT_MIGRATED)) {
+      if (stored) {
+        stored = { ...stored, skin: "debit", palette: "", icons: "lucide", objects: "brandspot" };
         localStorage.setItem(KEY, JSON.stringify(stored));
       }
-      localStorage.setItem(VAULT_MIGRATED, "1");
+      localStorage.setItem(DEBIT_MIGRATED, "1");
     }
   } catch {
     /* storage blocked */
@@ -127,6 +127,7 @@ export function useUiPrefs() {
       "data-ui-motion": prefs.motion,
       "data-ui-canvas": prefs.canvas,
       "data-ui-corner": prefs.corner,
+      "data-ui-objects": prefs.skin === "debit" || prefs.objIcons === "on" ? "on" : "off",
     };
   }, [prefs, dark]);
 

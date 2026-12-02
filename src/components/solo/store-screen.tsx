@@ -13,7 +13,7 @@ import { OfferArt } from "./offer-art";
 import { AppShell } from "./shell";
 import { ShopDesigner } from "./shop-designer";
 import { Field, fieldCls, Sheet } from "./sheet";
-import { Btn, Card, Chip, Empty, Person, SectionTitle } from "./ui";
+import { Btn, Card, Chip, Collapse, Empty, Person, SectionTitle } from "./ui";
 
 const KIND: Record<OfferKind, { label: string; plural: string; emoji: string; hint: string }> = {
   product: { label: "Digital product", plural: "Products", emoji: "📦", hint: "PDF, presets, templates. Buyers get an instant download." },
@@ -79,7 +79,7 @@ export function StoreScreen() {
               href={`/${s.creator.slug}/shop`}
               aria-label="View shop"
               title="View shop"
-              className="ui-press inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ui-panel text-sm font-semibold shadow-[inset_0_0_0_1px_var(--ui-line)] sm:w-auto sm:px-4"
+              className="ui-press ui-btn ui-btn--ghost inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ui-panel text-sm font-semibold shadow-[inset_0_0_0_1px_var(--ui-line)] sm:w-auto sm:px-4"
             >
               <span className="hidden sm:inline">View shop</span> <ArrowUpRight className="size-4" />
             </Link>
@@ -118,7 +118,8 @@ export function StoreScreen() {
                 To do <span className="font-normal tracking-normal">· {todo.length}</span>
                 <ChevronDown className={`size-3.5 transition-transform duration-200 ${todoOpen ? "" : "-rotate-90"}`} />
               </button>
-              {!todoOpen ? null : todo.length === 0 ? (
+              <Collapse open={todoOpen}>
+              {todo.length === 0 ? (
                 <Card>
                   <Empty icon={<MessageCircleQuestion className="size-5" />} title="You're all caught up" body="Paid questions and booked calls show up here with their deadline." />
                 </Card>
@@ -127,6 +128,7 @@ export function StoreScreen() {
                   {todo.map(({ o, due }) => (o.kind === "pdm" ? <QuestionRow key={o.id} o={o} due={due} net={fanNet(o, s.creator.plan)} /> : <CallRow key={o.id} o={o} title={offerOf(o)?.title} net={fanNet(o, s.creator.plan)} />))}
                 </Card>
               )}
+              </Collapse>
             </section>
 
             {/* 2. what you sell */}
@@ -193,7 +195,7 @@ function Earnings({ gross, net, orders, plan, byKind }: { gross: number; net: nu
           <ChevronDown className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
-      {open && (
+      <Collapse open={open}>
         <div className="grid grid-cols-2 gap-px border-t border-ui-line bg-ui-line sm:grid-cols-4">
           {(Object.keys(KIND) as OfferKind[]).map((k) => (
             <div key={k} className="flex flex-col gap-0.5 bg-ui-panel px-4 py-3">
@@ -207,7 +209,7 @@ function Earnings({ gross, net, orders, plan, byKind }: { gross: number; net: nu
             After Solo&apos;s {plan === "pro" ? "5%" : "10%"} fee (5% on tips). Questions count once answered.
           </p>
         </div>
-      )}
+      </Collapse>
     </Card>
   );
 }

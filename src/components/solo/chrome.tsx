@@ -5,7 +5,7 @@ import { toneById, toneTokens, UI_FONTS } from "../editor/prefs";
 import { loadUiPrefs } from "../editor/use-ui-prefs";
 import { skinTokens } from "./skins";
 
-const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner", "data-ui-art"] as const;
+const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner", "data-ui-art", "data-ui-objects"] as const;
 
 /**
  * Applies the editor's chrome preferences (tone, corners, font, button style, density,
@@ -82,6 +82,8 @@ export function ChromePrefs() {
       root.setAttribute("data-ui-canvas", p.canvas);
       root.setAttribute("data-ui-corner", p.corner);
       root.setAttribute("data-ui-art", p.art);
+      // 3D objects instead of line icons: Debit always, other themes when picked in Preferences
+      root.setAttribute("data-ui-objects", p.skin === "debit" || p.objIcons === "on" ? "on" : "off");
     };
 
     apply();

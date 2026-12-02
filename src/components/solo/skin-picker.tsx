@@ -8,7 +8,7 @@ import { skinArt, SKINS, skinTokens, type Skin } from "./skins";
 /** A small drawing of each theme's layout: where navigation lives and the kind of surfaces it uses. */
 function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
   const a = skinArt(s, palette);
-  const radius = s.id === "vault" ? 1 : s.id === "fluid" || s.id === "glass" ? 8 : s.id === "invite" ? 6 : 4;
+  const radius = s.id === "vault" ? 1 : s.id === "fluid" || s.id === "glass" ? 8 : s.id === "invite" || s.id === "debit" ? 6 : 4;
   const bar = (w: string, o = 0.18) => <span className="block h-1.5 rounded-full" style={{ width: w, background: a.ink, opacity: o }} />;
   const card = (rows: [string, number][]) => (
     <span
@@ -72,6 +72,15 @@ function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
           <span className="h-2" />
         )}
         {body}
+        {/* Debit: a black tab bar under a page with rounded bottom corners */}
+        {s.id === "debit" && (
+          <span className="relative mt-auto flex h-4 shrink-0 items-center justify-around bg-black px-2">
+            <span className="absolute inset-x-0 -top-2 h-2 rounded-b-[8px]" style={{ background: a.bg }} />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="size-1.5 rounded-[2px] bg-white" style={{ opacity: i ? 0.3 : 0.9 }} />
+            ))}
+          </span>
+        )}
         {s.frame === "dock" && (
           <span className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-[3px]" style={{ background: a.panel, boxShadow: "0 3px 8px -2px rgb(0 0 0/.25)" }}>
             <span className="block h-2.5 w-7 rounded-full" style={{ background: a.ink }} />

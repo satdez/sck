@@ -9,7 +9,7 @@ import { readableInk } from "@/lib/themes";
 export type UiMode = "light" | "dark" | "system";
 
 /** App themes for the Solo app: each one is a whole look (tokens, type, frame layout, home). See solo/skins.ts. */
-export const SKIN_IDS = ["studio", "vault", "fluid", "glass", "invite"] as const;
+export const SKIN_IDS = ["studio", "vault", "debit", "fluid", "glass", "invite"] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 export interface UiPrefs {
@@ -35,13 +35,17 @@ export interface UiPrefs {
   canvas: "dots" | "grid" | "plain";
   frame: "device" | "minimal";
   device: "mobile" | "desktop";
+  /** 3D objects in place of line icons: a generated set (public/icons/<set>). Debit always draws them */
+  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot";
+  /** every theme but Debit: line icons (off) or the chosen object set (on) */
+  objIcons: "on" | "off";
   /** the art layer (components/solo/art): shader ribbons, spectrum, fluted glass, prism, burst, contours */
   art: "on" | "off";
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
-  // Vault (CRED-style) is the app's default look; use-ui-prefs moves earlier saves onto it once
-  skin: "vault",
+  // Debit is the app's default look (with Lucide icons and Brand spot objects); use-ui-prefs moves earlier saves onto it once
+  skin: "debit",
   palette: "",
   icons: "lucide",
   iconWeight: "regular",
@@ -61,6 +65,8 @@ export const DEFAULT_PREFS: UiPrefs = {
   frame: "device",
   device: "mobile",
   art: "on",
+  objects: "brandspot",
+  objIcons: "off",
 };
 
 /* ───────── tones ───────── */
@@ -150,6 +156,8 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (!["lucide", "phosphor", "iconoir"].includes(out.icons as string)) out.icons = DEFAULT_PREFS.icons;
   if (!["thin", "light", "regular", "bold", "fill", "duotone"].includes(out.iconWeight as string)) out.iconWeight = DEFAULT_PREFS.iconWeight;
   if (out.art !== "on" && out.art !== "off") out.art = DEFAULT_PREFS.art;
+  if (out.objIcons !== "on" && out.objIcons !== "off") out.objIcons = DEFAULT_PREFS.objIcons;
+  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
   if (out.editing !== "page" && out.editing !== "panel") out.editing = DEFAULT_PREFS.editing;
   return out as unknown as UiPrefs;
 }

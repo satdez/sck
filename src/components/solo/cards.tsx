@@ -178,7 +178,7 @@ export function MessageItem({
     case "text":
       body = (
         // .msg draws the bubble and its pointer per theme (globals.css); not rounded-2xl, which the app resets to all-equal corners
-        <div className={`msg max-w-[min(78%,420px)] px-3.5 py-2.5 text-[14.5px] leading-snug text-pretty ${mine ? "msg--mine bg-ui-ink text-ui-bg" : "msg--them bg-ui-panel"}`}>
+        <div className={`msg max-w-[min(78%,420px)] px-3.5 py-2 text-[14.5px] leading-[1.4] text-pretty ${mine ? "msg--mine bg-ui-ink text-ui-bg" : "msg--them bg-ui-panel"}`}>
           {m.text}
           {m.auto && <span className={`mt-1 block text-[11px] font-semibold ${mine ? "text-ui-bg/60" : "text-ui-muted"}`}>Auto-reply</span>}
         </div>
@@ -248,9 +248,10 @@ export function MessageItem({
   }
 
   return (
-    <div className={`flex flex-col gap-1 ${align}`}>
+    // text rows are inset by the theme's tail overhang (--msg-over), so a tail's tip lines up with the page gutter
+    <div className={`flex flex-col gap-1 ${align} ${m.kind === "text" ? (mine ? "msg-row--mine" : "msg-row--them") : ""}`}>
       {body}
-      {m.kind !== "system" && <span className="px-1 text-[10.5px] text-ui-muted">{fmtWhen(m.at)}</span>}
+      {m.kind !== "system" && <span className="px-1.5 text-[10.5px] text-ui-muted tabular-nums">{fmtWhen(m.at)}</span>}
     </div>
   );
 }

@@ -1,0 +1,30 @@
+{
+  "$comment": "Icon names per generated sheet, in reading order (row by row, left to right). slice.mjs names cutouts from this. Keep in sync with prompts.md.",
+  "styles": {
+    "flat": { "label": "Flat duotone", "bg": "#FFFFFF" },
+    "gloss": { "label": "Soft gloss 3D", "bg": "#FFFFFF" },
+    "clay": { "label": "Clay 3D", "bg": "#FFFFFF" },
+    "neon": { "label": "Lime glass 3D (dark)", "bg": "#141519" },
+    "jade": { "label": "Jade 3D", "bg": "#1E1F22" },
+    "spot": { "label": "Indigo spot", "bg": "#141414" },
+    "candy": { "label": "Candy gloss", "bg": "#FFFFFF" },
+    "pop": { "label": "Pop flat", "bg": "#111111" },
+    "lime": { "label": "Lime 3D (Solo green)", "bg": "#1E1F22" },
+    "brand3d": { "label": "Brand 3D (logo lime, white, gold)", "bg": "#1E1F22" },
+    "brandspot": { "label": "Brand spot (logo lime, white, gold)", "bg": "#141414" }
+  },
+  "sheets": {
+    "a": [
+      "home", "inbox", "deals", "store",
+      "payouts", "profile", "bio-page", "dm-automation",
+      "digital-product", "paid-call", "priority-dm", "tips",
+      "analytics", "media-kit", "calendar", "caption"
+    ],
+    "b": [
+      "escrow", "coins", "cash", "invoice",
+      "brief", "contract", "verified", "review",
+      "live", "deadline", "dispute", "approved",
+      "pro", "bell", "link", "launch"
+    ]
+  }
+}

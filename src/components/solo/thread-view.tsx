@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUp, ArrowUpRight, Ban, BellOff, BellRing, Briefcase, FilePlus2, PanelRightClose, PanelRightOpen, ShieldAlert, Smartphone, UploadCloud } from "lucide-react";
+import { ArrowLeft, ArrowUp, Ban, BellOff, BellRing, Briefcase, FilePlus2, PanelRightClose, PanelRightOpen, ShieldAlert, Smartphone, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -191,7 +191,7 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
 
         {/* messages */}
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="mx-auto flex max-w-2xl flex-col gap-3 px-3 py-5 sm:px-5">
+          <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 py-5 sm:px-5">
             {thread.messages.map((m) => (
               <MessageItem key={m.id} m={m} thread={thread} viewer={viewer} names={names} briefActions={briefActions} />
             ))}
@@ -326,14 +326,6 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
             thread={thread}
             viewer={viewer}
             names={names}
-            action={
-              viewer === "creator" &&
-              thread.briefs.length > 0 && (
-                <Link href="/kit/deals" aria-label="View in Deals" title="View in Deals" className="ui-press grid size-7 shrink-0 place-items-center rounded-lg text-ui-muted hover:bg-ui-sunken hover:text-ui-ink">
-                  <ArrowUpRight className="size-4" />
-                </Link>
-              )
-            }
           />
         </aside>
       )}

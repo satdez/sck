@@ -1,101 +1,16 @@
 "use client";
 
 import { Download, Lock, Wallet } from "@/components/icons";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { agreedBrief, dealMoney, fanNet, fmtDay, inr, latestBrief, settled } from "@/lib/solo/money";
-import { RAIL, railIndex, STAGE_LABEL, STAGE_TONE } from "@/lib/solo/stages";
-import { openThread, useSolo } from "@/lib/solo/store";
+import { agreedBrief, dealMoney, fanNet, fmtDay, inr, settled } from "@/lib/solo/money";
+import { STAGE_LABEL } from "@/lib/solo/stages";
+import { useSolo } from "@/lib/solo/store";
 import type { Stage } from "@/lib/solo/types";
 import { PageHero } from "./page-hero";
 import { SkinHero } from "./money-heroes";
 import { useSkin } from "./skins";
 import { AppShell } from "./shell";
-import { BrandMark, Btn, Card, Chip, Empty, SectionTitle } from "./ui";
-
-
-/* ───────────── deal tracker ───────────── */
-
-const GROUPS: { label: string; stages: Stage[] }[] = [
-  { label: "Negotiating", stages: ["brief", "agreed"] },
-  { label: "In progress", stages: ["production", "review", "approved", "live", "dispute"] },
-  { label: "Done", stages: ["paid", "declined", "cancelled"] },
-];
-
-export function DealsScreen() {
-  const s = useSolo((x) => x);
-  const router = useRouter();
-  const deals = s.threads.filter((t) => t.briefs.length > 0);
-
-  return (
-    <AppShell role="creator">
-      <div className="flex flex-col gap-8">
-        <PageHero title="Deals" />
-        {deals.length === 0 && <Empty icon={<Wallet className="size-5" />} title="No deals yet" body="Deals start when a brand sends a brief in chat." />}
-        {GROUPS.map((g) => {
-          const rows = deals.filter((t) => g.stages.includes(t.stage));
-          if (!rows.length) return null;
-          return (
-            <section key={g.label} className="flex flex-col gap-3">
-              <SectionTitle>
-                {g.label} <span className="font-normal text-ui-muted">· {rows.length}</span>
-              </SectionTitle>
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-                {rows.map((t) => {
-                  const b = s.brands.find((x) => x.id === t.brandId)!;
-                  const brief = agreedBrief(t) ?? latestBrief(t)!;
-                  const m = dealMoney(brief.budget, s.creator.plan);
-                  const at = railIndex(t.stage);
-                  const unread = t.unread.creator;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        openThread("creator", t.id);
-                        router.push("/inbox");
-                      }}
-                      className="ui-press flex min-w-0 flex-col gap-4 rounded-2xl bg-ui-panel p-4 text-left shadow-[0_0_0_1px_var(--ui-line)] hover:shadow-[0_0_0_1px_var(--ui-line),0_12px_30px_-18px_rgb(0_0_0/0.3)]"
-                    >
-                      <div className="flex items-center gap-3">
-                        <BrandMark brand={b} size={40} />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-heading text-[15px] font-semibold">{brief.title}</p>
-                          <p className="truncate text-[12.5px] text-ui-muted">
-                            {b.name} · {brief.items.map((i) => i.kind).join(", ")}
-                          </p>
-                        </div>
-                        <Chip tone={STAGE_TONE[t.stage]}>{STAGE_LABEL[t.stage]}</Chip>
-                      </div>
-                      <div className="flex gap-1">
-                        {RAIL.map((r, i) => (
-                          <span key={r.key} className={`h-1 flex-1 rounded-full ${i < at || t.stage === "paid" ? "bg-ui-ink" : i === at ? "bg-ui-accent shadow-[0_0_0_1px_rgb(0_0_0/0.15)]" : "bg-ui-line"}`} />
-                        ))}
-                      </div>
-                      <div className="flex items-end justify-between gap-3 text-[12.5px]">
-                        {unread > 0 ? (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-ui-ink">
-                            <span className="size-2 rounded-full bg-ui-accent shadow-[0_0_0_1px_rgb(0_0_0/0.2)]" />
-                            {unread === 1 ? "New message" : `${unread} new messages`} from {b.name}
-                          </span>
-                        ) : (
-                          <span className="text-ui-muted">
-                            {t.stage === "paid" && t.paidAt ? `Paid ${fmtDay(t.paidAt)}` : `Drafts ${fmtDay(brief.draftDue)} · Live ${fmtDay(brief.liveDate)}`}
-                          </span>
-                        )}
-                        <span className="font-heading text-[17px] font-semibold tabular-nums">{inr(m.payout)}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </AppShell>
-  );
-}
+import { BrandMark, Btn, Card, Empty, SectionTitle } from "./ui";
 
 /* ───────────── payouts ───────────── */
 
