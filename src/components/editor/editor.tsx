@@ -37,10 +37,12 @@ import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";
 import { SAMPLE } from "@/lib/sample";
 import { resolveTheme } from "@/lib/themes";
 import type { Portfolio } from "@/lib/types";
+import { confetti } from "./confetti";
 import { ContentPanel } from "./content-panel";
 import { DesignPanel } from "./design-panel";
 import { IPhoneFrame } from "./iphone-frame";
 import { MobileStudio } from "./mobile/studio";
+import { PublishSheet } from "./publish-sheet";
 import { Segmented } from "./ui";
 import { useHistory } from "./use-history";
 import { useUiPrefs } from "./use-ui-prefs";
@@ -235,6 +237,7 @@ export default function Editor() {
   const canPublish =
     !!draft.slug && slugState.status === "ok" && dirty && !publishing;
 
+  const [confirming, setConfirming] = useState(false);
   const onPublish = () =>
     startPublish(async () => {
       const r = await publish(draft, ownerSlug);
@@ -244,6 +247,12 @@ export default function Editor() {
       }
       const next = { ...draft, slug: r.slug, publishedAt: r.publishedAt };
       history.replace(next); // stamping the publish isn't an edit to undo
+      setConfirming(false);
+      if (prefs.motion !== "reduced") {
+        // the page's own colours, so the celebration matches what just went live
+        const { palette } = resolveTheme(next.theme);
+        confetti([palette.accent, palette.ink, palette.bg2, "#ffffff"]);
+      }
       setPublished(next);
       writeLS(PUBLISHED_KEY, next);
       toast.success("Published", {
@@ -411,7 +420,7 @@ export default function Editor() {
       </div>
 
       <div className="flex items-center gap-1.5">
-        <div className="flex items-center">
+        <div className="mr-1 flex items-center border-r border-ui-line pr-1.5 sm:mr-2 sm:pr-2">
           {(
             [
               { icon: Undo2, label: "Undo", keys: "Ctrl+Z", on: canUndo, run: undo },
@@ -469,7 +478,7 @@ export default function Editor() {
         )}
         <button
           type="button"
-          onClick={onPublish}
+          onClick={() => setConfirming(true)}
           disabled={!canPublish}
           // ui-btn--primary: the theme's own primary button (Vault's NeoPOP edge, Glass's pill…), as in the app
           className={`ui-cta ui-btn ui-btn--primary ui-press relative inline-flex h-8 shrink-0 items-center sm:h-9 gap-2 overflow-hidden rounded-lg sm:rounded-xl px-3 sm:px-4 text-[13px] sm:text-sm font-semibold disabled:cursor-not-allowed disabled:active:scale-100 ${
@@ -514,6 +523,15 @@ export default function Editor() {
     >
       <div className="ed flex h-dvh flex-col" {...ui.rootProps}>
         {desktop && topBar}
+
+        <PublishSheet
+          open={confirming}
+          onOpenChange={(o) => !publishing && setConfirming(o)}
+          live={published}
+          draft={draft}
+          publishing={publishing}
+          onConfirm={onPublish}
+        />
 
         {!desktop ? (
           <MobileStudio draft={draft} setDraft={setDraft} header={topBar} />
