@@ -52,6 +52,7 @@ next-env.d.ts
 
 # Gemini source sheets and loose references (kept locally, too big for the repo)
 /scripts/icons/in/
+/scripts/hero/in/
 /public/Gemini_Generated_Image_*.png
 /public/Screenshot *.png
 /public/Instagram.jpg

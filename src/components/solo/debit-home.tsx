@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { ArrowUpRight, ChevronRight } from "@/components/icons";
-import { fanNet, fmtSlot, inr, settled } from "@/lib/solo/money";
+import { fanNet, inr, settled } from "@/lib/solo/money";
 import { nextStep } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
 import { Obj3D, Pop, type Obj } from "./debit-ui";
 import { ModeSwitch } from "./mode-switch";
 import { AppShell } from "./shell";
+import { useObjects } from "./skins";
 import { BrandMark, Chip } from "./ui";
 
 /**
@@ -21,15 +22,13 @@ import { BrandMark, Chip } from "./ui";
 export function DebitHome() {
   const s = useSolo((x) => x);
   const router = useRouter();
+  const objects = useObjects();
   const first = s.creator.name.split(" ")[0];
 
   const dmSent = s.dmRules.reduce((n, r) => n + r.sent, 0);
   const sold = (k: string) =>
     s.orders.filter((o) => o.kind === k && settled(o));
   const questions = s.orders.filter((o) => o.status === "awaiting");
-  const call = s.orders
-    .filter((o) => o.status === "booked")
-    .sort((a, b) => (a.slot ?? "").localeCompare(b.slot ?? ""))[0];
   const tips = sold("tip");
   const todo = s.threads
     .map((t) => ({
@@ -54,19 +53,6 @@ export function DebitHome() {
     alert?: boolean;
   }[] = [
     {
-      name: "sck.bio page",
-      obj: "globe-with-meridians",
-      href: "/editor",
-      meta: (
-        // let a long address break before the domain, never inside it
-        <>
-          {s.creator.slug}
-          <wbr />
-          .sck.bio
-        </>
-      ),
-    },
-    {
       name: "DM automation",
       obj: "robot",
       href: "/kit/dm",
@@ -77,14 +63,6 @@ export function DebitHome() {
       obj: "package",
       href: "/kit/store",
       meta: `${sold("product").length} sales`,
-    },
-    {
-      name: "Paid calls",
-      obj: "telephone-receiver",
-      href: "/kit/store",
-      meta: call
-        ? fmtSlot(call.slot!).split(",").slice(0, 2).join(",")
-        : "None booked",
     },
     {
       name: "Priority DM",
@@ -117,15 +95,55 @@ export function DebitHome() {
           className="enter flex flex-col gap-6"
           style={{ ["--i" as string]: 0 }}
         >
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="ui-title font-heading leading-tight">
-              Your Creator Kit
-            </h1>
-            <ModeSwitch />
-          </div>
+          {/* the hero layer: title and the sck.bio page on their own background, bleeding to the screen edges on phones */}
+          <section className="debit-hero -mx-4 -mt-6 flex flex-col gap-5 rounded-b-[32px] px-4 pt-6 pb-4 sm:mx-0 sm:mt-0 sm:rounded-[32px] sm:p-4 sm:pt-5">
+            <div className="flex items-center justify-between gap-4 sm:px-1">
+              <h1 className="ui-title font-heading leading-tight">
+                Your Creator Kit
+              </h1>
+              <ModeSwitch />
+            </div>
 
-          {/* the kit: one tile per tool, its live status underneath */}
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <Link
+              href="/editor"
+              className="debit-dark debit-bio debit-tile group relative mt-6 flex h-full min-h-[176px] flex-col rounded-[16px] p-5 pr-[44%] sm:p-6 sm:pr-[44%]"
+            >
+              {/* a hero illustration drawn for each object set (public/hero-bio, cut by scripts/hero/cut.mjs):
+                  bigger than a tile icon, and it rises out of the card's top edge */}
+              {/* sits on the card's bottom edge, clipped to its rounded bottom corners, open at the top */}
+              <span aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 overflow-hidden rounded-b-[16px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/hero-bio/${objects}.webp`}
+                  alt=""
+                  draggable={false}
+                  className="debit-bio-art absolute right-2 bottom-0 h-full max-w-[46%] object-contain object-right-bottom select-none sm:right-4"
+                />
+              </span>
+              <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-white/60">
+                <span className="relative flex size-2">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e] opacity-60 [animation-duration:2.4s]" />
+                  <span className="relative size-2 rounded-full bg-[#22c55e]" />
+                </span>
+                Live
+              </span>
+              <span className="mt-auto pt-8 text-[22px] leading-tight font-semibold sm:text-[26px]">
+                sck.bio page
+              </span>
+              <span className="mt-1 text-[14px] leading-snug break-words text-white/60">
+                {/* let a long address break before the domain, never inside it */}
+                <span className="font-semibold text-white">{s.creator.slug}</span>
+                <wbr />
+                .sck.bio
+              </span>
+              <span className="mt-4 inline-flex h-9 items-center gap-1.5 self-start rounded-full bg-white px-4 text-[13px] font-semibold text-black transition-transform duration-200 group-hover:translate-x-0.5">
+                Edit page <ChevronRight className="size-4" />
+              </span>
+            </Link>
+          </section>
+
+          {/* the other four tools, each with its live status underneath */}
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {tools.map((t) => (
               <li key={t.name} className="min-w-0">
                 <Link

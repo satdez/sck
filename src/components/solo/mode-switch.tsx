@@ -13,7 +13,7 @@ export function ModeSwitch() {
     { d: true, label: "Dark", Icon: Moon },
   ];
   return (
-    <div role="radiogroup" aria-label="Appearance" className="ui-seg relative flex shrink-0 rounded-xl bg-ui-sunken p-1">
+    <div role="radiogroup" aria-label="Appearance" className="ui-seg relative flex h-7 shrink-0 items-center rounded-full bg-ui-sunken p-0.5">
       {opts.map(({ d, label, Icon }) => {
         const on = dark === d;
         return (
@@ -29,16 +29,16 @@ export function ModeSwitch() {
               haptic("pick");
               setUiMode(d ? "dark" : "light");
             }}
-            className={`relative grid size-9 place-items-center rounded-lg transition-colors duration-150 ${on ? "text-ui-ink" : "text-ui-muted hover:text-ui-ink"}`}
+            className={`relative grid h-6 w-7 place-items-center rounded-full transition-colors duration-150 ${on ? "text-ui-ink" : "text-ui-muted hover:text-ui-ink"}`}
           >
             {on && (
               <motion.span
                 layoutId="mode-thumb"
-                className="ui-seg-thumb absolute inset-0 rounded-lg bg-ui-panel shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-line)]"
+                className="ui-seg-thumb absolute inset-0 rounded-full bg-ui-panel shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-line)]"
                 transition={{ type: "spring", bounce: 0, duration: 0.3 }}
               />
             )}
-            <Icon className="relative size-[18px]" />
+            <Icon className="relative size-3.5" />
           </button>
         );
       })}
