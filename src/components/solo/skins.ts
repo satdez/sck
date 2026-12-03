@@ -12,9 +12,9 @@ import { accentScale, oklchHex, tintNeutral, type Hue } from "@/lib/scale";
 import { readableInk } from "@/lib/themes";
 import { DEFAULT_PREFS, normalizePrefs, prefsFromSearch, type SkinId, type UiPrefs } from "../editor/prefs";
 
-export type Frame = "bar" | "dock";
+export type Frame = "bar" | "dock" | "float";
 export type NavLook = "pill" | "underline" | "plain";
-export type HomeHero = "today" | "vault" | "debit" | "focus" | "quad" | "invite";
+export type HomeHero = "today" | "vault" | "debit" | "focus" | "quad" | "invite" | "spring";
 
 export interface Skin {
   id: SkinId;
@@ -33,6 +33,13 @@ const SANS_HEAD = "var(--f-gilroy), var(--f-inter), system-ui, sans-serif";
 /** Vault's display serif: LT Remark, in CRED's Cirka role (high-contrast serif over a geometric sans). */
 const REMARK = "var(--f-remark), var(--f-serif), Georgia, serif";
 const GILROY = "var(--f-gilroy), var(--f-inter), system-ui, sans-serif";
+/** SF Pro on Apple devices (never shipped as a web font: it isn't licensed for that), Inter everywhere else */
+const SYSTEM = "-apple-system, BlinkMacSystemFont, var(--f-inter), system-ui, sans-serif";
+const BRICOLAGE = "var(--f-bricolage), var(--f-dmsans), system-ui, sans-serif";
+const DMSANS = "var(--f-dmsans), var(--f-inter), system-ui, sans-serif";
+
+/** Themes built on Spring's frame and motion (floating tab bar, springs, inset sheets); Spring's CSS covers them all. */
+export const SPRINGY = new Set<string>(["spring", "butter"]);
 
 export const SKINS: Skin[] = [
   // Solo's house style: calm neutrals, lime only on the one money/create action per region
@@ -131,6 +138,48 @@ export const SKINS: Skin[] = [
     },
     art: { bg: "#131517", panel: "#1c1e20", ink: "#ffffff", accent: "#ffffff", line: "#2c2e31" },
   },
+  // after iOS: motion first. Apple's springs (lib/spring.ts) on every move, a floating glass tab bar that minimizes on
+  // scroll, large titles that hand off to the header, inset sheets that resize as their content changes, grouped
+  // white cards on system grey, one tint colour. The system font where there is one (SF on Apple devices), Inter elsewhere.
+  {
+    id: "spring",
+    name: "Spring",
+    frame: "float",
+    nav: "pill",
+    home: "spring",
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#007aff", font: "system", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "glass" },
+    tokens: {
+      // iOS system colours: grouped background, secondary grouped, fills, opaque separator, label, secondary label
+      light: { "--ui-bg": "#f2f2f7", "--ui-panel": "#ffffff", "--ui-sunken": "#ebebf0", "--ui-line": "#e0e0e5", "--ui-ink": "#000000", "--ui-muted": "#86868b" },
+      dark: { "--ui-bg": "#000000", "--ui-panel": "#1c1c1e", "--ui-sunken": "#2c2c2e", "--ui-line": "#38383a", "--ui-ink": "#ffffff", "--ui-muted": "#98989f" },
+      any: {
+        "--ui-font": SYSTEM,
+        "--font-heading": SYSTEM,
+        "--font-display": SYSTEM,
+        // grouped sections are 26pt in iOS 26; controls are capsules
+        "--ui-r": "14px",
+        "--ui-r-s": "10px",
+        "--ui-r-l": "26px",
+      },
+    },
+    art: { bg: "#f2f2f7", panel: "#ffffff", ink: "#000000", accent: "#007aff", line: "#e0e0e5" },
+  },
+  // warm and happy: Spring's frame and springs on cream pages, a honey accent, chunky Bricolage headings over DM Sans,
+  // soft warm shadows instead of hairlines, and its own clay object set (Butter) in butter yellow and leaf green
+  {
+    id: "butter",
+    name: "Butter",
+    frame: "float",
+    nav: "pill",
+    home: "spring",
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#f5b83d", font: "dmsans", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "butter" },
+    tokens: {
+      light: { "--ui-bg": "#fbf6ec", "--ui-panel": "#fffdf8", "--ui-sunken": "#f4ecdc", "--ui-line": "#ece2cf", "--ui-ink": "#2b2416", "--ui-muted": "#857a66" },
+      dark: { "--ui-bg": "#16130e", "--ui-panel": "#221e16", "--ui-sunken": "#2c271d", "--ui-line": "#3a3427", "--ui-ink": "#fbf3e2", "--ui-muted": "#a89d86" },
+      any: { "--ui-font": DMSANS, "--font-heading": BRICOLAGE, "--font-display": BRICOLAGE, "--ui-r": "18px", "--ui-r-s": "12px", "--ui-r-l": "28px" },
+    },
+    art: { bg: "#fbf6ec", panel: "#fffdf8", ink: "#2b2416", accent: "#f5b83d", line: "#ece2cf" },
+  },
 ];
 
 export const skinById = (id: string | undefined) => SKINS.find((s) => s.id === id) ?? SKINS[0];
@@ -203,6 +252,22 @@ export const PALETTES: Record<SkinId, Palette[]> = {
     { id: "ocean", name: "Ocean", hue: { h: 250, c: 0.15, l: 0.62 }, tint: 0.006 },
     { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
     { id: "dusk", name: "Dusk", hue: { h: 290, c: 0.16, l: 0.62 }, tint: 0.006 },
+  ],
+  // Spring: one tint colour, Apple's system hues (systemBlue #007aff, orange, pink, indigo) as OKLCH; greys stay iOS's
+  spring: [
+    { id: "blue", name: "Blue", hue: { h: 257.4, c: 0.218, l: 0.603 } },
+    { id: "orange", name: "Orange", hue: { h: 62.6, c: 0.175, l: 0.765 } },
+    { id: "pink", name: "Pink", hue: { h: 17.9, c: 0.238, l: 0.65 } },
+    { id: "indigo", name: "Indigo", hue: { h: 278.3, c: 0.191, l: 0.529 } },
+    { id: "solo", name: "Solo", hue: SOLO_GREEN },
+  ],
+  // Butter: honey is the theme as designed; each other palette warms the cream toward its own hue
+  butter: [
+    { id: "honey", name: "Honey", hue: { h: 75, c: 0.15, l: 0.82 } },
+    { id: "peach", name: "Peach", hue: { h: 45, c: 0.15, l: 0.76 }, tint: 0.01 },
+    { id: "berry", name: "Berry", hue: { h: 0, c: 0.17, l: 0.66 }, tint: 0.008 },
+    { id: "sky", name: "Sky", hue: { h: 235, c: 0.12, l: 0.72 }, tint: 0.008 },
+    { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
   ],
 };
 
@@ -280,8 +345,8 @@ export function skinArt(s: Skin, palette?: string): Skin["art"] & { brand: strin
   const p = paletteById(s.id, palette);
   if (!p.hue && !p.tokens) return { ...s.art, brand: "#96ff43" };
   const base = { "--ui-bg": s.art.bg, "--ui-panel": s.art.panel, "--ui-ink": s.art.ink, "--ui-line": s.art.line };
-  // Debit is a light theme at heart, so its drawing is the light version
-  const d: Tokens = { ...base, ...skinTokens(s.id, s.id !== "debit", p.id, base) };
+  // Debit, Spring and Butter are light themes at heart, so their drawings are the light version
+  const d: Tokens = { ...base, ...skinTokens(s.id, s.id !== "debit" && !SPRINGY.has(s.id), p.id, base) };
   return { bg: d["--ui-bg"], panel: d["--ui-panel"], ink: d["--ui-ink"], line: d["--ui-line"], accent: d["--ui-accent"] ?? s.art.accent, brand: d["--ui-brand"] ?? "#96ff43" };
 }
 
@@ -299,7 +364,12 @@ function readPrefs(): UiPrefs {
 }
 const readSkin = (): SkinId => readPrefs().skin;
 const readArt = () => readPrefs().art === "on";
-const readObjects = () => readPrefs().objects;
+// the set picked in Preferences › Objects; picking Spring or Butter starts it on that theme's own set (Glass, Butter)
+const readObjects = (): UiPrefs["objects"] => {
+  const p = readPrefs();
+  return p.objects;
+};
+const readReduced = () => readPrefs().motion === "reduced";
 
 function subscribe(cb: () => void) {
   const onStorage = (e: StorageEvent) => e.key === KEY && cb();
@@ -336,9 +406,20 @@ export function setUiMode(mode: UiPrefs["mode"]) {
   window.dispatchEvent(new Event("sck-ui-prefs"));
 }
 
+/** Preferences › Motion set to Reduced (the OS setting is checked separately, by MotionConfig reducedMotion="user"). */
+export function useReducedPref(): boolean {
+  return useSyncExternalStore(subscribe, readReduced, () => false);
+}
+
 /** The Debit theme's object set (Preferences › Objects). */
 export function useObjects(): UiPrefs["objects"] {
   return useSyncExternalStore(subscribe, readObjects, () => DEFAULT_PREFS.objects);
+}
+
+/** Preferences › Home layout as picked: "auto" leaves it to the theme (KitHome, KitTools). */
+const readLayout = () => readPrefs().homeLayout;
+export function useHomeLayout(): UiPrefs["homeLayout"] {
+  return useSyncExternalStore(subscribe, readLayout, () => DEFAULT_PREFS.homeLayout);
 }
 
 /** Whether the art layer is on (Preferences › Art). Off during SSR, so art only ever appears after hydration. */

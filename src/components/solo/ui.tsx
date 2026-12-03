@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Tone } from "@/lib/solo/stages";
 import type { Brand } from "@/lib/solo/types";
+import { SPRING } from "@/lib/spring";
+import { SPRINGY, useSkin } from "./skins";
 import { VerifiedSeal } from "./verified-seal";
 
 /* Shared primitives for the Solo app chrome. Built on the --ui-* tokens (light/dark follow the OS). */
@@ -157,16 +159,24 @@ export function Collapse({ open, children, className = "" }: { open: boolean; ch
   const osReduce = useReducedMotion();
   const reduce = osReduce || (typeof document !== "undefined" && document.documentElement.dataset.uiMotion === "reduced");
   const ease = [0.23, 1, 0.32, 1] as const;
+  // Spring: height on Apple's smooth spring, the content rising out of a blur a beat behind it
+  const spring = SPRINGY.has(useSkin().id);
+  const open_ = reduce ? { duration: 0 } : spring ? SPRING.smooth : { duration: 0.28, ease };
+  const close_ = reduce ? { duration: 0 } : spring ? SPRING.quick : { duration: 0.2, ease };
   return (
     <AnimatePresence initial={false}>
       {open && (
         <motion.div
           initial={reduce ? false : { height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1, transition: { duration: reduce ? 0 : 0.28, ease } }}
-          exit={{ height: 0, opacity: 0, transition: { duration: reduce ? 0 : 0.2, ease } }}
+          animate={{ height: "auto", opacity: 1, transition: open_ }}
+          exit={{ height: 0, opacity: 0, transition: close_ }}
           className={`overflow-hidden ${className}`}
         >
-          <motion.div initial={reduce ? false : { y: -6 }} animate={{ y: 0, transition: { duration: reduce ? 0 : 0.32, ease } }} exit={{ y: -6, transition: { duration: reduce ? 0 : 0.2, ease } }}>
+          <motion.div
+            initial={reduce ? false : { y: spring ? -10 : -6, filter: spring ? "blur(4px)" : "blur(0px)" }}
+            animate={{ y: 0, filter: "blur(0px)", transition: reduce ? { duration: 0 } : spring ? SPRING.snappy : { duration: 0.32, ease } }}
+            exit={{ y: -6, filter: spring ? "blur(4px)" : "blur(0px)", transition: close_ }}
+          >
             {children}
           </motion.div>
         </motion.div>

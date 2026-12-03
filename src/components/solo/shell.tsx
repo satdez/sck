@@ -13,6 +13,7 @@ import { DebitTabs } from "./debit-tabs";
 import type { Obj } from "./debit-ui";
 import { RoleSwitch } from "./role-switch";
 import { useSkin, type NavLook, type Skin } from "./skins";
+import { SpringFrame } from "./spring-frame";
 import { BrandMark, CreatorMark, VerifiedBadge } from "./ui";
 
 /** anim: the icon's own move when its tab turns active on the phone tab bar, Vault theme only (see .tab-ico in globals.css) */
@@ -469,6 +470,20 @@ export function SoloFrame({ children }: { children: ReactNode }) {
       )}
     </div>
   );
+
+  if (skin.frame === "float")
+    return (
+      <SpringFrame
+        tabs={nav.map((n) => ({ ...n, active: isActive(path, n.href) || !!n.also?.some((h) => path.startsWith(h)) }))}
+        logo={<HomeLogo role={role} />}
+        right={right}
+        creator={role === "creator"}
+      >
+        <ChromePrefs />
+        {children}
+        <RoleSwitch />
+      </SpringFrame>
+    );
 
   if (skin.frame === "dock")
     return (

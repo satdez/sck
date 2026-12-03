@@ -204,7 +204,7 @@ export function RoleSwitch() {
       data-side={side}
       data-dragging={dragAt ? "" : undefined}
       style={{ WebkitTouchCallout: "none", touchAction: "none", ...place() }}
-      className="kb-hide fixed right-3 select-none bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-dragging:z-[60] data-tucked:pointer-events-none data-tucked:translate-x-[calc(100%+16px)] data-tucked:opacity-0 data-tucked:data-[side=left]:-translate-x-[calc(100%+16px)] md:right-5 md:bottom-5 md:data-tucked:pointer-events-auto md:data-tucked:translate-x-0 md:data-tucked:opacity-100 md:data-tucked:data-[side=left]:translate-x-0"
+      className="role-dial kb-hide fixed right-3 select-none bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-dragging:z-[60] data-tucked:pointer-events-none data-tucked:translate-x-[calc(100%+16px)] data-tucked:opacity-0 data-tucked:data-[side=left]:-translate-x-[calc(100%+16px)] md:right-5 md:bottom-5 md:data-tucked:pointer-events-auto md:data-tucked:translate-x-0 md:data-tucked:opacity-100 md:data-tucked:data-[side=left]:translate-x-0"
     >
       <AnimatePresence>{open && <Blob w={box.w} h={box.h} side={side} />}</AnimatePresence>
       <AnimatePresence>{open && <Dial role={role} brandName={brandName} onPick={pick} onReset={reset} onPrefs={prefs} dragRef={drag} h={box.h} side={side} />}</AnimatePresence>

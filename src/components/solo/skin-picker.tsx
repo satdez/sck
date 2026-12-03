@@ -16,7 +16,7 @@ const DEBIT_BUTTONS: { id: UiPrefs["debitButton"]; label: string }[] = [
 /** A small drawing of each theme's layout: where navigation lives and the kind of surfaces it uses. */
 function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
   const a = skinArt(s, palette);
-  const radius = s.id === "vault" ? 1 : s.id === "fluid" || s.id === "glass" ? 8 : s.id === "invite" || s.id === "debit" ? 6 : 4;
+  const radius = s.id === "vault" ? 1 : s.id === "fluid" || s.id === "glass" || s.id === "spring" || s.id === "butter" ? 8 : s.id === "invite" || s.id === "debit" ? 6 : 4;
   const bar = (w: string, o = 0.18) => <span className="block h-1.5 rounded-full" style={{ width: w, background: a.ink, opacity: o }} />;
   const card = (rows: [string, number][]) => (
     <span
@@ -24,7 +24,7 @@ function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
       style={{
         background: s.id === "glass" ? "rgb(255 255 255/.06)" : a.panel,
         borderRadius: radius,
-        border: s.id === "fluid" ? "none" : `1px solid ${a.line}`,
+        border: s.id === "fluid" || s.id === "spring" || s.id === "butter" ? "none" : `1px solid ${a.line}`,
         boxShadow: s.id === "fluid" ? "0 4px 10px -4px rgb(0 0 0/.18)" : undefined,
       }}
     >
@@ -89,6 +89,19 @@ function SkinArt({ s, palette }: { s: Skin; palette?: string }) {
             ))}
           </span>
         )}
+        {/* Spring: a glass capsule floating over the page, its lens on the first tab, Edit as a separate circle */}
+        {s.frame === "float" && (
+          <span className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1">
+            <span className="flex items-center gap-0.5 rounded-full p-[2px]" style={{ background: a.panel, boxShadow: "0 3px 8px -2px rgb(0 0 0/.18), 0 0 0 .5px rgb(0 0 0/.06)" }}>
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="grid h-2.5 w-4 place-items-center rounded-full" style={{ background: i ? "transparent" : `color-mix(in oklab, ${a.ink} 8%, transparent)` }}>
+                  <span className="size-1 rounded-full" style={{ background: i ? a.ink : a.accent, opacity: i ? 0.35 : 1 }} />
+                </span>
+              ))}
+            </span>
+            <span className="size-[14px] rounded-full" style={{ background: a.panel, boxShadow: "0 3px 8px -2px rgb(0 0 0/.18), 0 0 0 .5px rgb(0 0 0/.06)" }} />
+          </span>
+        )}
         {s.frame === "dock" && (
           <span className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-[3px]" style={{ background: a.panel, boxShadow: "0 3px 8px -2px rgb(0 0 0/.25)" }}>
             <span className="block h-2.5 w-7 rounded-full" style={{ background: a.ink }} />
@@ -109,7 +122,7 @@ export function SkinPicker({ api }: { api: UiPrefsApi }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Theme</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
         {SKINS.map((s) => {
           const on = s.id === current.id;
           return (

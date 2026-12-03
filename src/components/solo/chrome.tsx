@@ -83,8 +83,8 @@ export function ChromePrefs() {
       root.setAttribute("data-ui-canvas", p.canvas);
       root.setAttribute("data-ui-corner", p.corner);
       root.setAttribute("data-ui-art", p.art);
-      // 3D objects instead of line icons: Debit always, other themes when picked in Preferences
-      root.setAttribute("data-ui-objects", p.skin === "debit" || p.objIcons === "on" ? "on" : "off");
+      // 3D objects instead of line icons: Debit and Spring always (Spring with its own Glass set), others when picked in Preferences
+      root.setAttribute("data-ui-objects", p.skin === "debit" || p.skin === "spring" || p.skin === "butter" || p.objIcons === "on" ? "on" : "off");
     };
 
     apply();

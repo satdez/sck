@@ -1,7 +1,7 @@
 "use client";
 
 import { Landmark, Lock, Wallet, Zap } from "@/components/icons";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { inr } from "@/lib/solo/money";
 import { RAIL } from "@/lib/solo/stages";
 import type { Stage } from "@/lib/solo/types";
@@ -239,6 +239,62 @@ function InviteHero({ d }: { d: HeroData }) {
   );
 }
 
+/* ───────── Spring (iOS) ───────── */
+
+/**
+ * Each digit is a 0–9 strip that rolls to its place on Apple's snappy spring, right to left, a beat apart.
+ * Separators and the ₹ stay put. Screen readers get the plain amount.
+ */
+function Roll({ text }: { text: string }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)));
+    return () => cancelAnimationFrame(r);
+  }, []);
+  const chars = [...text];
+  return (
+    <span className="roll" aria-label={text} role="text">
+      {chars.map((ch, i) =>
+        /\d/.test(ch) ? (
+          <span key={i} aria-hidden className="roll-col">
+            <span className="roll-strip" style={{ translate: `0 ${on ? -Number(ch) * 10 : 0}%`, transitionDelay: `${(chars.length - 1 - i) * 45}ms` }}>
+              {"0123456789".split("").map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </span>
+          </span>
+        ) : (
+          <span key={i} aria-hidden className={ch === "₹" ? "roll-sym" : undefined}>
+            {ch}
+          </span>
+        ),
+      )}
+    </span>
+  );
+}
+
+/** One grouped card: the amount, then what's still on the way and where it lands. Nothing else. */
+function SpringHero({ d }: { d: HeroData }) {
+  return (
+    <section aria-label="Paid to you" className="ui-card rounded-2xl bg-ui-panel p-5 sm:p-6">
+      <p className="text-[15px] text-ui-muted">Paid to you</p>
+      <p className="mt-1 text-[clamp(2.75rem,11vw,4rem)] leading-none font-bold tracking-[-0.035em] tabular-nums">
+        <Roll text={inr(d.paid)} />
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ui-sunken px-3 text-[13px] font-medium">
+          <Lock className="size-3.5 text-ui-muted" />
+          <span className="tabular-nums">{inr(d.escrow)}</span> on the way
+        </span>
+        <span className="inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full bg-ui-sunken px-3 text-[13px] font-medium">
+          <Landmark className="size-3.5 shrink-0 text-ui-muted" />
+          <span className="truncate">{d.payoutTo}</span>
+        </span>
+      </div>
+    </section>
+  );
+}
+
 export function SkinHero({
   kind,
   d,
@@ -250,5 +306,6 @@ export function SkinHero({
   if (kind === "debit") return <DebitHero d={d} />;
   if (kind === "focus") return <FluidHero d={d} />;
   if (kind === "quad") return <QuadHero d={d} />;
+  if (kind === "spring") return <SpringHero d={d} />;
   return <InviteHero d={d} />;
 }

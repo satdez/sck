@@ -1817,8 +1817,11 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 }
 .debit-tile:active { transform: scale(0.98); }
 /* a 3D object sits in a soft well: a pale disc with a faint inner edge */
-.debit-obj-well {
+/* :not(.hidden): this rule is unlayered, so it would beat Tailwind's `hidden` on the wells that only show when objects are on */
+.debit-obj-well:not(.hidden) {
   display: grid;
+}
+.debit-obj-well {
   place-items: center;
   width: 52px;
   height: 52px;
@@ -2158,6 +2161,13 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 :is([data-ui-skin="debit"], [data-ui-objects="on"]) .ui-ico-flat { display: none; }
 :is([data-ui-skin="debit"], [data-ui-objects="on"]) .ui-ico-3d { display: grid; }
 :is([data-ui-skin="debit"], [data-ui-objects="on"]) .ui-ico-3d-inline { display: inline-block; }
+/* a set that doesn't have this object yet (Obj3D renders [data-obj-missing]): keep the line icon there instead */
+:is([data-ui-skin="debit"], [data-ui-objects="on"]) :is(.ui-ico-3d, .ui-ico-3d-inline):has([data-obj-missing]) { display: none; }
+:is([data-ui-skin="debit"], [data-ui-objects="on"]) :has(> :is(.ui-ico-3d, .ui-ico-3d-inline) [data-obj-missing]) > .ui-ico-flat { display: revert-layer; }
+
+/* Glass (Spring's set) is white porcelain, made for dark pages. On light ones it turns to smoked graphite: darkened,
+   not inverted, so the light still falls from the top left */
+html:not([data-ui-dark="true"]) img[src*="/icons/glass/"]:not(.debit-dark *) { filter: brightness(0.58) contrast(2.8) saturate(0); }
 
 /* tabs: no box after a tap; a soft ring only for keyboard focus */
 .debit-tab:focus { outline: none; }
@@ -2287,3 +2297,197 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 /* Solo green: slightly sharp corners, like its primary */
 :root[data-ui-skin="debit"][data-ui-dbtn="solo"] .ui-tonal { border-radius: 6px !important; }
 :root[data-ui-skin="debit"]:is([data-ui-dbtn="mono"], [data-ui-dbtn="solo"]) .ui-tonal:not(:disabled):active { transform: translateY(1px); }
+
+/* ───────────────── Spring (after iOS): motion first ─────────────────
+   Apple's springs as CSS linear() curves, sampled from x(t) with mass 1, stiffness (2π/d)², damping ratio 1 − bounce
+   (WWDC23 "Animate with springs"). The -ms value is when it settles; the same presets live in src/lib/spring.ts for
+   Motion, which is what anything a finger drives uses (it retargets mid-flight; a CSS curve can't). */
+:root {
+  /* smooth: duration 0.5, bounce 0 (SwiftUI .smooth) */
+  --spring-smooth: linear(0, 0.023, 0.08, 0.155, 0.238, 0.324, 0.406, 0.484, 0.555, 0.618, 0.675, 0.724, 0.767, 0.804, 0.836, 0.863, 0.886, 0.905, 0.921, 0.935, 0.946, 0.955, 0.963, 0.97, 0.975, 0.98, 0.983, 0.986, 0.989, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1);
+  --spring-smooth-ms: 740ms;
+  /* snappy: duration 0.5, bounce 0.15 (.snappy) */
+  --spring-snappy: linear(0, 0.021, 0.075, 0.15, 0.235, 0.324, 0.413, 0.498, 0.576, 0.647, 0.71, 0.765, 0.812, 0.853, 0.886, 0.914, 0.936, 0.954, 0.968, 0.98, 0.988, 0.994, 0.999, 1.002, 1.004, 1.005, 1.006, 1.006, 1.006, 1.006, 1.005, 1.005, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1.002, 1.001, 1);
+  --spring-snappy-ms: 700ms;
+  /* bouncy: duration 0.5, bounce 0.3 (.bouncy) — only for things that land */
+  --spring-bouncy: linear(0, 0.029, 0.104, 0.205, 0.32, 0.438, 0.551, 0.655, 0.746, 0.824, 0.888, 0.939, 0.978, 1.006, 1.026, 1.038, 1.044, 1.046, 1.045, 1.042, 1.037, 1.032, 1.026, 1.021, 1.016, 1.012, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 1);
+  --spring-bouncy-ms: 820ms;
+  /* quick: duration 0.3, bounce 0 — small controls */
+  --spring-quick: linear(0, 0.024, 0.082, 0.158, 0.243, 0.329, 0.413, 0.491, 0.562, 0.626, 0.682, 0.731, 0.774, 0.81, 0.841, 0.868, 0.89, 0.909, 0.925, 0.938, 0.949, 0.958, 0.965, 0.972, 0.977, 0.981, 0.984, 0.987, 0.99, 0.992, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.998, 0.999, 0.999, 1);
+  --spring-quick-ms: 450ms;
+}
+
+/* type: the HIG's iOS scale. Large title 34pt bold; system font tracking tightens as it grows */
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-title { font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) h2.font-heading, :is([data-ui-skin="spring"], [data-ui-skin="butter"]) .display { letter-spacing: -0.02em; }
+/* section headers: iOS's footnote-sized grey header over a grouped list, not tracked caps; aligned to the row text */
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-eyebrow { text-transform: none; letter-spacing: -0.005em; font-size: 13px; font-weight: 400; padding-inline: 16px; }
+
+/* grouped cards: white on system grey, no outline; their rows are split by a hairline inset from the leading edge */
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-card { border-color: transparent; }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"])[data-ui-dark="true"] .ui-card { border-color: transparent; }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-card .divide-y > * { border-color: transparent; position: relative; }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-card .divide-y > :not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 16px;
+  height: 1px;
+  background: var(--ui-line);
+  transform: scaleY(0.6);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+/* controls are capsules; the primary is the tint colour with white text */
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) :is(.ui-btn, .ui-cta) { border-radius: 999px !important; }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ed-input { border-radius: 12px; }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ed-input:focus { border-color: var(--ui-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--ui-accent) 18%, transparent); }
+
+/* press: down fast (it has to feel instant), back up on the bouncy spring so it lands */
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-press {
+  transition: scale var(--spring-bouncy-ms) var(--spring-bouncy), filter 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-press:not(:disabled):active { transform: none; scale: 0.96; transition-duration: 110ms; transition-timing-function: var(--ease-out); }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-btn:not(:disabled):active { filter: brightness(0.94); }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"])[data-ui-dark="true"] .ui-btn:not(:disabled):active { filter: brightness(1.18); }
+/* rows that open something dim under the finger, like a table cell */
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .ui-card :is(a, button):not(.ui-btn):active { background-color: color-mix(in oklab, var(--ui-ink) 6%, transparent); transition-duration: 0ms; }
+
+/* entrances: rise out of a blur on the smooth spring, staggered as before */
+@keyframes spring-in { from { opacity: 0; translate: 0 14px; scale: 0.98; filter: blur(5px); } }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .enter { animation: spring-in var(--spring-smooth-ms) var(--spring-smooth) both; animation-delay: min(calc(var(--i, 0) * 50ms), 400ms); }
+:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .bar-fill { animation-timing-function: var(--spring-snappy); animation-duration: var(--spring-snappy-ms); }
+
+/* glass: the navigation layer only (tab bars, island). Never on content (HIG: Liquid Glass is for controls). A lit top
+   rim and a fainter bottom one stand in for the refracted edge. */
+.spring-glass {
+  position: relative;
+  background: color-mix(in oklab, var(--ui-panel) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.07), 0 10px 34px -10px rgb(0 0 0 / 0.22), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+}
+.spring-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+[data-ui-dark="true"] .spring-glass {
+  background: color-mix(in oklab, #2c2c2e 62%, transparent);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 12px 36px -10px rgb(0 0 0 / 0.7);
+}
+[data-ui-dark="true"] .spring-glass::before { background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 40%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.1)); }
+/* the lens on the current tab: a fill a step off the glass */
+.spring-lens { background: color-mix(in oklab, var(--ui-ink) 7%, transparent); }
+[data-ui-dark="true"] .spring-lens { background: rgb(255 255 255 / 0.12); }
+.spring-glass nav .spring-lens, header .spring-lens { background: var(--ui-panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.05); }
+[data-ui-dark="true"] header .spring-lens { background: rgb(255 255 255 / 0.14); box-shadow: none; }
+
+/* the header's scroll edge: nothing at the top of the page; once content runs under it, a blur that fades out downward */
+.spring-top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20px;
+  background: linear-gradient(var(--ui-bg) 20%, color-mix(in oklab, var(--ui-bg) 0%, transparent));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 50%, transparent);
+  mask-image: linear-gradient(#000 50%, transparent);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+  pointer-events: none;
+}
+.spring-top[data-scrolled]::before { opacity: 1; }
+/* the island: always black, like the hardware it borrows from */
+.spring-island { background: #000; color: #fff; box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.5); }
+[data-ui-dark="true"] .spring-island { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.14); }
+/* the page clears the floating tab bar */
+.spring-app main { padding-bottom: 130px; }
+@media (min-width: 768px) { .spring-app main { padding-bottom: 6rem; } }
+
+/* sheets: inset 8pt off the screen edges, round on every corner, open on the snappy spring; the scrim stays light */
+.spring-scrim { background: rgb(0 0 0 / 0.28); }
+[data-ui-dark="true"] .spring-scrim { background: rgb(0 0 0 / 0.55); }
+.spring-sheet {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  margin-inline: max(8px, calc((100% - var(--sheet-w, 28rem)) / 2));
+  border-radius: 34px;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 24px 60px -20px rgb(0 0 0 / 0.35);
+}
+.spring-sheet.max-w-xl { --sheet-w: 36rem; }
+[data-ui-dark="true"] .spring-sheet { background: #1c1c1e; box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.08); }
+[data-vaul-drawer].spring-sheet[data-state="open"] { animation-duration: var(--spring-snappy-ms) !important; animation-timing-function: var(--spring-snappy) !important; }
+
+/* toasts: a black capsule that drops out of the top and lands on the bouncy spring */
+html:is([data-ui-skin="spring"], [data-ui-skin="butter"]) [data-sonner-toaster] { --normal-bg: #0a0a0a; --normal-text: #fff; --normal-border: transparent; --border-radius: 26px; }
+html:is([data-ui-skin="spring"], [data-ui-skin="butter"]) [data-sonner-toast][data-styled="true"] {
+  padding: 13px 18px;
+  box-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.5);
+  transition: transform var(--spring-bouncy-ms) var(--spring-bouncy), opacity 260ms var(--ease-out), height var(--spring-smooth-ms) var(--spring-smooth), box-shadow 200ms ease !important;
+}
+html:is([data-ui-skin="spring"], [data-ui-skin="butter"])[data-ui-dark="true"] [data-sonner-toast][data-styled="true"] { box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.14); }
+html:is([data-ui-skin="spring"], [data-ui-skin="butter"]) [data-sonner-toast] [data-description] { color: rgb(255 255 255 / 0.62); }
+
+/* rolling digits (Payouts): each digit a 0–9 strip on the snappy spring */
+.roll { display: inline-flex; align-items: baseline; }
+.roll-col {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  padding-block: 0.08em;
+  box-sizing: content-box;
+  margin-block: -0.08em;
+}
+.roll-strip { display: flex; flex-direction: column; transition: translate var(--spring-snappy-ms) var(--spring-snappy); }
+.roll-strip > span { height: 1em; line-height: 1; }
+.roll-sym { margin-right: 0.04em; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-ui-skin="spring"], [data-ui-skin="butter"]) .enter { animation: none; }
+  .roll-strip { transition: none; }
+}
+html[data-ui-motion="reduced"] .roll-strip { transition: none; }
+/* the prototype's role dial clears the taller floating tab bar on phones */
+@media (max-width: 767px) { html:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .role-dial { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+
+/* Two-tone object sets (Gilt): Obj3D draws the white and the black porcelain; show the one that reads on its surface.
+   White on dark pages and on the dark cards of a light page (.debit-dark), black everywhere else. */
+html[data-ui-dark="true"] .obj-on-light,
+html:not([data-ui-dark="true"]) .debit-dark .obj-on-light,
+html:not([data-ui-dark="true"]) .obj-on-dark:not(.debit-dark *) { display: none; }
+
+/* ───────── Butter: Spring's motion and frame, made warm and happy ─────────
+   Cream pages, honey accent, Bricolage headings over DM Sans, soft warm shadows instead of hairlines, a plumper
+   press that springs back with a bounce. Shares every Spring rule above (frame, sheets, toasts, springs). */
+[data-ui-skin="butter"] .ui-title { font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.035em; }
+[data-ui-skin="butter"] :is(h1, h2, h3):not(.portfolio *) { font-family: var(--font-heading); letter-spacing: -0.02em; }
+[data-ui-skin="butter"] .ui-card {
+  box-shadow: 0 1px 1px rgb(120 84 20 / 0.04), 0 10px 28px -14px rgb(120 84 20 / 0.22);
+}
+[data-ui-skin="butter"][data-ui-dark="true"] .ui-card { box-shadow: 0 0 0 1px rgb(255 240 210 / 0.05), 0 14px 30px -18px rgb(0 0 0 / 0.6); }
+/* plumper press: a deeper squash (Spring already releases it on the bouncy spring) */
+[data-ui-skin="butter"] .ui-press:not(:disabled):active { scale: 0.94; }
+/* the tab bar's lens and the island pick up the honey */
+[data-ui-skin="butter"] .spring-glass nav .spring-lens, [data-ui-skin="butter"] header .spring-lens {
+  background: color-mix(in oklab, var(--ui-accent) 34%, var(--ui-panel));
+  box-shadow: 0 1px 3px rgb(120 84 20 / 0.16);
+}
+[data-ui-skin="butter"] .spring-island { background: #2b2416; }
+html[data-ui-skin="butter"] [data-sonner-toaster] { --normal-bg: #2b2416; }
+/* objects stand on a little warm glow rather than a grey drop shadow */
+[data-ui-skin="butter"] .debit-obj-well .debit-obj { filter: drop-shadow(0 5px 6px rgb(150 100 20 / 0.18)); }
+/* Icons layout: the app wells go butter-soft */
+[data-ui-skin="butter"] .rounded-\[22px\].bg-ui-sunken { background: color-mix(in oklab, var(--ui-accent) 16%, var(--ui-panel)); }
+
+/* "2 to answer": amber that reads on the page, following the app's mode (Tailwind's dark: follows the OS instead) */
+.ui-alert-text { color: #b45309; }
+html[data-ui-dark="true"] .ui-alert-text { color: #fbbf24; }

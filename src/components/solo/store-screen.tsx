@@ -519,10 +519,11 @@ function OfferSheet({ offer, onClose }: { offer: Offer | null; onClose: () => vo
                   if (!emojiTouched) setEmoji(KIND[k].emoji);
                 }}
                 aria-pressed={kind === k}
-                className={`ui-press flex h-12 items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold transition-colors ${kind === k ? "bg-ui-sunken shadow-[inset_0_0_0_2px_var(--ui-ink)]" : "text-ui-muted shadow-[inset_0_0_0_1px_var(--ui-line)] hover:text-ui-ink"}`}
+                className={`ui-press flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-sm font-semibold transition-colors ${kind === k ? "bg-ui-sunken shadow-[inset_0_0_0_2px_var(--ui-ink)]" : "text-ui-muted shadow-[inset_0_0_0_1px_var(--ui-line)] hover:text-ui-ink"}`}
               >
                 <span className="text-lg">{KIND[k].emoji}</span>
-                <span className="min-w-0 flex-1 truncate">{KIND[k].label}</span>
+                {/* wraps to two lines on narrow sheets rather than cutting "Digital product" short */}
+                <span className="min-w-0 flex-1 leading-tight text-balance">{KIND[k].label}</span>
                 {kind === k && <Check className="size-4 shrink-0" strokeWidth={2.4} />}
               </button>
             ))}

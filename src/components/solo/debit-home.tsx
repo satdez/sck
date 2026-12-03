@@ -13,6 +13,9 @@ import { ModeSwitch } from "./mode-switch";
 import { SoloLogo } from "@/components/solo-logo";
 import { AppShell } from "./shell";
 import { useObjects } from "./skins";
+
+/** object sets with a hero drawing in public/hero-bio */
+const HERO_BIO = new Set(["flat", "candy", "spot", "pop", "brand3d", "brandspot"]);
 import { BrandMark, Chip } from "./ui";
 
 /**
@@ -113,13 +116,16 @@ export function DebitHome() {
                   bigger than a tile icon, kept inside the card */}
               {/* inside the card: stands on its bottom edge, inset from the right, clear of the top */}
               <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/hero-bio/${objects}.webp`}
-                  alt=""
-                  draggable={false}
-                  className="debit-bio-art absolute right-4 bottom-0 h-[84%] max-w-[42%] object-contain object-right-bottom select-none sm:right-6"
-                />
+                {/* sets without a hero drawing yet (Glass, Gilt) leave the card plain */}
+                {HERO_BIO.has(objects) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/hero-bio/${objects}.webp`}
+                    alt=""
+                    draggable={false}
+                    className="debit-bio-art absolute right-4 bottom-0 h-[84%] max-w-[42%] object-contain object-right-bottom select-none sm:right-6"
+                  />
+                )}
               </span>
               <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-white/60">
                 <span className="relative flex size-2">

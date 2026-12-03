@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics";
 import { Check, IconSample, type IconSet, type IconWeight } from "../icons";
 import type { UiPrefs } from "../editor/prefs";
 import type { UiPrefsApi } from "../editor/use-ui-prefs";
-import { objSrc, type Obj } from "./debit-ui";
+import { objOwn, objSrc, objTwoTone, type Obj } from "./debit-ui";
 
 const SETS: { id: IconSet; label: string }[] = [
   { id: "lucide", label: "Lucide" },
@@ -19,9 +19,13 @@ const OBJECT_SETS: { id: UiPrefs["objects"]; label: string }[] = [
   { id: "candy", label: "Candy" },
   { id: "spot", label: "Spot" },
   { id: "pop", label: "Pop" },
+  { id: "glass", label: "Glass" },
+  { id: "gilt", label: "Gilt" },
+  { id: "butter", label: "Butter" },
 ];
-/** each card previews the same five objects */
-const OBJECT_SAMPLE: Obj[] = ["house", "inbox-tray", "shopping-bags", "high-voltage", "hot-beverage"];
+/** each card previews the same five objects, or the first five of its own while a set is still being generated */
+const OBJECT_SAMPLE: Obj[] = ["house", "inbox-tray", "shopping-bags", "high-voltage", "hot-beverage", "gem-stone", "locked", "coin", "rocket", "link"];
+const sampleOf = (set: string) => OBJECT_SAMPLE.filter((o) => objOwn(o, set) || objOwn(o, `${set}-black`)).slice(0, 5);
 
 const WEIGHTS: IconWeight[] = ["thin", "light", "regular", "bold", "fill", "duotone"];
 
@@ -29,7 +33,10 @@ const WEIGHTS: IconWeight[] = ["thin", "light", "regular", "bold", "fill", "duot
 export function IconPicker({ api }: { api: UiPrefsApi }) {
   const { prefs, set, patch } = api;
   const debit = prefs.skin === "debit";
-  const objectsOn = debit || prefs.objIcons === "on";
+  // Spring always draws objects too: its Glass set, or Gilt when picked
+  const always = debit || prefs.skin === "spring" || prefs.skin === "butter";
+  const objectsOn = always || prefs.objIcons === "on";
+  const picked = prefs.objects;
   return (
     <section className="flex flex-col gap-3">
       <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Icons</h2>
@@ -80,7 +87,7 @@ export function IconPicker({ api }: { api: UiPrefsApi }) {
           picks the set; every other theme can also keep its line icons */}
       <h2 className="ui-eyebrow mt-5 text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Objects</h2>
       <div className="grid gap-3 sm:grid-cols-3">
-        {!debit && (
+        {!always && (
           <button
             type="button"
             aria-pressed={!objectsOn}
@@ -97,8 +104,9 @@ export function IconPicker({ api }: { api: UiPrefsApi }) {
             </span>
           </button>
         )}
-        {OBJECT_SETS.map((x) => {
-          const on = objectsOn && prefs.objects === x.id;
+        {/* a set still waiting for its first sheet stays out of the list */}
+        {OBJECT_SETS.filter((x) => sampleOf(x.id).length > 0).map((x) => {
+          const on = objectsOn && picked === x.id;
           return (
             <button
               key={x.id}
@@ -111,10 +119,19 @@ export function IconPicker({ api }: { api: UiPrefsApi }) {
               className={`ui-press flex flex-col gap-3 rounded-2xl bg-ui-panel p-4 text-left ${on ? "shadow-[inset_0_0_0_2px_var(--ui-ink)]" : "shadow-[inset_0_0_0_1px_var(--ui-line)] hover:shadow-[inset_0_0_0_1px_var(--ui-ink)]"}`}
             >
               <span className="flex items-center gap-2.5">
-                {OBJECT_SAMPLE.map((o) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={o} src={objSrc(o, x.id)} alt="" className="size-7 object-contain" />
-                ))}
+                {sampleOf(x.id).map((o) =>
+                  objTwoTone(o, x.id) ? (
+                    <span key={o} className="contents">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={objSrc(o, x.id)} alt="" className="obj-on-dark size-7 object-contain" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={objSrc(o, x.id, "black")} alt="" className="obj-on-light size-7 object-contain" />
+                    </span>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={o} src={objSrc(o, x.id)} alt="" className="size-7 object-contain" />
+                  ),
+                )}
               </span>
               <span className="flex items-center justify-between text-[14px] font-semibold">
                 {x.label}

@@ -8,6 +8,7 @@ import { AppShell } from "./shell";
 import { Card } from "./ui";
 import { SkinPicker } from "./skin-picker";
 import { IconPicker } from "./icon-picker";
+import { LayoutPicker } from "./layout-picker";
 
 /** Tells the app chrome (ChromePrefs) to re-read the saved look right away, in this tab. */
 export const UI_PREFS_EVENT = "sck-ui-prefs";
@@ -27,6 +28,8 @@ export function PreferencesScreen() {
         <PageHero title="Preferences" />
 
         <SkinPicker api={api} />
+
+        <LayoutPicker api={api} />
 
         <IconPicker api={api} />
 

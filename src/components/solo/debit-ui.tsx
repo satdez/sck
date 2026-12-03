@@ -58,13 +58,60 @@ const MEANING: Record<Obj, string> = {
   locked: "escrow",
   rocket: "launch",
 };
-/** every set has both sheets (scripts/icons/manifest.json), so each object maps straight to its file */
-export function objSrc(name: Obj, set: string) {
-  return `/icons/${set}/${MEANING[name]}.png`;
+/**
+ * Sets still being generated, and what they have so far. Every other set has both sheets (scripts/icons/manifest.json).
+ * Glass (Spring): sheet A plus pro, caption, review, cash; digital-product is the shopping bag until its own arrives.
+ * Glass black: sheet A (light pages); the rest of Glass keeps its CSS graphite filter there.
+ * Gilt: sheet B so far (gilt-white-b / gilt-black-b); it borrows the rest from Glass.
+ */
+const GLASS_A = ["home", "inbox", "store", "payouts", "launch", "link", "live", "bell", "calendar", "dm-automation", "paid-call", "priority-dm", "tips", "bio-page", "media-kit", "analytics", "digital-product"];
+const GILT_B = ["escrow", "coins", "cash", "invoice", "brief", "contract", "verified", "review", "live", "deadline", "dispute", "approved", "pro", "bell", "link", "launch"];
+const PARTIAL: Record<string, Set<string>> = {
+  glass: new Set([...GLASS_A, "pro", "caption", "review", "cash"]),
+  "glass-black": new Set(GLASS_A),
+  gilt: new Set(GILT_B),
+  // Butter (the Butter theme's clay set): sheet A so far; the rest keep their line icons until sheet B is cut
+  butter: new Set(["home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption"]),
+  "gilt-black": new Set([...GILT_B, "home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption"]),
+};
+/** Sets drawn twice: white porcelain for dark pages, this black one for light pages. CSS shows one (globals.css). */
+const BLACK: Record<string, string> = { glass: "glass-black", gilt: "gilt-black" };
+/** While a set is being generated, the set it borrows its missing objects from. */
+const BORROW: Record<string, string> = { gilt: "glass" };
+
+/** the set itself has this object */
+export const objOwn = (name: Obj, set: string) => !PARTIAL[set] || PARTIAL[set].has(MEANING[name]);
+/**
+ * The folder that draws this object for a tone, best first: the set's own tone, then the set it borrows from.
+ * White (dark pages) never falls back to black; black (light pages) falls back to the white one (Glass's CSS filter).
+ */
+function folder(name: Obj, set: string, ink?: "black") {
+  const b = BORROW[set];
+  const tries = ink ? [BLACK[set], b && BLACK[b], set, b] : [set, b];
+  return tries.find((s) => s && objOwn(name, s));
+}
+export const objHas = (name: Obj, set: string) => !!(folder(name, set) || folder(name, set, "black"));
+/** drawn differently per tone, so the page's mode picks one */
+export const objTwoTone = (name: Obj, set: string) => folder(name, set) !== folder(name, set, "black");
+
+export function objSrc(name: Obj, set: string, ink?: "black") {
+  return `/icons/${folder(name, set, ink) ?? folder(name, set, ink ? undefined : "black") ?? set}/${MEANING[name]}.png`;
 }
 
 export function Obj3D({ name, size = 32, metal, className = "" }: { name: Obj; size?: number; metal?: boolean; className?: string }) {
   const set = useObjects();
+  // the set has no such object yet: mark the spot, and CSS shows the line icon beside it instead (globals.css)
+  if (!objHas(name, set)) return <span data-obj-missing hidden />;
+  const cls = `debit-obj pointer-events-none shrink-0 select-none ${metal ? "debit-metal" : ""} ${className}`;
+  if (objTwoTone(name, set))
+    return (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={objSrc(name, set)} alt="" width={size} height={size} draggable={false} className={`obj-on-dark ${cls}`} style={{ width: size, height: size }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={objSrc(name, set, "black")} alt="" width={size} height={size} draggable={false} className={`obj-on-light ${cls}`} style={{ width: size, height: size }} />
+      </>
+    );
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -73,7 +120,7 @@ export function Obj3D({ name, size = 32, metal, className = "" }: { name: Obj; s
       width={size}
       height={size}
       draggable={false}
-      className={`debit-obj pointer-events-none shrink-0 select-none ${metal ? "debit-metal" : ""} ${className}`}
+      className={cls}
       style={{ width: size, height: size }}
     />
   );

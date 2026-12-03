@@ -128,7 +128,7 @@ export function useUiPrefs() {
       "data-ui-motion": prefs.motion,
       "data-ui-canvas": prefs.canvas,
       "data-ui-corner": prefs.corner,
-      "data-ui-objects": prefs.skin === "debit" || prefs.objIcons === "on" ? "on" : "off",
+      "data-ui-objects": prefs.skin === "debit" || prefs.skin === "spring" || prefs.skin === "butter" || prefs.objIcons === "on" ? "on" : "off",
     };
   }, [prefs, dark]);
 
