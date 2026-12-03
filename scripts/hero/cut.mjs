@@ -97,6 +97,30 @@ for (let i = 0; i < N; i++) {
   if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
 }
 
+/* --narrow <w/h>: for art standing on a wide ground mound (spot sets). The crop is framed on what stands above the
+   mound (the top 80% of the art), widened to the given aspect at most, and the mound fades out at the crop's sides
+   instead of ending in a hard edge. Keeps the art tall enough to rise out of the card like the others. */
+const NARROW = flag("narrow", 0);
+if (NARROW) {
+  const h = by1 - by0 + 1, yCut = by0 + Math.round(h * 0.8);
+  let ux0 = W, ux1 = 0;
+  for (let y = by0; y < yCut; y++)
+    for (let x = bx0; x <= bx1; x++) if (outBuf[(y * W + x) * 4 + 3] > 24) { if (x < ux0) ux0 = x; if (x > ux1) ux1 = x; }
+  const want = Math.min(bx1 - bx0 + 1, Math.max(Math.round((ux1 - ux0 + 1) * 1.06), Math.round(NARROW * h)));
+  const mid = (ux0 + ux1) / 2;
+  const nx0 = Math.max(bx0, Math.min(bx1 + 1 - want, Math.round(mid - want / 2)));
+  const nx1 = nx0 + want - 1;
+  const fade = Math.round(want * 0.12);
+  for (let y = by0; y <= by1; y++)
+    for (let x = nx0; x <= nx1; x++) {
+      const k = Math.min(1, (x - nx0) / fade, (nx1 - x) / fade);
+      if (k < 1) outBuf[(y * W + x) * 4 + 3] = Math.round(outBuf[(y * W + x) * 4 + 3] * Math.max(0, k));
+    }
+  console.log(`  narrowed ${bx1 - bx0 + 1} → ${want}px wide`);
+  bx0 = nx0;
+  bx1 = nx1;
+}
+
 mkdirSync(path.dirname(out), { recursive: true });
 await sharp(outBuf, { raw: { width: W, height: H, channels: 4 } })
   .extract({ left: bx0, top: by0, width: bx1 - bx0 + 1, height: by1 - by0 + 1 })

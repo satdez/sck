@@ -10,6 +10,7 @@ import { nextStep } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
 import { Obj3D, Pop, type Obj } from "./debit-ui";
 import { ModeSwitch } from "./mode-switch";
+import { SoloLogo } from "@/components/solo-logo";
 import { AppShell } from "./shell";
 import { useObjects } from "./skins";
 import { BrandMark, Chip } from "./ui";
@@ -106,7 +107,7 @@ export function DebitHome() {
 
             <Link
               href="/editor"
-              className="debit-dark debit-bio debit-tile group relative mt-6 flex h-full min-h-[176px] flex-col rounded-[16px] p-5 pr-[44%] sm:p-6 sm:pr-[44%]"
+              className="debit-dark debit-bio debit-tile group relative mt-1 flex h-full min-h-[176px] flex-col rounded-[16px] p-5 pr-[44%] sm:p-6 sm:pr-[44%]"
             >
               {/* a hero illustration drawn for each object set (public/hero-bio, cut by scripts/hero/cut.mjs):
                   bigger than a tile icon, and it rises out of the card's top edge */}
@@ -292,6 +293,11 @@ export function DebitHome() {
               </Pop>
             </div>
           </div>
+        </div>
+
+        {/* page end: the solo wordmark as a thin outline, only its top half showing, fading where it's cut */}
+        <div aria-hidden className="debit-signoff pointer-events-none -mt-2 aspect-[162/44] w-full overflow-hidden select-none">
+          <SoloLogo color="transparent" className="block h-auto w-full" height={69} />
         </div>
       </div>
     </AppShell>
