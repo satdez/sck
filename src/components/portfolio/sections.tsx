@@ -350,7 +350,12 @@ function FeaturedTile({ item, index, sec }: { item: FeaturedItem; index: number;
   const { layout } = useLayout();
   const [playing, setPlaying] = useState(false);
   const src = embedSrc(item.platform, item.url);
-  const inner = playing && src ? (
+  // YouTube is 16:9: wide in bento, video-shaped elsewhere. Reels/TikToks stay tall.
+  const wide = item.platform === "youtube";
+  // Half-width video tiles are too small to carry a play button, a count and a title on top of
+  // the picture: there the title sits under the thumbnail. Bento tiles are wide enough to overlay.
+  const stacked = wide && layout !== "bento";
+  const frame = playing && src ? (
     <iframe
       src={src}
       title={item.caption}
@@ -358,6 +363,15 @@ function FeaturedTile({ item, index, sec }: { item: FeaturedItem; index: number;
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       loading="lazy"
     />
+  ) : stacked ? (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={item.thumbnail} alt="" className="lift-img absolute inset-0 size-full object-cover" />
+      <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-1 text-[11px] leading-none font-medium text-white backdrop-blur-md">
+        <Play className="size-2.5 fill-current" />
+        {fmtCompact(item.views)} views
+      </span>
+    </>
   ) : (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -373,14 +387,23 @@ function FeaturedTile({ item, index, sec }: { item: FeaturedItem; index: number;
       <E as="p" path={ep.item(sec, index, "caption")} value={item.caption} ph="Caption" className="absolute right-3 bottom-3 left-3 line-clamp-2 text-sm leading-snug font-semibold text-white" />
     </>
   );
-  // YouTube is 16:9: wide in bento, video-shaped elsewhere. Reels/TikToks stay tall.
-  const wide = item.platform === "youtube";
+  const inner = stacked ? (
+    <>
+      <span className="relative block aspect-video w-full overflow-hidden bg-black">{frame}</span>
+      {/* padding lives on the wrapper: on the clamped line itself, a third line shows through it */}
+      <span className="block px-3 py-2.5">
+        <E as="p" path={ep.item(sec, index, "caption")} value={item.caption} ph="Caption" className="line-clamp-2 text-[13px] leading-snug font-semibold text-pretty" />
+      </span>
+    </>
+  ) : (
+    frame
+  );
   return (
     <Tile
       size={wide ? { bento: "w", split: "s", editorial: "s", list: "s", cards: "s" } : "t"}
       index={index}
       item={index}
-      className={`bg-black text-white ${layout === "bento" ? "" : wide ? "aspect-video" : "aspect-[9/16]"}`}
+      className={stacked ? "flex flex-col overflow-hidden" : `bg-black text-white ${layout === "bento" ? "" : "aspect-[9/16]"}`}
       onClick={src && !playing ? () => setPlaying(true) : undefined}
       href={!src ? item.url : undefined}
       label={`Play: ${item.caption}`}

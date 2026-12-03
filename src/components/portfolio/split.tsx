@@ -7,10 +7,11 @@ import type { Portfolio, SectionOf } from "@/lib/types";
 import { PLATFORM_COLOR, PLATFORM_LABEL, PlatformIcon } from "../platform-icon";
 import { ShareSheet } from "../share-sheet";
 import { LayoutContext } from "./layout-context";
-import { Avatar, Banner } from "./profile";
+import { Availability, Avatar, Banner } from "./profile";
 import { SectionTiles } from "./sections";
 import { E, ep } from "./edit-context";
 import { ReachOut } from "../solo/reach-out";
+import { TrustRow } from "../solo/trust-row";
 
 /** Luma-style label with a hairline under it ("Hosted By", "About Event"). */
 function Label({ children }: { children: ReactNode }) {
@@ -57,7 +58,7 @@ export function SplitLayout({ portfolio }: { portfolio: Portfolio }) {
 
         <div data-ed-profile className="order-3 flex items-center gap-3">
           <Avatar src={p.avatar} name={p.name} className="size-10 ring-0" />
-          <div className="min-w-0 flex-1">
+          <div data-ed-field="name" className="min-w-0 flex-1">
             <p className="text-xs text-muted">Creator</p>
             <p className="flex items-center gap-1 truncate font-semibold">
               {p.name}
@@ -117,14 +118,21 @@ export function SplitLayout({ portfolio }: { portfolio: Portfolio }) {
       {/* ── right: the pitch, then the work ── */}
       <main className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-col @3xl:gap-10">
         <header data-ed-profile className="enter order-2 flex flex-col gap-5 @3xl:gap-6" style={{ ["--i" as string]: 1 }}>
+          {/* switched off, the editor still shows a dashed pill to tap it back on */}
+          {!p.available && (
+            <span className="w-fit">
+              <Availability on={false} />
+            </span>
+          )}
           {p.available && (
-            <span className="inline-flex w-fit items-center gap-2 rounded-[calc(var(--p-radius)*0.5)] bg-surface px-3 py-1.5 text-sm shadow-[inset_0_0_0_1px_var(--p-line)]">
+            <span data-ed-field="available" className="inline-flex w-fit items-center gap-2 rounded-[calc(var(--p-radius)*0.5)] bg-surface px-3 py-1.5 text-sm shadow-[inset_0_0_0_1px_var(--p-line)]">
               <span className="live-dot size-2 rounded-full bg-[#22c55e]" />
               <span className="text-muted">Open to collabs</span>
-              {p.location && <span className="font-medium">{p.location.split(",")[0]}</span>}
+              {p.location && <span data-ed-field="location" className="font-medium">{p.location.split(",")[0]}</span>}
             </span>
           )}
           <E as="h1" path="profile.name" value={p.name} ph="Your name" className="font-display text-[clamp(2.5rem,7cqw,4rem)] leading-[1.02] font-semibold tracking-[-0.025em] text-balance" />
+          <TrustRow slug={portfolio.slug} />
           <div className="flex flex-col gap-4">
             {/* the total adds up the Socials counts, so in the editor a tap opens Socials to change them */}
             {reach > 0 && (

@@ -50,7 +50,7 @@ export function FanShop({ slug, name, wide }: { slug: string; name: string; wide
   const top = offers.filter((o) => o.kind !== "tip").slice(0, 3);
 
   return (
-    <section id="shop" className={`mx-auto flex w-full scroll-mt-6 flex-col gap-3 px-4 pb-8 ${wide ? "max-w-[1080px] @3xl:px-8" : "max-w-[560px]"}`}>
+    <section id="shop" data-ed-auto="shop" className={`mx-auto flex w-full scroll-mt-6 flex-col gap-3 px-4 pb-8 ${wide ? "max-w-[1080px] @3xl:px-8" : "max-w-[560px]"}`}>
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h2 className="font-display text-lg font-semibold tracking-tight">Shop &amp; ask {first}</h2>
         <Link href={`/${slug}/shop`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted hover:text-ink">

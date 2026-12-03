@@ -10,6 +10,7 @@ import { Actions, Availability, Avatar, Banner } from "./profile";
 import { SectionTiles } from "./sections";
 import { E, ep } from "./edit-context";
 import { ReachOut } from "../solo/reach-out";
+import { TrustRow } from "../solo/trust-row";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -206,7 +207,7 @@ export function EditorialLayout({ portfolio }: { portfolio: Portfolio }) {
       <header data-ed-profile className="flex flex-col gap-6">
         {/* masthead */}
         <div className="enter flex items-center justify-between border-b border-line pb-3" style={{ ["--i" as string]: 0 }}>
-          <span className="p-label flex items-center gap-1.5">
+          <span data-ed-field="name" className="p-label flex items-center gap-1.5">
             {p.name}
           </span>
           <span data-ed-field="tags" className="p-label hidden @xl:block">{p.tags.slice(0, 3).join(" · ")}</span>
@@ -223,6 +224,8 @@ export function EditorialLayout({ portfolio }: { portfolio: Portfolio }) {
         >
           <E path="profile.name" value={p.name} ph="Your name" />
         </h1>
+
+        <TrustRow slug={portfolio.slug} />
 
         <div className="grid gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-12">
           <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="font-display text-[clamp(1.35rem,3cqw,1.9rem)] leading-[1.25] tracking-tight text-pretty" />

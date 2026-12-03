@@ -5,6 +5,7 @@ import type { Portfolio } from "@/lib/types";
 import { ShareSheet } from "../share-sheet";
 import { E, useEditing } from "./edit-context";
 import { ReachOut } from "../solo/reach-out";
+import { TrustRow } from "../solo/trust-row";
 
 type Variant = "side" | "center" | "cover";
 
@@ -107,6 +108,7 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
         <div className="flex min-w-0 flex-col gap-2 px-1">
           {name}
         </div>
+        <TrustRow slug={portfolio.slug} />
         <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="px-1 text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         <div className="px-1">{meta()}</div>
         <div className="px-1">
@@ -126,6 +128,7 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
         <div className="flex min-w-0 max-w-full flex-col items-center gap-1.5">
           {name}
         </div>
+        <TrustRow slug={portfolio.slug} />
         <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[38ch] text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         {meta(true)}
         <Availability on={p.available} />
@@ -149,6 +152,7 @@ export function ProfileBlock({ portfolio, variant }: { portfolio: Portfolio; var
         </div>
         <Actions slug={portfolio.slug} name={p.name} label={p.reachLabel} />
       </div>
+      <TrustRow slug={portfolio.slug} className="mx-2" />
       <div className="flex flex-col gap-3 px-2 @3xl:flex-row @3xl:items-center @3xl:justify-between">
         <E as="p" multiline max={160} path="profile.bio" value={p.bio} ph="One line about you" className="max-w-[56ch] text-[15px] leading-relaxed text-pretty [overflow-wrap:anywhere]" />
         <Availability on={p.available} />

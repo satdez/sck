@@ -360,7 +360,8 @@ export function ItemSheet({
       open={!!target}
       onClose={onClose}
       icon={meta.icon}
-      title={meta.summary(item).trim() || meta.label}
+      // a one-card section is named for what it is; its summary there is a raw email or link
+      title={meta.single ? meta.label : meta.summary(item).trim() || meta.label}
       sub={
         <button type="button" onClick={() => onSection(s.id)} className="underline-offset-2 hover:underline">
           {s.title}

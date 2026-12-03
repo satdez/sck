@@ -9,6 +9,7 @@ import { EditorialLayout } from "./editorial";
 import { ProfileBlock } from "./profile";
 import { SectionTiles } from "./sections";
 import { SplitLayout } from "./split";
+import { StickyCta } from "./sticky-cta";
 import { ThemeScope } from "./theme-scope";
 import { ShareSheet } from "../share-sheet";
 import { SoloLogo } from "../solo-logo";
@@ -105,7 +106,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
         <DealHistory slug={portfolio.slug} wide={layout !== "list"} />
         <FanShop slug={portfolio.slug} name={portfolio.profile.name} wide={layout !== "list"} />
 
-        <footer className="flex justify-center pt-2 pb-10">
+        <footer data-ed-auto="footer" className="flex justify-center pt-2 pb-10">
           <a
             href="https://sck.bio"
             target="_blank"
@@ -121,7 +122,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
         {/* phones: the ask is always one tap away. Sticky (not fixed) so it stays inside
             whatever frame renders the page, and rests after the footer at the very end. */}
         {hasContact && (
-          <div className="p-cta sticky z-20 flex gap-2 px-4 pt-2 @3xl:hidden">
+          <StickyCta>
             <ReachOut
               name={portfolio.profile.name}
               trigger={
@@ -142,7 +143,7 @@ export function PortfolioView({ portfolio, className = "" }: { portfolio: Portfo
                 </button>
               }
             />
-          </div>
+          </StickyCta>
         )}
       </LayoutContext.Provider>
     </ThemeScope>

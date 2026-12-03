@@ -34,7 +34,7 @@ import { toast } from "sonner";
 import { checkSlug, publish } from "@/app/actions";
 import { PortfolioView } from "@/components/portfolio/portfolio-view";
 import { ShareSheet } from "@/components/share-sheet";
-import { SoloCoinWordmark, SoloMark } from "@/components/solo-logo";
+import { SoloCoinWordmark } from "@/components/solo-logo";
 import { SAMPLE } from "@/lib/sample";
 import { resolveTheme } from "@/lib/themes";
 import type { Portfolio } from "@/lib/types";
@@ -291,12 +291,12 @@ export default function Editor() {
   /* ───────── top bar (phones: one slim 44px row) · `tools`: the on-page editor's own buttons on desktop ───────── */
   const topBar = (tools?: ReactNode) => (
     <header className="ed-top flex h-11 shrink-0 items-center gap-2 border-b border-ui-line bg-ui-panel px-2 sm:h-14 sm:gap-3 sm:px-3 lg:px-4">
-      {/* back to the Creator Kit: the editor is one tool inside it (phones: the mark below does this) */}
+      {/* back to the Creator Kit home: the editor is one tool inside it */}
       <Link
         href="/kit"
         aria-label="Back to Creator Kit"
         title="Back to Creator Kit"
-        className="ui-press -ml-1 hidden h-9 shrink-0 items-center gap-1 rounded-xl pr-2.5 pl-2 text-sm font-medium text-ui-muted hover:bg-ui-sunken hover:text-ui-ink sm:inline-flex"
+        className="ui-press inline-flex size-9 shrink-0 items-center justify-center gap-1 rounded-xl text-sm font-medium text-ui-ink hover:bg-ui-sunken sm:-ml-1 sm:w-auto sm:pr-2.5 sm:pl-2 sm:text-ui-muted sm:hover:text-ui-ink"
       >
         <ArrowLeft className="size-4" strokeWidth={2} />
         <span className="hidden xl:inline">Kit</span>
@@ -305,14 +305,12 @@ export default function Editor() {
       <Link
         href="/kit"
         aria-label="Solo Creator Kit home"
-        className="ui-press flex shrink-0 items-center"
+        className="ui-press hidden shrink-0 items-center sm:flex"
       >
         {/* in the app the mark is just "solo" (coin o), as in the Solo top bar; the lockup is for the landing page */}
-        <span className="hidden -translate-y-1 items-center sm:inline-flex">
+        <span className="inline-flex -translate-y-1 items-center">
           <SoloCoinWordmark height={24} />
         </span>
-        {/* phones: just the bolt mark, so the page address gets the room */}
-        <SoloMark className="size-7 sm:hidden" />
       </Link>
 
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:mx-auto sm:flex-none">

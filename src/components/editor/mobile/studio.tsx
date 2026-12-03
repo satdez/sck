@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Eye, Layers, Monitor, Palette, PenLine, Plus, Smartphone, Tablet } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
 import {
   memo,
   useCallback,
@@ -92,6 +93,7 @@ export function MobileStudio({
   /** desktop only: edit the page at phone width (a centred column) or at full width */
   frame?: "mobile" | "desktop";
 }) {
+  const router = useRouter();
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [device, setDevice] = useState<Device>("phone");
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -238,6 +240,17 @@ export function MobileStudio({
     if (hint) dismissHint();
     const photo = t.closest<HTMLElement>("[data-ed-photo]")?.dataset.edPhoto as "avatar" | "banner" | undefined;
     if (photo) return setSheet({ k: "photo", which: photo });
+    // parts Solo fills in itself: say where they come from instead of ignoring the tap
+    const auto = t.closest<HTMLElement>("[data-ed-auto]")?.dataset.edAuto;
+    if (auto) {
+      setSheet(null);
+      if (auto === "shop") toast("Your shop is edited in Store.", { action: { label: "Open Store", onClick: () => router.push("/kit/store") } });
+      else if (auto === "collabs") toast("This fills in from your paid collabs on Solo.");
+      else toast("This sits on every sck.bio page.");
+      return;
+    }
+    // before sections: the booking card's button sits inside one, and its label is its own setting
+    if (t.closest('[data-ed-field="reach"]')) return setSheet({ k: "reach" });
     const sec = t.closest<HTMLElement>("[data-sec]");
     if (sec?.dataset.sec) {
       const item = t.closest<HTMLElement>("[data-item]");
@@ -253,7 +266,7 @@ export function MobileStudio({
     }
     if (field === "location") return setSheet({ k: "location" });
     if (field === "tags") return setSheet({ k: "tags" });
-    if (field === "reach") return setSheet({ k: "reach" });
+    if (field === "name") return setSheet({ k: "profile" });
     // Reach out and Share are for visitors: say so instead of doing nothing, and offer the way to try them
     if (t.closest("[data-ed-profile] button")) {
       toast("Visitors use this button. Try it in Preview.", { action: { label: "Preview", onClick: () => (setSheet(null), setMode("preview")) } });
