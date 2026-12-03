@@ -130,7 +130,7 @@ function ReplySettings({ onClose }: { onClose: () => void }) {
   const replies = useSolo((s) => s.creator.savedReplies);
   const [draft, setDraft] = useState("");
   return (
-    <Sheet open onOpenChange={(o) => !o && onClose()} title="Replies" description="Answer brands faster. These only apply to brand chats." footer={<Btn size="lg" className="w-full" onClick={onClose}>Done</Btn>}>
+    <Sheet open onOpenChange={(o) => !o && onClose()} title="Replies" description="Answer brands faster. These only apply to brand chats." footer={<Btn size="lg" variant="tonal" className="w-full" onClick={onClose}>Done</Btn>}>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <label className="flex items-center justify-between gap-4 rounded-xl bg-ui-sunken/60 px-3.5 py-3">

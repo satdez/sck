@@ -474,7 +474,7 @@ export function MobileStudio({
               type="button"
               disabled={!editing}
               onClick={() => setSheet(sheet?.k === "add" ? null : { k: "add" })}
-              className="ui-press ui-cta inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] leading-none font-semibold whitespace-nowrap disabled:opacity-40"
+              className="ui-press ui-tonal inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] leading-none font-semibold whitespace-nowrap disabled:opacity-40"
             >
               <Plus className="size-4" strokeWidth={2.4} /> Add block
             </button>
@@ -614,7 +614,7 @@ export function MobileStudio({
                   type="button"
                   aria-label="Add a block"
                   onClick={() => setSheet({ k: "add" })}
-                  className="ui-press ui-cta mx-1.5 grid size-12 place-items-center rounded-full shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)]"
+                  className="ui-press ui-tonal mx-1.5 grid size-12 place-items-center rounded-full"
                 >
                   <Plus className="size-5" strokeWidth={2.4} />
                 </button>

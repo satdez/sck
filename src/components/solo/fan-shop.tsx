@@ -119,7 +119,7 @@ export function Checkout({ offer, creator, onClose }: { offer: Offer; creator: s
                 : "Thank you for supporting independent creators."
         }
         footer={
-          <Btn size="lg" className="w-full" onClick={onClose}>
+          <Btn size="lg" variant="tonal" className="w-full" onClick={onClose}>
             Done
           </Btn>
         }

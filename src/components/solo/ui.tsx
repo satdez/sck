@@ -102,14 +102,17 @@ export function Chip({ tone = "neutral", children, className = "" }: { tone?: To
  *                  At most ONE per region (page header, sheet footer, deal panel). Never in a list row.
  *  solid (white)   The main action inside a repeated item (a row, a card in a list, a queue entry):
  *                  Answer, Join, Upload draft, Review, Verify, Pass. Ink on dark, black on light.
+ *  tonal           A functional action that serves the screen but doesn't finish anything: Shuffle, Add block,
+ *                  Done (closing a sheet). The primary's hue as a soft tint, so it belongs without competing.
  *  ghost           The alternative beside either: View shop, Mark done, Edit, Counter.
  *  quiet           Undo or step back: Refund, Cancel, Ignore, Remove.
  *  danger          Destructive: Report, Delete.
  */
-type BtnVariant = "primary" | "solid" | "ghost" | "quiet" | "danger";
+type BtnVariant = "primary" | "tonal" | "solid" | "ghost" | "quiet" | "danger";
 const btnCls: Record<BtnVariant, string> = {
   /* the editor's Publish button: accent fill, lip/flat/pill per the chrome preference */
   primary: "ui-cta hover:brightness-[1.04]",
+  tonal: "ui-tonal",
   solid: "bg-ui-ink text-ui-bg hover:opacity-90",
   ghost: "bg-ui-panel text-ui-ink shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken",
   quiet: "text-ui-muted hover:bg-ui-sunken hover:text-ui-ink",

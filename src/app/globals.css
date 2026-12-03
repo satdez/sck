@@ -1581,13 +1581,14 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 .lp-link { color: var(--s-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
 .lp-stage { background: var(--s-stage); transition: background-color 500ms ease; }
 .lp-look { background: var(--s-card); box-shadow: inset 0 0 0 1px var(--s-line); transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease, color 200ms ease; }
-/* Shuffle wears Solo green (same in light and dark): solid lime, ink text, a slightly deeper lip along its foot */
+/* Shuffle is a functional action, so it takes the tonal tier: Solo green as a soft tint with a lime ring, below the
+   solid lime Claim button (the page's one call to action) */
 .lp-look.lp-shuffle-btn {
-  background: #96ff43;
-  color: #0b0b0b;
-  box-shadow: inset 0 -2px 0 rgb(55 113 15 / 0.28), 0 6px 16px -8px rgb(79 154 28 / 0.55);
+  background: color-mix(in oklab, #96ff43 18%, var(--s-card));
+  color: color-mix(in oklab, #4f9a1c 68%, var(--s-ink));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, #96ff43 60%, transparent);
 }
-@media (hover: hover) and (pointer: fine) { .lp-look.lp-shuffle-btn:hover { background: #8cf536; } }
+@media (hover: hover) and (pointer: fine) { .lp-look.lp-shuffle-btn:hover { background: color-mix(in oklab, #96ff43 28%, var(--s-card)); } }
 .lp-look[aria-checked="true"] { background: var(--s-ink); color: var(--s-bg); box-shadow: none; }
 .lp-live-phone { --phone-shadow: drop-shadow(0 24px 30px rgb(16 52 96 / 0.25)); }
 
@@ -2240,3 +2241,67 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
+
+/* ── Tonal button: the functional tier (Shuffle, Add block, Done) ──
+   Below the primary (.ui-cta / .ui-btn--primary, one per region, the action that ships or moves money) and beside
+   the ghost. Same family as the primary: the same hue, but as a soft tint with ink text and a hairline ring, so it
+   reads as part of the theme without competing. Each skin and Debit button style gives it its own corners and press. */
+.ui-tonal {
+  --t: var(--ui-accent);
+  background: color-mix(in oklab, var(--t) 16%, var(--ui-panel));
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 40%, var(--ui-line));
+  transition: background-color 150ms ease, transform 110ms ease-out, box-shadow 110ms ease-out;
+}
+/* dark: a tint of the hue reads muddy (gold turns brown), so the face stays near the panel and the hue moves into
+   the label and the ring */
+:root[data-ui-dark="true"] .ui-tonal {
+  background: color-mix(in oklab, var(--t) 7%, var(--ui-panel));
+  color: color-mix(in oklab, var(--t) 78%, var(--ui-ink));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 38%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ui-tonal:not(:disabled):hover { background: color-mix(in oklab, var(--t) 24%, var(--ui-panel)); }
+  :root[data-ui-dark="true"] .ui-tonal:not(:disabled):hover { background: color-mix(in oklab, var(--t) 13%, var(--ui-panel)); }
+}
+/* editor chrome preference: lip and pill, as the primary */
+.ed[data-ui-button="lip"] .ui-tonal { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 40%, var(--ui-line)), 0 2px 0 color-mix(in oklab, var(--t) 30%, var(--ui-line)); }
+.ed[data-ui-button="lip"] .ui-tonal:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 40%, var(--ui-line)); }
+.ed[data-ui-button="pill"] .ui-tonal { border-radius: 999px; }
+/* Vault: square, a 1px ink frame and no extrusion (the extrusion is the primary's) */
+[data-ui-skin="vault"] .ui-tonal { border-radius: 0 !important; box-shadow: inset 0 0 0 1px var(--ui-ink); }
+[data-ui-skin="vault"] .ui-tonal:not(:disabled):active { transform: translate(1px, 1px); }
+/* Glass: round like its other buttons */
+[data-ui-skin="glass"] .ui-tonal { border-radius: 999px !important; }
+
+/* Debit: tinted from the palette hue, shaped by the picked button style (Preferences › Buttons) */
+:root[data-ui-skin="debit"] .ui-tonal { --t: var(--ui-brand, #ffcb45); }
+/* Edge (default): the NeoPOP face at half the depth: a tinted face on a 2px edge in the hue */
+:root[data-ui-skin="debit"]:not([data-ui-dbtn]) .ui-tonal,
+:root[data-ui-skin="debit"][data-ui-dbtn="edge"] .ui-tonal {
+  --edge: color-mix(in oklab, var(--t) 55%, var(--ui-ink) 12%);
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 45%, var(--ui-line)), 1px 0 0 var(--edge), 1px 2px 0 var(--edge), 0 2px 0 var(--edge);
+}
+:root[data-ui-skin="debit"][data-ui-dark="true"]:not([data-ui-dbtn]) .ui-tonal,
+:root[data-ui-skin="debit"][data-ui-dark="true"][data-ui-dbtn="edge"] .ui-tonal { --edge: color-mix(in oklab, var(--t) 40%, #000); }
+:root[data-ui-skin="debit"]:not([data-ui-dbtn]) .ui-tonal:not(:disabled):active,
+:root[data-ui-skin="debit"][data-ui-dbtn="edge"] .ui-tonal:not(:disabled):active {
+  transform: translate(1px, 2px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 45%, var(--ui-line));
+}
+/* Pill: round, tinted, no coloured glow */
+:root[data-ui-skin="debit"][data-ui-dbtn="pill"] .ui-tonal { border-radius: 999px !important; }
+:root[data-ui-skin="debit"][data-ui-dbtn="pill"] .ui-tonal:not(:disabled):active { transform: scale(0.97); }
+/* Mono: neutral, since its primary is the page's ink: a sunken face with a hairline */
+:root[data-ui-skin="debit"][data-ui-dbtn="mono"] .ui-tonal {
+  --t: var(--ui-ink);
+  border-radius: 6px !important;
+  background: color-mix(in oklab, var(--ui-ink) 6%, var(--ui-panel));
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+}
+/* Solo green: the deep green on light, the logo lime on dark */
+:root[data-ui-skin="debit"][data-ui-dbtn="solo"] .ui-tonal { --t: #3a7a12; border-radius: 6px !important; }
+:root[data-ui-skin="debit"][data-ui-dark="true"][data-ui-dbtn="solo"] .ui-tonal { --t: #96ff43; }
+:root[data-ui-skin="debit"]:is([data-ui-dbtn="mono"], [data-ui-dbtn="solo"]) .ui-tonal:not(:disabled):active { transform: translateY(1px); }

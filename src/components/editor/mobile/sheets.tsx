@@ -1115,7 +1115,7 @@ export function ThemeSheet({ draft, setDraft, open, onClose }: { draft: Portfoli
           type="button"
           aria-label="Shuffle colour, font and background"
           onClick={() => setDraft((d) => ({ ...d, theme: shuffleTheme(d.theme) }))}
-          className="ui-press ui-cta inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold"
+          className="ui-press ui-tonal inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold"
         >
           <Shuffle className="size-3.5" /> Shuffle
         </button>
