@@ -356,3 +356,43 @@ Row 2: (5) a board with sticky notes, one with a checkmark · (6) a document wit
 Row 3: (9) a megaphone · (10) an alarm clock with two bells · (11) a warning triangle with an exclamation mark · (12) a rosette award badge with a checkmark in the centre
 Row 4: (13) a cut diamond gem · (14) a notification bell with a small smiling face · (15) two interlocked chain links · (16) a rocket pointing up and to the right
 ```
+
+---
+
+## Glass (`glass`): Spring's set
+
+White frosted porcelain on mid-grey, no tiles. One set serves both modes: light pages darken it to smoked graphite in
+CSS (globals.css, `img.debit-obj[src*="/icons/glass/"]`). Its sheets have their own order in manifest.json (`glass-a`;
+`glass-x` was a stray sheet we took four icons from), and the objects it doesn't have yet fall back to line icons
+(`PARTIAL` in src/components/solo/debit-ui.tsx). Still to make: profile, deals, coins, escrow and a real digital-product
+(it borrows the shopping bag).
+
+```
+A 4×4 grid of 16 standalone 3D icons on a flat, even mid-grey background (#808080), evenly spaced with generous gaps,
+each centred in its cell. No tiles, no rounded squares, no plates or containers behind them: each icon is just the
+object itself. Style: Apple iOS 26 "Liquid Glass". Each object is sculpted from thick, frosted, milky-white glass,
+mostly opaque, with softly rounded bevelled edges, a crisp specular highlight along its top edges and a faint inner
+glow where the glass is thickest. Neutral colours only (white to pale grey glass, no tint). Simple, bold silhouettes
+like SF Symbols, made three-dimensional with real depth. Soft studio light from the top left, identical across all 16.
+All objects face the camera straight on, the same slight top-down angle. No drop shadows, no cast shadows on the
+background, no reflections, no text, no gradient behind. Square 1:1 image, high resolution. Icons, in reading order: …
+```
+
+Cut: `node scripts/icons/slice.mjs scripts/icons/in/glass-a.png glass glass-a --holes link,store,tips`. Gemini's
+sparkle overlapped the bar chart on sheet A, so it was painted out by hand first (unmark.mjs also ate the chart's
+grey shading).
+
+## Gilt (`gilt` + `gilt-black`): porcelain with gold accents
+
+Two-tone set: white porcelain for dark pages (`public/icons/gilt`), black for light pages (`public/icons/gilt-black`);
+Obj3D draws both and CSS shows one (`.obj-on-dark` / `.obj-on-light`). Same shapes, so each black sheet is the white
+sheet redrawn ("Redraw this exact sheet… deep black porcelain glass… the gold stays exactly as it is").
+
+    node scripts/icons/slice.mjs scripts/icons/in/gilt-white-b.png gilt b --holes link
+    node scripts/icons/slice.mjs scripts/icons/in/gilt-black-b.png gilt-black b --holes link
+
+Done: sheet B (both tones). Pending: sheet A (both tones); until then `PARTIAL.gilt` in debit-ui.tsx lists what exists.
+
+Glass black (`glass-black`, sheet glass-a): the black porcelain redraw of Glass sheet A, shown on light pages. Watermark was
+merged into the analytics base: painted out by hand in `in/glass-black-a-clean2.png`.
+Until Gilt sheet A exists, Gilt borrows its missing objects from Glass (`BORROW` in debit-ui.tsx), in both tones.

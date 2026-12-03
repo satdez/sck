@@ -1,30 +1,143 @@
 {
   "$comment": "Icon names per generated sheet, in reading order (row by row, left to right). slice.mjs names cutouts from this. Keep in sync with prompts.md.",
   "styles": {
-    "flat": { "label": "Flat duotone", "bg": "#FFFFFF" },
-    "gloss": { "label": "Soft gloss 3D", "bg": "#FFFFFF" },
-    "clay": { "label": "Clay 3D", "bg": "#FFFFFF" },
-    "neon": { "label": "Lime glass 3D (dark)", "bg": "#141519" },
-    "jade": { "label": "Jade 3D", "bg": "#1E1F22" },
-    "spot": { "label": "Indigo spot", "bg": "#141414" },
-    "candy": { "label": "Candy gloss", "bg": "#FFFFFF" },
-    "pop": { "label": "Pop flat", "bg": "#111111" },
-    "lime": { "label": "Lime 3D (Solo green)", "bg": "#1E1F22" },
-    "brand3d": { "label": "Brand 3D (logo lime, white, gold)", "bg": "#1E1F22" },
-    "brandspot": { "label": "Brand spot (logo lime, white, gold)", "bg": "#141414" }
+    "flat": {
+      "label": "Flat duotone",
+      "bg": "#FFFFFF"
+    },
+    "gloss": {
+      "label": "Soft gloss 3D",
+      "bg": "#FFFFFF"
+    },
+    "clay": {
+      "label": "Clay 3D",
+      "bg": "#FFFFFF"
+    },
+    "neon": {
+      "label": "Lime glass 3D (dark)",
+      "bg": "#141519"
+    },
+    "jade": {
+      "label": "Jade 3D",
+      "bg": "#1E1F22"
+    },
+    "spot": {
+      "label": "Indigo spot",
+      "bg": "#141414"
+    },
+    "candy": {
+      "label": "Candy gloss",
+      "bg": "#FFFFFF"
+    },
+    "pop": {
+      "label": "Pop flat",
+      "bg": "#111111"
+    },
+    "lime": {
+      "label": "Lime 3D (Solo green)",
+      "bg": "#1E1F22"
+    },
+    "brand3d": {
+      "label": "Brand 3D (logo lime, white, gold)",
+      "bg": "#1E1F22"
+    },
+    "brandspot": {
+      "label": "Brand spot (logo lime, white, gold)",
+      "bg": "#141414"
+    },
+    "glass": {
+      "label": "Glass (Spring): frosted porcelain, white; graphite in light mode via CSS",
+      "bg": "#808080"
+    },
+    "gilt": {
+      "label": "Gilt: white porcelain with gold accents (dark pages)",
+      "bg": "#808080"
+    },
+    "gilt-black": {
+      "label": "Gilt: black porcelain with gold accents (light pages)",
+      "bg": "#808080"
+    },
+    "glass-black": {
+      "label": "Glass, black porcelain (light pages)",
+      "bg": "#808080"
+    },
+    "butter": {
+      "label": "Butter: warm matte clay, butter yellow and leaf green (Butter theme)",
+      "bg": "#808080"
+    }
   },
   "sheets": {
     "a": [
-      "home", "inbox", "deals", "store",
-      "payouts", "profile", "bio-page", "dm-automation",
-      "digital-product", "paid-call", "priority-dm", "tips",
-      "analytics", "media-kit", "calendar", "caption"
+      "home",
+      "inbox",
+      "deals",
+      "store",
+      "payouts",
+      "profile",
+      "bio-page",
+      "dm-automation",
+      "digital-product",
+      "paid-call",
+      "priority-dm",
+      "tips",
+      "analytics",
+      "media-kit",
+      "calendar",
+      "caption"
     ],
     "b": [
-      "escrow", "coins", "cash", "invoice",
-      "brief", "contract", "verified", "review",
-      "live", "deadline", "dispute", "approved",
-      "pro", "bell", "link", "launch"
+      "escrow",
+      "coins",
+      "cash",
+      "invoice",
+      "brief",
+      "contract",
+      "verified",
+      "review",
+      "live",
+      "deadline",
+      "dispute",
+      "approved",
+      "pro",
+      "bell",
+      "link",
+      "launch"
+    ],
+    "glass-a": [
+      "home",
+      "inbox",
+      "store",
+      "payouts",
+      "launch",
+      "link",
+      "live",
+      "bell",
+      "calendar",
+      "dm-automation",
+      "paid-call",
+      "priority-dm",
+      "tips",
+      "bio-page",
+      "media-kit",
+      "analytics"
+    ],
+    "glass-x": [
+      "x-camera",
+      "x-mail",
+      "review",
+      "x-gear",
+      "x-heart",
+      "x-music",
+      "caption",
+      "x-pin",
+      "x-bag",
+      "x-calendar",
+      "x-star",
+      "x-bell",
+      "pro",
+      "x-book",
+      "cash",
+      "x-globe"
     ]
   }
 }
