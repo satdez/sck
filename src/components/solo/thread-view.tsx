@@ -156,8 +156,11 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
                 )}
               </span>
             )}
-            <Btn size="sm" variant="ghost" className="lg:hidden" onClick={() => setDealOpen(true)}>
+            <Btn size="sm" variant="ghost" className="relative lg:hidden" onClick={() => setDealOpen(true)} aria-label={step.yours && !canBrief ? "Deal, your turn" : undefined}>
               <Briefcase className="size-3.5" /> Deal
+              {step.yours && !canBrief && thread.stage !== "brief" && (
+                <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-ui-ink ring-2 ring-ui-bg" aria-hidden />
+              )}
             </Btn>
             {viewer === "creator" && <ThreadMenu thread={thread} />}
             <button
@@ -180,11 +183,6 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
           {canBrief && (
             <Btn size="sm" onClick={() => setComposer({ counter: false })}>
               <FilePlus2 className="size-3.5" /> Send brief
-            </Btn>
-          )}
-          {step.yours && !canBrief && thread.stage !== "brief" && (
-            <Btn size="sm" variant="ghost" className="lg:hidden" onClick={() => setDealOpen(true)}>
-              Open deal
             </Btn>
           )}
         </div>
