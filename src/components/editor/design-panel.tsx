@@ -69,7 +69,7 @@ function ActionButton({
       aria-label={label}
       className={`ui-press inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-semibold transition-colors lg:h-9 lg:px-3.5 lg:text-[13px] ${
         primary
-          ? "ui-tonal" // a functional action (Shuffle): the tonal tier, so Publish stays the one loud button
+          ? "ui-tonal" // a functional action (Shuffle): the tonal tier, so Publish stays the one coloured button
           : "text-ui-ink shadow-[inset_0_0_0_1px_var(--ui-line)] hover:bg-ui-sunken"
       }`}
     >

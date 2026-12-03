@@ -2244,64 +2244,46 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 
 /* ── Tonal button: the functional tier (Shuffle, Add block, Done) ──
    Below the primary (.ui-cta / .ui-btn--primary, one per region, the action that ships or moves money) and beside
-   the ghost. Same family as the primary: the same hue, but as a soft tint with ink text and a hairline ring, so it
-   reads as part of the theme without competing. Each skin and Debit button style gives it its own corners and press. */
+   the ghost. It takes the page's opposite: white with dark text in dark mode, near-black with white text in light mode,
+   so it has full contrast without the primary's colour. Each skin and Debit button style gives it its own corners
+   and press. Where the primary is already ink (Vault, Debit Mono) it stays an outline so the two don't match. */
 .ui-tonal {
-  --t: var(--ui-accent);
-  background: color-mix(in oklab, var(--t) 16%, var(--ui-panel));
-  color: var(--ui-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 40%, var(--ui-line));
-  transition: background-color 150ms ease, transform 110ms ease-out, box-shadow 110ms ease-out;
-}
-/* dark: a tint of the hue reads muddy (gold turns brown), so the face stays near the panel and the hue moves into
-   the label and the ring */
-:root[data-ui-dark="true"] .ui-tonal {
-  background: color-mix(in oklab, var(--t) 7%, var(--ui-panel));
-  color: color-mix(in oklab, var(--t) 78%, var(--ui-ink));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 38%, transparent);
+  background: var(--ui-ink);
+  color: var(--ui-bg);
+  box-shadow: none;
+  transition: opacity 150ms ease, transform 110ms ease-out, box-shadow 110ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ui-tonal:not(:disabled):hover { background: color-mix(in oklab, var(--t) 24%, var(--ui-panel)); }
-  :root[data-ui-dark="true"] .ui-tonal:not(:disabled):hover { background: color-mix(in oklab, var(--t) 13%, var(--ui-panel)); }
+  .ui-tonal:not(:disabled):hover { opacity: 0.9; }
 }
 /* editor chrome preference: lip and pill, as the primary */
-.ed[data-ui-button="lip"] .ui-tonal { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 40%, var(--ui-line)), 0 2px 0 color-mix(in oklab, var(--t) 30%, var(--ui-line)); }
-.ed[data-ui-button="lip"] .ui-tonal:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 40%, var(--ui-line)); }
+.ed[data-ui-button="lip"] .ui-tonal { box-shadow: 0 2px 0 color-mix(in oklab, var(--ui-ink) 45%, var(--ui-bg)); }
+.ed[data-ui-button="lip"] .ui-tonal:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
 .ed[data-ui-button="pill"] .ui-tonal { border-radius: 999px; }
-/* Vault: square, a 1px ink frame and no extrusion (the extrusion is the primary's) */
-[data-ui-skin="vault"] .ui-tonal { border-radius: 0 !important; box-shadow: inset 0 0 0 1px var(--ui-ink); }
+/* Vault: its primary is ink, so this is the square ink frame, no extrusion */
+[data-ui-skin="vault"] .ui-tonal { border-radius: 0 !important; background: transparent; color: var(--ui-ink); box-shadow: inset 0 0 0 1px var(--ui-ink); }
 [data-ui-skin="vault"] .ui-tonal:not(:disabled):active { transform: translate(1px, 1px); }
 /* Glass: round like its other buttons */
 [data-ui-skin="glass"] .ui-tonal { border-radius: 999px !important; }
 
-/* Debit: tinted from the palette hue, shaped by the picked button style (Preferences › Buttons) */
-:root[data-ui-skin="debit"] .ui-tonal { --t: var(--ui-brand, #ffcb45); }
-/* Edge (default): the NeoPOP face at half the depth: a tinted face on a 2px edge in the hue */
-:root[data-ui-skin="debit"]:not([data-ui-dbtn]) .ui-tonal,
+/* Debit: shaped by the picked button style (Preferences › Buttons) */
+/* Edge (default): the NeoPOP face at half the depth, on an edge a step toward the page */
 :root[data-ui-skin="debit"][data-ui-dbtn="edge"] .ui-tonal {
-  --edge: color-mix(in oklab, var(--t) 55%, var(--ui-ink) 12%);
+  --edge: color-mix(in oklab, var(--ui-ink) 50%, var(--ui-bg));
   border-radius: 2px !important;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 45%, var(--ui-line)), 1px 0 0 var(--edge), 1px 2px 0 var(--edge), 0 2px 0 var(--edge);
+  box-shadow: 1px 0 0 var(--edge), 1px 2px 0 var(--edge), 0 2px 0 var(--edge);
 }
-:root[data-ui-skin="debit"][data-ui-dark="true"]:not([data-ui-dbtn]) .ui-tonal,
-:root[data-ui-skin="debit"][data-ui-dark="true"][data-ui-dbtn="edge"] .ui-tonal { --edge: color-mix(in oklab, var(--t) 40%, #000); }
-:root[data-ui-skin="debit"]:not([data-ui-dbtn]) .ui-tonal:not(:disabled):active,
-:root[data-ui-skin="debit"][data-ui-dbtn="edge"] .ui-tonal:not(:disabled):active {
-  transform: translate(1px, 2px);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 45%, var(--ui-line));
-}
-/* Pill: round, tinted, no coloured glow */
+:root[data-ui-skin="debit"][data-ui-dbtn="edge"] .ui-tonal:not(:disabled):active { transform: translate(1px, 2px); box-shadow: none; }
+/* Pill: round */
 :root[data-ui-skin="debit"][data-ui-dbtn="pill"] .ui-tonal { border-radius: 999px !important; }
 :root[data-ui-skin="debit"][data-ui-dbtn="pill"] .ui-tonal:not(:disabled):active { transform: scale(0.97); }
-/* Mono: neutral, since its primary is the page's ink: a sunken face with a hairline */
+/* Mono: its primary is ink, so this is a hairline outline */
 :root[data-ui-skin="debit"][data-ui-dbtn="mono"] .ui-tonal {
-  --t: var(--ui-ink);
   border-radius: 6px !important;
-  background: color-mix(in oklab, var(--ui-ink) 6%, var(--ui-panel));
+  background: var(--ui-panel);
   color: var(--ui-ink);
-  box-shadow: inset 0 0 0 1px var(--ui-line);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ui-ink) 30%, var(--ui-line));
 }
-/* Solo green: the deep green on light, the logo lime on dark */
-:root[data-ui-skin="debit"][data-ui-dbtn="solo"] .ui-tonal { --t: #3a7a12; border-radius: 6px !important; }
-:root[data-ui-skin="debit"][data-ui-dark="true"][data-ui-dbtn="solo"] .ui-tonal { --t: #96ff43; }
+/* Solo green: slightly sharp corners, like its primary */
+:root[data-ui-skin="debit"][data-ui-dbtn="solo"] .ui-tonal { border-radius: 6px !important; }
 :root[data-ui-skin="debit"]:is([data-ui-dbtn="mono"], [data-ui-dbtn="solo"]) .ui-tonal:not(:disabled):active { transform: translateY(1px); }

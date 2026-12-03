@@ -107,18 +107,18 @@ export function DebitHome() {
 
             <Link
               href="/editor"
-              className="debit-dark debit-bio debit-tile group relative mt-1 flex h-full min-h-[176px] flex-col rounded-[16px] p-5 pr-[44%] sm:p-6 sm:pr-[44%]"
+              className="debit-dark debit-bio debit-tile group relative flex h-full min-h-[176px] flex-col rounded-[16px] p-5 pr-[44%] sm:p-6 sm:pr-[44%]"
             >
               {/* a hero illustration drawn for each object set (public/hero-bio, cut by scripts/hero/cut.mjs):
-                  bigger than a tile icon, and it rises out of the card's top edge */}
-              {/* sits on the card's bottom edge, clipped to its rounded bottom corners, open at the top */}
-              <span aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 overflow-hidden rounded-b-[16px]">
+                  bigger than a tile icon, kept inside the card */}
+              {/* inside the card: stands on its bottom edge, inset from the right, clear of the top */}
+              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/hero-bio/${objects}.webp`}
                   alt=""
                   draggable={false}
-                  className="debit-bio-art absolute right-2 bottom-0 h-full max-w-[46%] object-contain object-right-bottom select-none sm:right-4"
+                  className="debit-bio-art absolute right-4 bottom-0 h-[84%] max-w-[42%] object-contain object-right-bottom select-none sm:right-6"
                 />
               </span>
               <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-white/60">

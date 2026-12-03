@@ -103,7 +103,7 @@ export function Chip({ tone = "neutral", children, className = "" }: { tone?: To
  *  solid (white)   The main action inside a repeated item (a row, a card in a list, a queue entry):
  *                  Answer, Join, Upload draft, Review, Verify, Pass. Ink on dark, black on light.
  *  tonal           A functional action that serves the screen but doesn't finish anything: Shuffle, Add block,
- *                  Done (closing a sheet). The primary's hue as a soft tint, so it belongs without competing.
+ *                  Done (closing a sheet). The page's opposite (white on dark, black on light), not the primary's colour.
  *  ghost           The alternative beside either: View shop, Mark done, Edit, Counter.
  *  quiet           Undo or step back: Refund, Cancel, Ignore, Remove.
  *  danger          Destructive: Report, Delete.
