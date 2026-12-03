@@ -31,7 +31,7 @@ const CHAT: Step = {
 const DEAL: Step[] = [
   {
     id: "brief",
-    icon: "brief",
+    icon: "deals",
     title: "Brief",
     note: "Brand sends the brief",
     more: [
@@ -58,7 +58,7 @@ function Node({ step, open, onToggle }: { step: Step; open: boolean; onToggle: (
   return (
     <div className={s.node} data-open={open || undefined}>
       <button type="button" className={s.head} aria-expanded={open} aria-controls={panel} onClick={onToggle}>
-        <Image className={s.icon} src={`/icons/brand3d/${step.icon}.png`} alt="" width={48} height={48} />
+        <Image className={s.icon} src={`/icons/butter/${step.icon}.png`} alt="" width={48} height={48} />
         <span className={s.text}>
           <span className={s.title}>{step.title}</span>
           <span className={s.note}>{step.note}</span>
