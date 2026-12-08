@@ -166,6 +166,8 @@ export function MobileStudio({
     if (!sc) return;
     let t = 0;
     const onIn = (e: FocusEvent) => {
+      // an open sheet is still a Radix dialog that pulls focus back into itself; the page must be able to take it
+      e.stopPropagation();
       const el = e.target as HTMLElement;
       if (el.dataset?.edit) {
         clearTimeout(t);
@@ -213,7 +215,10 @@ export function MobileStudio({
 
   const onPointerDownCapture = (e: React.PointerEvent) => {
     const a = document.activeElement as HTMLElement | null;
-    wasTyping.current = !!a?.isContentEditable && !(e.target as HTMLElement).closest("[data-edit]");
+    const onText = !!(e.target as HTMLElement).closest("[data-edit]");
+    wasTyping.current = !!a?.isContentEditable && !onText;
+    // going from a field in the sheet to text on the page: let go first, or the sheet takes focus back
+    if (onText && a?.closest(".ed-sheet")) a.blur();
   };
 
   const onClickCapture = (e: React.MouseEvent) => {
@@ -227,8 +232,8 @@ export function MobileStudio({
     }
     const t = e.target as HTMLElement;
     if (t.closest("[data-edit]")) {
-      // the caret is already in it · desktop: typing on the page, so the panel for something else steps aside
-      if (wide) setSheet(null);
+      // the caret is already in it: typing on the page, so the panel for something else steps aside
+      setSheet(null);
       return;
     }
     if (wasTyping.current) {
@@ -269,11 +274,12 @@ export function MobileStudio({
     if (field === "name") return setSheet({ k: "profile" });
     // Reach out and Share are for visitors: say so instead of doing nothing, and offer the way to try them
     if (t.closest("[data-ed-profile] button")) {
+      setSheet(null);
       toast("Visitors use this button. Try it in Preview.", { action: { label: "Preview", onClick: () => (setSheet(null), setMode("preview")) } });
       return;
     }
-    // desktop: a click on empty page or canvas puts the open panel away
-    if (wide) setSheet(null);
+    // a tap on empty page or canvas puts the open panel away
+    setSheet(null);
   };
 
   /* ───── long-press a section: lift it, drag it, drop it ───── */
@@ -463,9 +469,9 @@ export function MobileStudio({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col bg-ui-sunken">
       {/* selection + lifted styling for whatever is being edited right now */}
-      {/* desktop: the docked panel is non-modal, but the dialog underneath still sets pointer-events:none on <body>,
+      {/* the panel is non-modal, but the dialog underneath still sets pointer-events:none on <body>,
           which swallowed every click on the page while a panel was open. The page must stay clickable beside it. */}
-      {wide && editing && sheet && <style>{`body{pointer-events:auto!important}`}</style>}
+      {editing && sheet && <style>{`body{pointer-events:auto!important}`}</style>}
       {/* desktop: hovering shows what a click will edit */}
       {wide && (
         <style>{`@media (hover:hover){.ed-live [data-item]:hover,.ed-live [data-ed-photo]:hover,.ed-live [data-ed-field]:hover,.ed-live [data-sec]>h2:hover{outline:1.5px dashed color-mix(in oklab,var(--p-ink) 35%,transparent);outline-offset:3px;border-radius:var(--p-radius);cursor:pointer}.ed-live [data-edit]:not([data-edit^="s:"]):hover{outline:1.5px dashed color-mix(in oklab,var(--p-ink) 35%,transparent);outline-offset:3px;border-radius:6px;cursor:text}.ed-live [data-edit]:focus{outline:1.5px solid color-mix(in oklab,var(--p-accent) 70%,transparent);outline-offset:3px;border-radius:6px}}`}</style>
@@ -541,7 +547,8 @@ export function MobileStudio({
           ref={scroller}
           className={`no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain ${editing ? "ed-live" : "ed-mprev"}`}
           style={{
-            paddingBottom: editing ? (kb.inset ? kb.inset + 16 : 96) : undefined,
+            // phones with a sheet up: enough room to scroll the end of the page above it
+            paddingBottom: editing ? (kb.inset ? kb.inset + 16 : sheet && !wide ? "70dvh" : 96) : undefined,
             // desktop: the docked sheet takes the right edge; the page slides over so nothing hides under it
             paddingRight: wide && editing && sheet ? 404 : undefined,
             transition: wide ? "padding-right 260ms cubic-bezier(0.23,1,0.32,1)" : undefined,

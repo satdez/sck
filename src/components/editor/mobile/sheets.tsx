@@ -42,7 +42,8 @@ type SetDraft = Dispatch<SetStateAction<Portfolio>>;
 
 /**
  * A bottom sheet that rides on top of the keyboard: its bottom follows the visual viewport, so the field you are
- * typing in is never covered. `live` sheets leave the page uncovered and scrollable (theme tweaks show as you go).
+ * typing in is never covered. No sheet blocks the page: it stays scrollable above, and the studio decides what a tap
+ * there does (another part swaps the sheet, empty space closes it). `live` is the compact header, for Theme.
  */
 export function EdSheet({
   open,
@@ -69,17 +70,15 @@ export function EdSheet({
 }) {
   const kb = useKeyboard();
   const wide = useWide();
-  // desktop: a panel docked on the right, the page stays live beside it (clicking another part swaps the panel)
+  // desktop: a panel docked on the right instead of a bottom sheet
   const docked = wide;
-  const keepOpen = live || docked;
   return (
-    <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} repositionInputs={false} modal={!keepOpen} direction={docked ? "right" : "bottom"}>
+    <Drawer.Root open={open} onOpenChange={(o) => !o && onClose()} repositionInputs={false} modal={false} direction={docked ? "right" : "bottom"}>
       <Drawer.Portal>
-        {!keepOpen && <Drawer.Overlay className="fixed inset-0 z-50 bg-black/25" />}
         <Drawer.Content
           aria-describedby={undefined}
-          onPointerDownOutside={keepOpen ? (e) => e.preventDefault() : undefined}
-          onInteractOutside={keepOpen ? (e) => e.preventDefault() : undefined}
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
           className={
             docked
               ? // after:hidden: vaul pads the drawer's far side with an ::after filler; a floating panel would show it in its margin
@@ -100,7 +99,7 @@ export function EdSheet({
               {sub && <div className="mt-0.5 truncate text-xs text-ui-muted">{sub}</div>}
             </div>
             {head}
-            {keepOpen && (
+            {(docked || live || !footer) && (
               <button type="button" aria-label="Close" onClick={onClose} className="ui-press grid size-8 place-items-center rounded-full bg-ui-sunken text-ui-muted">
                 <X className="size-3.5" />
               </button>
