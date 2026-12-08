@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ArrowUpRight, ChevronRight } from "@/components/icons";
 import { fanNet, inr, settled } from "@/lib/solo/money";
@@ -15,7 +15,7 @@ import { AppShell } from "./shell";
 import { useObjects } from "./skins";
 
 /** object sets with a hero drawing in public/hero-bio */
-const HERO_BIO = new Set(["flat", "candy", "spot", "pop", "brand3d", "brandspot"]);
+const HERO_BIO = new Set(["flat", "candy", "spot", "pop", "brand3d", "brandspot", "clay"]);
 import { BrandMark, Chip } from "./ui";
 
 /**
@@ -23,10 +23,28 @@ import { BrandMark, Chip } from "./ui";
  * (title, the kit's tools with live status, coming soon, what needs you, Pro); only the craft is
  * borrowed from CRED: tiles with 3D objects, hairline cards, a serif title, a dark Pro card, a NeoPOP button.
  */
+/**
+ * Phones: the hero's sky runs up behind the top bar. While the page sits at the top the bar is see-through
+ * (html[data-sky="top"], globals.css); the first scroll brings its frosted panel back.
+ */
+function useSkyBar() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const on = () => root.setAttribute("data-sky", window.scrollY > 4 ? "under" : "top");
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", on);
+      root.removeAttribute("data-sky");
+    };
+  }, []);
+}
+
 export function DebitHome() {
   const s = useSolo((x) => x);
   const router = useRouter();
   const objects = useObjects();
+  useSkyBar();
   const first = s.creator.name.split(" ")[0];
 
   const dmSent = s.dmRules.reduce((n, r) => n + r.sent, 0);
@@ -85,11 +103,11 @@ export function DebitHome() {
     },
   ];
 
-  const soon: { name: string; obj: Obj; tint: string; pro?: boolean }[] = [
-    { name: "Link analytics", obj: "bar-chart", tint: "#dbe6ff", pro: true },
-    { name: "Media kit", obj: "page-facing-up", tint: "#eef0f3" },
-    { name: "Content calendar", obj: "spiral-calendar", tint: "#ffdfe4" },
-    { name: "Caption writer", obj: "memo", tint: "#e9e1ff" },
+  const soon: { name: string; obj: Obj; pro?: boolean }[] = [
+    { name: "Link analytics", obj: "bar-chart", pro: true },
+    { name: "Media kit", obj: "page-facing-up" },
+    { name: "Content calendar", obj: "spiral-calendar" },
+    { name: "Caption writer", obj: "memo" },
   ];
 
   return (
@@ -183,11 +201,7 @@ export function DebitHome() {
             </h3>
             <div className="flex flex-wrap gap-2.5">
               {soon.map((x) => (
-                <span
-                  key={x.name}
-                  className="debit-chip"
-                  style={{ ["--tint" as string]: x.tint }}
-                >
+                <span key={x.name} className="debit-chip">
                   <Obj3D name={x.obj} size={26} />
                   {x.name}
                   {x.pro && <span className="debit-tag">Pro</span>}

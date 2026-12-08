@@ -44,12 +44,12 @@ export function loadUiPrefs(): UiPrefs {
   } catch {
     /* storage blocked */
   }
-  // One-time migration: Debit, with Lucide icons and Brand spot objects, became the default. Everyone who saved
+  // One-time migration: Debit, with Lucide icons and Clay objects, became the default. Everyone who saved
   // something else moves to it once (with Debit's own palette); picking in Preferences afterwards sticks.
   try {
     if (!localStorage.getItem(DEBIT_MIGRATED)) {
       if (stored) {
-        stored = { ...stored, skin: "debit", palette: "", icons: "lucide", objects: "brandspot" };
+        stored = { ...stored, skin: "debit", palette: "", icons: "lucide", objects: "clay" };
         localStorage.setItem(prefsKey(), JSON.stringify(stored));
       }
       localStorage.setItem(DEBIT_MIGRATED, "1");

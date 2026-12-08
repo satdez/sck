@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 const root = process.argv[2] ?? "public/icons";
 let before = 0, after = 0;
-for (const set of ["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "glass-black", "gilt", "gilt-black", "butter"]) {
+for (const set of ["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "glass-black", "gilt", "gilt-black", "butter", "clay"]) {
   const dir = path.join(root, set);
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".png"))) {
     const p = path.join(dir, f);

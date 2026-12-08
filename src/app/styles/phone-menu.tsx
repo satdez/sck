@@ -54,6 +54,7 @@ const OBJECTS: [UiPrefs["objects"], string][] = [
   ["glass", "Glass"],
   ["gilt", "Gilt"],
   ["butter", "Butter"],
+  ["clay", "Clay"],
 ];
 // these themes always draw objects, so they only pick the set (same as Preferences › Objects)
 const ALWAYS_OBJECTS = new Set(["debit", "spring", "butter"]);

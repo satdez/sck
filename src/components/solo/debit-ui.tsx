@@ -72,6 +72,9 @@ const PARTIAL: Record<string, Set<string>> = {
   gilt: new Set(GILT_B),
   // Butter (the Butter theme's clay set): sheet A so far; the rest keep their line icons until sheet B is cut
   butter: new Set(["home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption"]),
+  // Clay: matte clay with Solo lime, one drawing for both modes (mid-tone bodies hold contrast on white and black).
+  // Cut from raw-iconset by scripts/icons/cut-tiles.py; no invoice, brief, contract, deadline, dispute or pro yet.
+  clay: new Set(["home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption", "escrow", "coins", "cash", "verified", "review", "live", "approved", "bell", "link", "launch"]),
   "gilt-black": new Set([...GILT_B, "home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption"]),
 };
 /** Sets drawn twice: white porcelain for dark pages, this black one for light pages. CSS shows one (globals.css). */

@@ -76,7 +76,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "underline",
     home: "debit",
-    prefs: { icons: "phosphor", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#0d0d0d", font: "gilroy", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain", objects: "brandspot", homeLayout: "auto" },
+    prefs: { icons: "phosphor", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#0d0d0d", font: "gilroy", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain", objects: "clay", homeLayout: "auto" },
     tokens: {
       // NeoPOP's popWhite / popBlack ramps; muted is a step darker than CRED's #8A8A8A so small grey text holds 4.5:1
       light: { "--ui-bg": "#ffffff", "--ui-panel": "#ffffff", "--ui-sunken": "#f5f5f6", "--ui-line": "#e8e8e8", "--ui-ink": "#0d0d0d", "--ui-muted": "#737373", "--ui-accent": "#0d0d0d", "--ui-accent-ink": "#ffffff" },
