@@ -49,7 +49,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "pill",
     home: "today",
-    prefs: { icons: "lucide", iconWeight: "regular", tone: "solo", accent: null, font: "inter", corner: "10", button: "lip", density: "comfortable", mode: "dark", nav: "tabs", canvas: "dots" },
+    prefs: { icons: "lucide", iconWeight: "regular", tone: "solo", accent: null, font: "inter", corner: "10", button: "lip", density: "comfortable", mode: "dark", nav: "tabs", canvas: "dots", objIcons: "on", objects: "candy", homeLayout: "list" },
     art: { bg: "#121412", panel: "#1a1c1a", ink: "#f0f1ef", accent: "#96ff43", line: "#2c2e2c" },
   },
   // after CRED / NeoPOP: near-black + ivory, serif display, 3D pop buttons, the living mosaic on Payouts
@@ -59,7 +59,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "underline",
     home: "vault",
-    prefs: { icons: "phosphor", iconWeight: "light", mode: "dark", tone: "koyla", accent: "#f4efe3", font: "gilroy", corner: "4", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "phosphor", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#f4efe3", font: "gilroy", corner: "4", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain", objIcons: "on", objects: "spot", homeLayout: "ranked" },
     tokens: {
       // NeoPOP's popBlack ramp (#0d0d0d / #161616 / #3D3D3D / #8A8A8A), ink warmed to ivory
       dark: { "--ui-bg": "#0d0d0d", "--ui-panel": "#161616", "--ui-sunken": "#1d1d1d", "--ui-line": "#262626", "--ui-ink": "#f4efe3", "--ui-muted": "#8a8a8a", "--pop-edge": "#8b8576", "--pop-edge-ghost": "#3d3d3d" },
@@ -76,7 +76,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "underline",
     home: "debit",
-    prefs: { icons: "phosphor", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#0d0d0d", font: "gilroy", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "phosphor", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#0d0d0d", font: "gilroy", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain", objects: "brandspot", homeLayout: "auto" },
     tokens: {
       // NeoPOP's popWhite / popBlack ramps; muted is a step darker than CRED's #8A8A8A so small grey text holds 4.5:1
       light: { "--ui-bg": "#ffffff", "--ui-panel": "#ffffff", "--ui-sunken": "#f5f5f6", "--ui-line": "#e8e8e8", "--ui-ink": "#0d0d0d", "--ui-muted": "#737373", "--ui-accent": "#0d0d0d", "--ui-accent-ink": "#ffffff" },
@@ -92,7 +92,7 @@ export const SKINS: Skin[] = [
     frame: "dock",
     nav: "pill",
     home: "focus",
-    prefs: { icons: "lucide", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#111113", font: "inter", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "dots" },
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#111113", font: "inter", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "dots", objIcons: "on", objects: "brand3d", homeLayout: "auto" },
     tokens: {
       light: { "--ui-bg": "#f1f1f4", "--ui-panel": "#ffffff", "--ui-sunken": "#ebebef", "--ui-line": "#e3e3e8", "--ui-ink": "#111113", "--ui-muted": "#76767f" },
       dark: { "--ui-bg": "#0d0d0f", "--ui-panel": "#19191c", "--ui-sunken": "#222226", "--ui-line": "#2a2a2f", "--ui-ink": "#f4f4f5", "--ui-muted": "#8f8f98", "--ui-accent": "#f4f4f5", "--ui-accent-ink": "#111113" },
@@ -107,7 +107,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "pill",
     home: "quad",
-    prefs: { icons: "phosphor", iconWeight: "bold", mode: "dark", tone: "koyla", accent: "#96ff43", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "phosphor", iconWeight: "bold", mode: "dark", tone: "koyla", accent: "#96ff43", font: "inter", corner: "14", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain", objIcons: "on", objects: "flat", homeLayout: "grid" },
     tokens: {
       // softer contrast: text is an off-white / soft black, the page a lifted grey, never pure black or white
       light: { "--ui-bg": "#efeff0", "--ui-panel": "#fbfbfb", "--ui-sunken": "#e8e8ea", "--ui-line": "#dfdfe1", "--ui-ink": "#2a2a2c", "--ui-muted": "#76767b", "--ui-accent": "#96ff43", "--ui-accent-ink": "#0b0b0b" },
@@ -130,7 +130,7 @@ export const SKINS: Skin[] = [
     frame: "bar",
     nav: "plain",
     home: "invite",
-    prefs: { icons: "lucide", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#131517", font: "inter", corner: "10", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain" },
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "dark", tone: "koyla", accent: "#131517", font: "inter", corner: "10", button: "flat", density: "comfortable", nav: "tabs", canvas: "plain", objIcons: "on", objects: "pop", homeLayout: "icons" },
     tokens: {
       light: { "--ui-bg": "#f4f5f6", "--ui-panel": "#ffffff", "--ui-sunken": "#ebeced", "--ui-line": "#e3e4e6", "--ui-ink": "#131517", "--ui-muted": "#737577", "--ui-accent": "#131517", "--ui-accent-ink": "#ffffff" },
       dark: { "--ui-bg": "#131517", "--ui-panel": "#1c1e20", "--ui-sunken": "#25272a", "--ui-line": "#2c2e31", "--ui-ink": "#ffffff", "--ui-muted": "#939597", "--ui-accent": "#ffffff", "--ui-accent-ink": "#131517" },
@@ -147,7 +147,7 @@ export const SKINS: Skin[] = [
     frame: "float",
     nav: "pill",
     home: "spring",
-    prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#007aff", font: "system", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "glass" },
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#007aff", font: "system", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "glass", homeLayout: "auto" },
     tokens: {
       // iOS system colours: grouped background, secondary grouped, fills, opaque separator, label, secondary label
       light: { "--ui-bg": "#f2f2f7", "--ui-panel": "#ffffff", "--ui-sunken": "#ebebf0", "--ui-line": "#e0e0e5", "--ui-ink": "#000000", "--ui-muted": "#86868b" },
@@ -172,7 +172,7 @@ export const SKINS: Skin[] = [
     frame: "float",
     nav: "pill",
     home: "spring",
-    prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#f5b83d", font: "dmsans", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "butter" },
+    prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#f5b83d", font: "dmsans", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "butter", homeLayout: "auto" },
     tokens: {
       light: { "--ui-bg": "#fbf6ec", "--ui-panel": "#fffdf8", "--ui-sunken": "#f4ecdc", "--ui-line": "#ece2cf", "--ui-ink": "#2b2416", "--ui-muted": "#857a66" },
       dark: { "--ui-bg": "#16130e", "--ui-panel": "#221e16", "--ui-sunken": "#2c271d", "--ui-line": "#3a3427", "--ui-ink": "#fbf3e2", "--ui-muted": "#a89d86" },
