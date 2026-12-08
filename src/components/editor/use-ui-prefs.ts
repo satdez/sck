@@ -5,6 +5,8 @@ import {
   DEFAULT_PREFS,
   normalizePrefs,
   prefsFromSearch,
+  prefsKey,
+  isStyleFrame,
   prefsToSearch,
   toneById,
   toneTokens,
@@ -13,7 +15,6 @@ import {
 } from "./prefs";
 import { skinTokens } from "../solo/skins";
 
-const KEY = "sck.ui.v1";
 const FONT_MIGRATED = "sck.ui.font-inter";
 const DEBIT_MIGRATED = "sck.ui.skin-debit";
 
@@ -27,16 +28,17 @@ const getDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
 export function loadUiPrefs(): UiPrefs {
   let stored: Partial<UiPrefs> | null = null;
   try {
-    stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    stored = JSON.parse(localStorage.getItem(prefsKey()) ?? "null");
   } catch {
     /* storage blocked */
   }
+  if (isStyleFrame()) return normalizePrefs(stored ?? {});
   // One-time migration: Geist used to be the default and got saved with everything else.
   // Inter (with Gilroy headings) is the default now; keep Geist only for the Vercel desk (koyla tone).
   try {
     if (stored?.font === "geist" && stored.tone !== "koyla" && !localStorage.getItem(FONT_MIGRATED)) {
       stored = { ...stored, font: "inter" };
-      localStorage.setItem(KEY, JSON.stringify(stored)); // persist now: dev StrictMode calls load() twice
+      localStorage.setItem(prefsKey(), JSON.stringify(stored)); // persist now: dev StrictMode calls load() twice
     }
     localStorage.setItem(FONT_MIGRATED, "1");
   } catch {
@@ -48,7 +50,7 @@ export function loadUiPrefs(): UiPrefs {
     if (!localStorage.getItem(DEBIT_MIGRATED)) {
       if (stored) {
         stored = { ...stored, skin: "debit", palette: "", icons: "lucide", objects: "brandspot" };
-        localStorage.setItem(KEY, JSON.stringify(stored));
+        localStorage.setItem(prefsKey(), JSON.stringify(stored));
       }
       localStorage.setItem(DEBIT_MIGRATED, "1");
     }
@@ -69,7 +71,7 @@ export function useUiPrefs() {
     try {
       const json = JSON.stringify(prefs);
       // only when it changed: a page that loaded earlier must never write its old look back over a newer one
-      if (localStorage.getItem(KEY) !== json) localStorage.setItem(KEY, json);
+      if (localStorage.getItem(prefsKey()) !== json) localStorage.setItem(prefsKey(), json);
     } catch {
       /* storage blocked: prefs last for this visit only */
     }
@@ -80,13 +82,13 @@ export function useUiPrefs() {
     const reload = () => {
       let next: UiPrefs;
       try {
-        next = normalizePrefs(JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {});
+        next = normalizePrefs(JSON.parse(localStorage.getItem(prefsKey()) ?? "null") ?? {});
       } catch {
         return;
       }
       setState((p) => (JSON.stringify(p) === JSON.stringify(next) ? p : next));
     };
-    const onStorage = (e: StorageEvent) => e.key === KEY && reload();
+    const onStorage = (e: StorageEvent) => e.key === prefsKey() && reload();
     window.addEventListener("storage", onStorage);
     window.addEventListener("sck-ui-prefs", reload);
     return () => {

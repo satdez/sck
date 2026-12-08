@@ -171,6 +171,20 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
 }
 
 /** Only non-default keys go in the link, prefixed so they never clash with app params. */
+/**
+ * Where the prefs are saved. /styles shows every theme at once, each in a frame named "solo-style:<skin>" with
+ * a key of its own, so the frames never overwrite each other or the app's saved look. window.name is used
+ * because it survives navigation inside the frame (a query string would be lost on the first tap).
+ */
+export const UI_PREFS_KEY = "sck.ui.v1";
+export const STYLE_FRAME = "solo-style:";
+export function prefsKey(): string {
+  if (typeof window === "undefined" || !window.name.startsWith(STYLE_FRAME)) return UI_PREFS_KEY;
+  return `${UI_PREFS_KEY}@${window.name.slice(STYLE_FRAME.length)}`;
+}
+/** inside a /styles frame: the look comes from the frame's own key only, never the app's saved one or a link */
+export const isStyleFrame = () => prefsKey() !== UI_PREFS_KEY;
+
 export function prefsToSearch(p: UiPrefs) {
   const u = new URLSearchParams();
   for (const k of KEYS) {

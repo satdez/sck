@@ -108,7 +108,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useSyncExternalStore, type ComponentType, type CSSProperties, type SVGProps } from "react";
-import { DEFAULT_PREFS, normalizePrefs, prefsFromSearch, type UiPrefs } from "./editor/prefs";
+import { DEFAULT_PREFS, isStyleFrame, normalizePrefs, prefsFromSearch, prefsKey, type UiPrefs } from "./editor/prefs";
 
 export type IconSet = UiPrefs["icons"];
 export type IconWeight = UiPrefs["iconWeight"];
@@ -125,7 +125,7 @@ let cache: string | null = null;
 function read(): string {
   if (cache) return cache;
   try {
-    const p = normalizePrefs({ ...JSON.parse(localStorage.getItem("sck.ui.v1") ?? "null"), ...prefsFromSearch(location.search) });
+    const p = normalizePrefs({ ...JSON.parse(localStorage.getItem(prefsKey()) ?? "null"), ...(isStyleFrame() ? null : prefsFromSearch(location.search)) });
     cache = `${p.icons}:${p.iconWeight}`;
   } catch {
     cache = `${DEFAULT_PREFS.icons}:${DEFAULT_PREFS.iconWeight}`;
@@ -137,7 +137,7 @@ function subscribe(cb: () => void) {
     cache = null;
     cb();
   };
-  const onStorage = (e: StorageEvent) => e.key === "sck.ui.v1" && fire();
+  const onStorage = (e: StorageEvent) => e.key === prefsKey() && fire();
   window.addEventListener("sck-ui-prefs", fire);
   window.addEventListener("storage", onStorage);
   return () => {

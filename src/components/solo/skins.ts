@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from "react";
 import { accentScale, oklchHex, tintNeutral, type Hue } from "@/lib/scale";
 import { readableInk } from "@/lib/themes";
-import { DEFAULT_PREFS, normalizePrefs, prefsFromSearch, type SkinId, type UiPrefs } from "../editor/prefs";
+import { DEFAULT_PREFS, isStyleFrame, normalizePrefs, prefsFromSearch, prefsKey, type SkinId, type UiPrefs } from "../editor/prefs";
 
 export type Frame = "bar" | "dock" | "float";
 export type NavLook = "pill" | "underline" | "plain";
@@ -352,12 +352,11 @@ export function skinArt(s: Skin, palette?: string): Skin["art"] & { brand: strin
 
 /* ───── reading the current skin from React (frame + money view re-render when it changes) ───── */
 
-const KEY = "sck.ui.v1";
 
 function readPrefs(): UiPrefs {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return normalizePrefs({ ...stored, ...prefsFromSearch(window.location.search) });
+    const stored = JSON.parse(localStorage.getItem(prefsKey()) ?? "null");
+    return normalizePrefs({ ...stored, ...(isStyleFrame() ? null : prefsFromSearch(window.location.search)) });
   } catch {
     return DEFAULT_PREFS;
   }
@@ -372,7 +371,7 @@ const readObjects = (): UiPrefs["objects"] => {
 const readReduced = () => readPrefs().motion === "reduced";
 
 function subscribe(cb: () => void) {
-  const onStorage = (e: StorageEvent) => e.key === KEY && cb();
+  const onStorage = (e: StorageEvent) => e.key === prefsKey() && cb();
   window.addEventListener("sck-ui-prefs", cb);
   window.addEventListener("storage", onStorage);
   return () => {
@@ -398,8 +397,8 @@ export function useDark(): boolean {
 /** Saves a new light/dark mode (keeping every other preference) and tells the app frame to repaint. */
 export function setUiMode(mode: UiPrefs["mode"]) {
   try {
-    const stored = normalizePrefs(JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {});
-    localStorage.setItem(KEY, JSON.stringify({ ...stored, mode }));
+    const stored = normalizePrefs(JSON.parse(localStorage.getItem(prefsKey()) ?? "null") ?? {});
+    localStorage.setItem(prefsKey(), JSON.stringify({ ...stored, mode }));
   } catch {
     /* storage blocked */
   }
