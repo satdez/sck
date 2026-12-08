@@ -12,16 +12,13 @@ import {
   toneTokens,
   UI_FONTS,
   type UiPrefs,
+  OBJECTS_DEFAULTS,
 } from "./prefs";
 import { skinById, skinTokens } from "../solo/skins";
 
 const FONT_MIGRATED = "sck.ui.font-inter";
 const DEBIT_MIGRATED = "sck.ui.skin-debit";
-/**
- * Bump this when a theme's default object set changes: every device that saved prefs before then is moved onto its
- * theme's current set once, on its next visit (2026-12-08: Clay became Debit's set). Picking afterwards sticks.
- */
-const OBJECTS_DEFAULTS = { key: "sck.ui.objects-defaults", version: "2026-12-08-clay" };
+
 
 function subscribeDark(cb: () => void) {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");

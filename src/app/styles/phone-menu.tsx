@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MoreHorizontal, RotateCcw } from "lucide-react";
-import { normalizePrefs, UI_FONTS, UI_PREFS_KEY, type UiPrefs } from "@/components/editor/prefs";
+import { normalizePrefs, OBJECTS_DEFAULTS, UI_FONTS, UI_PREFS_KEY, type UiPrefs } from "@/components/editor/prefs";
 
 /* Per-phone tweaks on /styles: home layout, font, icons and objects for one theme's phone.
    Kept apart from the app's own prefs (one key for all phones), and laid over each phone's seeded prefs. */
@@ -10,11 +10,30 @@ import { normalizePrefs, UI_FONTS, UI_PREFS_KEY, type UiPrefs } from "@/componen
 export const TWEAKS_KEY = "sck.styles.tweaks";
 export type Tweaks = Record<string, Partial<UiPrefs>>;
 export function loadTweaks(): Tweaks {
+  let t: Tweaks = {};
   try {
-    return JSON.parse(localStorage.getItem(TWEAKS_KEY) ?? "{}") ?? {};
+    t = JSON.parse(localStorage.getItem(TWEAKS_KEY) ?? "{}") ?? {};
   } catch {
     return {};
   }
+  // a theme's default object set changed (OBJECTS_DEFAULTS): drop each phone's old object pick once, so every phone
+  // shows its theme's current set; a phone left with no other tweak loses its tweaked dot
+  const key = `${OBJECTS_DEFAULTS.key}@styles`;
+  try {
+    if (localStorage.getItem(key) !== OBJECTS_DEFAULTS.version) {
+      for (const id of Object.keys(t)) {
+        const rest = { ...t[id] };
+        delete rest.objects;
+        if (Object.keys(rest).length) t[id] = rest;
+        else delete t[id];
+      }
+      saveTweaks(t);
+      localStorage.setItem(key, OBJECTS_DEFAULTS.version);
+    }
+  } catch {
+    /* storage blocked */
+  }
+  return t;
 }
 export function saveTweaks(t: Tweaks) {
   try {

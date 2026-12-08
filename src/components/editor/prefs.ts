@@ -179,6 +179,12 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
  * because it survives navigation inside the frame (a query string would be lost on the first tap).
  */
 export const UI_PREFS_KEY = "sck.ui.v1";
+/**
+ * Bump `version` when a theme's default object set changes: every device that saved prefs before then is moved onto its
+ * theme's current set once, on its next visit (loadUiPrefs), and /styles drops its phones' old object picks (loadTweaks).
+ * 2026-12-08: Clay became Debit's set. Picking afterwards sticks.
+ */
+export const OBJECTS_DEFAULTS = { key: "sck.ui.objects-defaults", version: "2026-12-08-clay" };
 export const STYLE_FRAME = "solo-style:";
 export function prefsKey(): string {
   if (typeof window === "undefined" || !window.name.startsWith(STYLE_FRAME)) return UI_PREFS_KEY;
