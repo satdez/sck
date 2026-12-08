@@ -49,14 +49,6 @@
       "label": "Glass (Spring): frosted porcelain, white; graphite in light mode via CSS",
       "bg": "#808080"
     },
-    "gilt": {
-      "label": "Gilt: white porcelain with gold accents (dark pages)",
-      "bg": "#808080"
-    },
-    "gilt-black": {
-      "label": "Gilt: black porcelain with gold accents (light pages)",
-      "bg": "#808080"
-    },
     "glass-black": {
       "label": "Glass, black porcelain (light pages)",
       "bg": "#808080"

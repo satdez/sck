@@ -36,7 +36,7 @@ export interface UiPrefs {
   frame: "device" | "minimal";
   device: "mobile" | "desktop";
   /** 3D objects in place of line icons: a generated set (public/icons/<set>). Debit always draws them */
-  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "gilt" | "butter" | "clay";
+  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "butter" | "clay";
   /** how Home lays out the kit, in any theme (solo/kit-tools.tsx); auto = the theme's own (Debit's home, Spring ranked, else list) */
   homeLayout: "auto" | "list" | "ranked" | "grid" | "icons";
   /** every theme but Debit: line icons (off) or the chosen object set (on) */
@@ -163,7 +163,9 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (!["thin", "light", "regular", "bold", "fill", "duotone"].includes(out.iconWeight as string)) out.iconWeight = DEFAULT_PREFS.iconWeight;
   if (out.art !== "on" && out.art !== "off") out.art = DEFAULT_PREFS.art;
   if (out.objIcons !== "on" && out.objIcons !== "off") out.objIcons = DEFAULT_PREFS.objIcons;
-  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "gilt", "butter", "clay"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
+  // Gilt was retired (it looked the same as Glass, which it borrowed most objects from)
+  if (out.objects === "gilt") out.objects = "glass";
+  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "butter", "clay"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
   if (!["auto", "list", "ranked", "grid", "icons"].includes(out.homeLayout as string)) out.homeLayout = DEFAULT_PREFS.homeLayout;
   if (!["edge", "pill", "mono", "solo"].includes(out.debitButton as string)) out.debitButton = DEFAULT_PREFS.debitButton;
   if (out.editing !== "page" && out.editing !== "panel") out.editing = DEFAULT_PREFS.editing;

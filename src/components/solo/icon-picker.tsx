@@ -20,7 +20,6 @@ const OBJECT_SETS: { id: UiPrefs["objects"]; label: string }[] = [
   { id: "spot", label: "Spot" },
   { id: "pop", label: "Pop" },
   { id: "glass", label: "Glass" },
-  { id: "gilt", label: "Gilt" },
   { id: "butter", label: "Butter" },
   { id: "clay", label: "Clay" },
 ];
@@ -34,7 +33,7 @@ const WEIGHTS: IconWeight[] = ["thin", "light", "regular", "bold", "fill", "duot
 export function IconPicker({ api }: { api: UiPrefsApi }) {
   const { prefs, set, patch } = api;
   const debit = prefs.skin === "debit";
-  // Spring always draws objects too: its Glass set, or Gilt when picked
+  // Spring always draws objects too: its Glass set, or another when picked
   const always = debit || prefs.skin === "spring" || prefs.skin === "butter";
   const objectsOn = always || prefs.objIcons === "on";
   const picked = prefs.objects;

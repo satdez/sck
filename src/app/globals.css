@@ -2473,7 +2473,7 @@ html[data-ui-motion="reduced"] .roll-strip { transition: none; }
 /* the prototype's role dial clears the taller floating tab bar on phones */
 @media (max-width: 767px) { html:is([data-ui-skin="spring"], [data-ui-skin="butter"]) .role-dial { bottom: calc(96px + env(safe-area-inset-bottom)); } }
 
-/* Two-tone object sets (Gilt): Obj3D draws the white and the black porcelain; show the one that reads on its surface.
+/* Two-tone object sets (Glass, with its black porcelain): Obj3D draws the white and the black porcelain; show the one that reads on its surface.
    White on dark pages and on the dark cards of a light page (.debit-dark), black everywhere else. */
 html[data-ui-dark="true"] .obj-on-light,
 html:not([data-ui-dark="true"]) .debit-dark .obj-on-light,

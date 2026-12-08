@@ -62,25 +62,21 @@ const MEANING: Record<Obj, string> = {
  * Sets still being generated, and what they have so far. Every other set has both sheets (scripts/icons/manifest.json).
  * Glass (Spring): sheet A plus pro, caption, review, cash; digital-product is the shopping bag until its own arrives.
  * Glass black: sheet A (light pages); the rest of Glass keeps its CSS graphite filter there.
- * Gilt: sheet B so far (gilt-white-b / gilt-black-b); it borrows the rest from Glass.
  */
 const GLASS_A = ["home", "inbox", "store", "payouts", "launch", "link", "live", "bell", "calendar", "dm-automation", "paid-call", "priority-dm", "tips", "bio-page", "media-kit", "analytics", "digital-product"];
-const GILT_B = ["escrow", "coins", "cash", "invoice", "brief", "contract", "verified", "review", "live", "deadline", "dispute", "approved", "pro", "bell", "link", "launch"];
 const PARTIAL: Record<string, Set<string>> = {
   glass: new Set([...GLASS_A, "pro", "caption", "review", "cash"]),
   "glass-black": new Set(GLASS_A),
-  gilt: new Set(GILT_B),
   // Butter (the Butter theme's clay set): sheet A so far; the rest keep their line icons until sheet B is cut
   butter: new Set(["home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption"]),
   // Clay: matte clay with Solo lime, one drawing for both modes (mid-tone bodies hold contrast on white and black).
   // Cut from raw-iconset by scripts/icons/cut-tiles.py; no invoice, brief, contract, deadline, dispute or pro yet.
   clay: new Set(["home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption", "escrow", "coins", "cash", "verified", "review", "live", "approved", "bell", "link", "launch"]),
-  "gilt-black": new Set([...GILT_B, "home", "inbox", "deals", "store", "payouts", "profile", "bio-page", "dm-automation", "digital-product", "paid-call", "priority-dm", "tips", "analytics", "media-kit", "calendar", "caption"]),
 };
 /** Sets drawn twice: white porcelain for dark pages, this black one for light pages. CSS shows one (globals.css). */
-const BLACK: Record<string, string> = { glass: "glass-black", gilt: "gilt-black" };
+const BLACK: Record<string, string> = { glass: "glass-black" };
 /** While a set is being generated, the set it borrows its missing objects from. */
-const BORROW: Record<string, string> = { gilt: "glass" };
+const BORROW: Record<string, string> = {};
 
 /** the set itself has this object */
 export const objOwn = (name: Obj, set: string) => !PARTIAL[set] || PARTIAL[set].has(MEANING[name]);

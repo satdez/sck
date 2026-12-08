@@ -52,7 +52,6 @@ const OBJECTS: [UiPrefs["objects"], string][] = [
   ["spot", "Spot"],
   ["pop", "Pop"],
   ["glass", "Glass"],
-  ["gilt", "Gilt"],
   ["butter", "Butter"],
   ["clay", "Clay"],
 ];

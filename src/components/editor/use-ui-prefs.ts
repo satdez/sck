@@ -13,10 +13,15 @@ import {
   UI_FONTS,
   type UiPrefs,
 } from "./prefs";
-import { skinTokens } from "../solo/skins";
+import { skinById, skinTokens } from "../solo/skins";
 
 const FONT_MIGRATED = "sck.ui.font-inter";
 const DEBIT_MIGRATED = "sck.ui.skin-debit";
+/**
+ * Bump this when a theme's default object set changes: every device that saved prefs before then is moved onto its
+ * theme's current set once, on its next visit (2026-12-08: Clay became Debit's set). Picking afterwards sticks.
+ */
+const OBJECTS_DEFAULTS = { key: "sck.ui.objects-defaults", version: "2026-12-08-clay" };
 
 function subscribeDark(cb: () => void) {
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -53,6 +58,22 @@ export function loadUiPrefs(): UiPrefs {
         localStorage.setItem(prefsKey(), JSON.stringify(stored));
       }
       localStorage.setItem(DEBIT_MIGRATED, "1");
+    }
+  } catch {
+    /* storage blocked */
+  }
+  try {
+    if (localStorage.getItem(OBJECTS_DEFAULTS.key) !== OBJECTS_DEFAULTS.version) {
+      if (stored) {
+        const objects = skinById(normalizePrefs(stored).skin).prefs.objects;
+        if (objects) {
+          stored = { ...stored, objects };
+          localStorage.setItem(prefsKey(), JSON.stringify(stored));
+          // parts that read storage themselves (useObjects) repaint once this render is done
+          queueMicrotask(() => window.dispatchEvent(new Event("sck-ui-prefs")));
+        }
+      }
+      localStorage.setItem(OBJECTS_DEFAULTS.key, OBJECTS_DEFAULTS.version);
     }
   } catch {
     /* storage blocked */

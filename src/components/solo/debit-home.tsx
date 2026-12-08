@@ -134,7 +134,7 @@ export function DebitHome() {
                   bigger than a tile icon, kept inside the card */}
               {/* inside the card: stands on its bottom edge, inset from the right, clear of the top */}
               <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]">
-                {/* sets without a hero drawing yet (Glass, Gilt) leave the card plain */}
+                {/* sets without a hero drawing yet (Glass) leave the card plain */}
                 {HERO_BIO.has(objects) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
