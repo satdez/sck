@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowUpRight, ChevronRight, Zap } from "@/components/icons";
+import { ChevronRight, Zap } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { inr } from "@/lib/solo/money";
 import { nextStep } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
@@ -11,14 +10,10 @@ import { DebitHome } from "./debit-home";
 import { Obj3D } from "./debit-ui";
 import { KitTools } from "./kit-tools";
 import { ModeSwitch } from "./mode-switch";
-import { useHomeLayout, useSkin } from "./skins";
-import { SoloMark } from "../solo-logo";
+import { useHomeLayout, useProCard, useSkin } from "./skins";
+import { ProCard } from "./pro-card";
 import { AppShell } from "./shell";
 import { BrandMark, Card, Chip } from "./ui";
-
-/** The bolt from the Solo mark (solo-logo SoloMark), alone. viewBox "13 8 25 34". */
-const BOLT =
-  "M34.3935 10.6074C34.8683 9.812 33.8919 9.0402 33.2119 9.5723L14.7412 24.0351C14.1472 24.4701 14.3755 25.2848 14.9941 25.4473L23.1465 27.5889L16.6084 39.3828C16.131 40.1789 17.1096 40.9512 17.79 40.417L36.3027 25.9219C36.8085 25.5241 36.6461 24.7176 36.0078 24.5478L27.8652 22.3916L34.3935 10.6074Z";
 
 /** Debit lays Home out its own way (CRED's home) unless a layout is picked in Preferences; every other theme shares this one. */
 export function KitHome() {
@@ -28,6 +23,7 @@ export function KitHome() {
 }
 
 function KitHomeDefault() {
+  const pro = useProCard();
   const s = useSolo((x) => x);
   const router = useRouter();
   const first = s.creator.name.split(" ")[0];
@@ -104,29 +100,7 @@ function KitHomeDefault() {
 
           {/* pro */}
           <div className="enter flex flex-col gap-3" style={{ ["--i" as string]: 2 }}>
-            <div className="pro-card relative overflow-hidden rounded-2xl border border-ui-line bg-[#0b0b0b] p-5 text-white">
-              <p className="display relative max-w-[24ch] font-heading text-[22px] leading-tight font-semibold tracking-tight">
-                Pro is free any month you close a deal on Solo.
-              </p>
-              <ul className="relative mt-3 flex flex-col gap-1.5 text-[13px] text-white/70">
-                {["5% deal fee instead of 8%", "DM automation on stories and lives", "Link analytics and custom domain"].map((t, i) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <SoloMark className="pro-li-bolt size-4 shrink-0" style={{ ["--i" as string]: i }} />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => toast("Pro is ₹299 a month", { description: "Waived for any month you close a Solo deal." })}
-                className="pro-cta ui-press relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ui-brand px-4 text-sm font-semibold text-[var(--ui-brand-ink,#000)]"
-              >
-                <svg aria-hidden viewBox="13 8 25 34" className="pro-cta-bolt h-3.5 w-3">
-                  <path d={BOLT} fill="currentColor" />
-                </svg>
-                See Pro <ArrowUpRight className="size-4" />
-              </button>
-            </div>
+            <ProCard style={pro === "auto" ? "night" : pro} />
           </div>
         </div>
 

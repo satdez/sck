@@ -164,21 +164,22 @@ export const SKINS: Skin[] = [
     },
     art: { bg: "#f2f2f7", panel: "#ffffff", ink: "#000000", accent: "#007aff", line: "#e0e0e5" },
   },
-  // warm and happy: Spring's frame and springs on cream pages, a honey accent, chunky Bricolage headings over DM Sans,
-  // soft warm shadows instead of hairlines, and its own clay object set (Butter) in butter yellow and leaf green
+  // warm and playful, flat like a money app (Wise's craft, not its screens): a plain top bar and solid tab bar, flat cream
+  // blocks with no shadows, heavy condensed Bricolage headlines over DM Sans, chunky honey pills, and its own clay
+  // object set (Butter) in butter yellow and leaf green. Keeps Spring's springs and sheets (SPRINGY).
   {
     id: "butter",
     name: "Butter",
-    frame: "float",
+    frame: "bar",
     nav: "pill",
     home: "spring",
     prefs: { icons: "lucide", iconWeight: "regular", mode: "light", tone: "koyla", accent: "#f5b83d", font: "dmsans", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objects: "butter", homeLayout: "auto" },
     tokens: {
-      light: { "--ui-bg": "#fbf6ec", "--ui-panel": "#fffdf8", "--ui-sunken": "#f4ecdc", "--ui-line": "#ece2cf", "--ui-ink": "#2b2416", "--ui-muted": "#857a66" },
+      light: { "--ui-bg": "#fffcf5", "--ui-panel": "#f8f0df", "--ui-sunken": "#f0e4c9", "--ui-line": "#eadcbf", "--ui-ink": "#2b2416", "--ui-muted": "#7b6e57" },
       dark: { "--ui-bg": "#16130e", "--ui-panel": "#221e16", "--ui-sunken": "#2c271d", "--ui-line": "#3a3427", "--ui-ink": "#fbf3e2", "--ui-muted": "#a89d86" },
-      any: { "--ui-font": DMSANS, "--font-heading": BRICOLAGE, "--font-display": BRICOLAGE, "--ui-r": "18px", "--ui-r-s": "12px", "--ui-r-l": "28px" },
+      any: { "--ui-font": DMSANS, "--font-heading": BRICOLAGE, "--font-display": BRICOLAGE, "--ui-r": "20px", "--ui-r-s": "14px", "--ui-r-l": "28px" },
     },
-    art: { bg: "#fbf6ec", panel: "#fffdf8", ink: "#2b2416", accent: "#f5b83d", line: "#ece2cf" },
+    art: { bg: "#fffcf5", panel: "#f8f0df", ink: "#2b2416", accent: "#f5b83d", line: "#ece2cf" },
   },
 ];
 
@@ -419,6 +420,12 @@ export function useObjects(): UiPrefs["objects"] {
 const readLayout = () => readPrefs().homeLayout;
 export function useHomeLayout(): UiPrefs["homeLayout"] {
   return useSyncExternalStore(subscribe, readLayout, () => DEFAULT_PREFS.homeLayout);
+}
+
+/** Preferences › Pro card as picked: "auto" leaves it to the theme (KitHome, DebitHome). */
+const readProCard = () => readPrefs().proCard;
+export function useProCard(): UiPrefs["proCard"] {
+  return useSyncExternalStore(subscribe, readProCard, () => DEFAULT_PREFS.proCard);
 }
 
 /** Whether the art layer is on (Preferences › Art). Off during SSR, so art only ever appears after hydration. */

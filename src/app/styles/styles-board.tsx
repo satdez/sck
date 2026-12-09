@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Link2, RotateCw, Unlink2 } from "lucide-react";
+import { Check, ChevronDown, Link2, Monitor, RotateCw, Unlink2 } from "lucide-react";
 import { SKINS } from "@/components/solo/skins";
 import { CoinO } from "@/components/coin-o";
 import { normalizePrefs, STYLE_FRAME, UI_PREFS_KEY, type UiPrefs } from "@/components/editor/prefs";
@@ -33,10 +33,21 @@ const SCREENS = [
   ["/admin", "Admin"],
 ] as const;
 const PER_ROW = [2, 3, 4, 8] as const;
+const MIN_WIDTH = 1024; // narrower than this (phones, small windows): the desktop-only note instead of the board
 const VIEW_KEY = "sck.styles.view";
 
-type View = { linked: boolean; perRow: number; hidden: string[] };
-const DEFAULT_VIEW: View = { linked: true, perRow: 4, hidden: [] };
+type View = { linked: boolean; perRow: number; hidden: string[]; bg: string };
+const DEFAULT_VIEW: View = { linked: true, perRow: 4, hidden: [], bg: "#fdfdfc" };
+// the page behind the phones: the grass photo, or a flat colour (any hex, from the picker)
+const BG_SWATCHES = ["#fdfdfc", "#f2f2f4", "#e9e7e1", "#1c1e20", "#131517", "#000000"];
+const GRASS = "linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.72)), url(/styles/grass-bg.webp)";
+/** a flat background light enough that the captions above the phones go dark */
+const lightBg = (bg: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(bg);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150;
+};
 
 /** each theme's frame starts on the app's saved setup with that theme picked (as Preferences › Theme does),
     then the phone's own tweaks from its ⋯ menu on top */
@@ -239,62 +250,105 @@ export default function StylesBoard() {
   };
   const screenLabel = SCREENS.find(([p]) => path === p || path.split("?")[0] === p)?.[1];
 
+  // eight live phones side by side is a desktop job: on a phone or narrow window, say so and load no frames
+  if (width < MIN_WIDTH) return <DesktopOnly />;
+
+  // a view saved (or held by Fast Refresh) before Background existed has no bg: give it the default
+  const bg = typeof view.bg === "string" ? view.bg.toLowerCase() : DEFAULT_VIEW.bg;
+  const grass = !/^#[0-9a-f]{6}$/i.test(bg);
+  const pageBg = grass ? C.bg : bg;
+  const light = !grass && lightBg(bg);
+  const capInk = light ? "#131517" : C.ink;
+  const capMuted = light ? "#6f7174" : C.muted;
+
   return (
     <div className="relative isolate min-h-screen font-sans" style={{ color: C.ink }}>
-      {/* the grass, held still behind everything, under a black veil so the phones stay the brightest thing */}
+      {/* the grass, held still behind everything, under a black veil so the phones stay the brightest thing; or a flat colour */}
       <div
         aria-hidden
-        className="fixed inset-0 -z-10 bg-cover bg-center"
-        style={{ backgroundColor: C.bg, backgroundImage: "linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.72)), url(/styles/grass-bg.webp)" }}
+        className="fixed inset-0 -z-10 bg-cover bg-center transition-colors duration-300"
+        style={{ backgroundColor: pageBg, backgroundImage: grass ? GRASS : "none" }}
       />
-      <style>{`html,body{background:${C.bg};scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}nextjs-portal{display:none!important}.coin-loader .coin{animation:coin 1300ms linear 0ms infinite!important}.coin-loader .coin-gold{animation:coin-gold 1300ms linear 0ms infinite!important}`}</style>
-      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-6 py-2 backdrop-blur-xl" style={{ background: "rgba(19,21,23,.72)", borderColor: "rgba(255,255,255,.08)" }}>
-        <nav aria-label="Screen" className="flex flex-wrap gap-0.5">
+      <style>{`html,body{background:${pageBg};scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}nextjs-portal{display:none!important}.coin-loader .coin{animation:coin 1300ms linear 0ms infinite!important}.coin-loader .coin-gold{animation:coin-gold 1300ms linear 0ms infinite!important}`}</style>
+      <header className="sticky top-0 z-30 flex h-11 items-center gap-4 border-b px-5 backdrop-blur-xl" style={{ background: "rgba(19,21,23,.72)", borderColor: "rgba(255,255,255,.08)" }}>
+        <nav aria-label="Screen" className="flex gap-0.5">
           {SCREENS.map(([p, l]) => (
             <button
               key={p}
               onClick={() => goAll(p)}
-              className={`h-7 rounded-full px-2.5 text-[12.5px] font-medium transition-colors ${screenLabel === l ? "bg-white text-[#131517]" : "text-[#939597] hover:bg-[#25272a] hover:text-white"}`}
+              className={`h-7 rounded-full px-2.5 text-[12.5px] font-medium transition-colors ${screenLabel === l ? "bg-white text-[#131517]" : "text-[#939597] hover:bg-white/10 hover:text-white"}`}
             >
               {l}
             </button>
           ))}
         </nav>
 
-        <div className="flex flex-wrap items-center gap-0.5 border-l pl-4" style={{ borderColor: "rgba(255,255,255,.08)" }}>
-          {SKINS.map((s) => {
-            const on = !view.hidden.includes(s.id);
-            return (
-              <button
-                key={s.id}
-                onClick={() => toggle(s.id)}
-                aria-pressed={on}
-                title={on ? `Hide ${s.name}` : `Show ${s.name}`}
-                className={`flex h-7 items-center gap-1.5 rounded-full px-2 text-[12px] font-medium transition-colors ${on ? "text-white hover:bg-[#25272a]" : "text-[#939597]/50 line-through decoration-[#939597]/40 hover:text-white"}`}
-              >
-                <i className="size-2 rounded-full" style={{ background: s.art.accent, boxShadow: `inset 0 0 0 1px ${s.art.line}` }} />
-                {s.name}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Seg>
-            <SegBtn on={view.linked} onClick={() => setView({ linked: true })}>
-              <Link2 className="size-3.5" /> Together
-            </SegBtn>
-            <SegBtn on={!view.linked} onClick={() => setView({ linked: false })}>
-              <Unlink2 className="size-3.5" /> Free
-            </SegBtn>
-          </Seg>
-          <Seg label="Per row">
-            {PER_ROW.map((n) => (
-              <SegBtn key={n} on={view.perRow === n} onClick={() => setView({ perRow: n })}>
-                {n}
-              </SegBtn>
-            ))}
-          </Seg>
+        <div className="ml-auto flex items-center gap-1.5">
+          <Dropdown
+            label={
+              <>
+                Themes <span className="text-[#939597]">{shown.length}/{SKINS.length}</span>
+              </>
+            }
+          >
+            {SKINS.map((s) => {
+              const on = !view.hidden.includes(s.id);
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => toggle(s.id)}
+                  aria-pressed={on}
+                  className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[12.5px] font-medium transition-colors hover:bg-[#25272a]"
+                >
+                  <span className={on ? "text-white" : "text-[#939597]"}>{s.name}</span>
+                  <span className="ml-auto text-[11.5px] text-[#939597]">{s.prefs.mode === "light" ? "Light" : "Dark"}</span>
+                  <Check className={`size-3.5 ${on ? "text-white" : "opacity-0"}`} />
+                </button>
+              );
+            })}
+          </Dropdown>
+          <Dropdown label="View">
+            <div className="flex flex-col gap-3 p-1">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold tracking-[0.08em] text-[#939597] uppercase">Phones move</span>
+                <Seg>
+                  <SegBtn on={view.linked} onClick={() => setView({ linked: true })}>
+                    <Link2 className="size-3.5" /> Together
+                  </SegBtn>
+                  <SegBtn on={!view.linked} onClick={() => setView({ linked: false })}>
+                    <Unlink2 className="size-3.5" /> Free
+                  </SegBtn>
+                </Seg>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold tracking-[0.08em] text-[#939597] uppercase">Per row</span>
+                <Seg>
+                  {PER_ROW.map((n) => (
+                    <SegBtn key={n} on={view.perRow === n} onClick={() => setView({ perRow: n })}>
+                      {n}
+                    </SegBtn>
+                  ))}
+                </Seg>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold tracking-[0.08em] text-[#939597] uppercase">Background</span>
+                <div className="flex items-center gap-1.5">
+                  <Swatch on={grass} label="Grass" onClick={() => setView({ bg: "grass" })} style={{ backgroundImage: "url(/styles/grass-bg.webp)", backgroundSize: "cover" }} />
+                  {BG_SWATCHES.map((c) => (
+                    <Swatch key={c} on={bg === c} label={c} onClick={() => setView({ bg: c })} style={{ background: c }} />
+                  ))}
+                  {/* any other colour */}
+                  <label
+                    title="Pick any colour"
+                    className={`relative size-6 cursor-pointer rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.18)] ${!grass && !BG_SWATCHES.includes(bg) ? "ring-2 ring-white ring-offset-2 ring-offset-[#1c1e20]" : ""}`}
+                    style={{ background: !grass && !BG_SWATCHES.includes(bg) ? bg : "conic-gradient(#ff5f57, #febc2e, #28c840, #2fa8ff, #b46cff, #ff5f57)" }}
+                  >
+                    <input type="color" value={grass ? "#fdfdfc" : bg} onChange={(e) => setView({ bg: e.target.value })} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </Dropdown>
           <button
             onClick={() => {
               seed(tweaksRef.current);
@@ -306,13 +360,13 @@ export default function StylesBoard() {
               loaded.current = new WeakSet();
               setGen((g) => g + 1);
             }}
-            className="flex h-7 items-center gap-1.5 rounded-full bg-[#1c1e20] px-3 text-[12px] font-medium shadow-[inset_0_0_0_1px_#2c2e31] transition-colors hover:bg-[#25272a]"
+            aria-label="Reload all"
             title="Reload every phone with your current Preferences"
+            className="grid size-7 place-items-center rounded-full text-[#939597] transition-colors hover:bg-[#25272a] hover:text-white"
           >
-            <RotateCw className="size-3.5" /> Reload all
+            <RotateCw className="size-3.5" />
           </button>
         </div>
-
       </header>
 
       <main
@@ -322,17 +376,28 @@ export default function StylesBoard() {
         {ready &&
           shown.map((s) => (
             <figure key={s.id} className="flex flex-col items-center gap-3">
-              <figcaption className="flex items-center gap-2 text-[13px]">
-                <b className="font-semibold">{s.name}</b>
-                <span style={{ color: C.muted }}>{s.prefs.mode === "light" ? "Light" : "Dark"}</span>
-                <PhoneMenu id={s.id} name={s.name} tweaked={!!tweaks[s.id]} onChange={(p) => tweak(s.id, p)} onReset={() => tweak(s.id, null)} />
+              {/* a frosted pill: the theme's name and mode, then its ⋯ menu and reload */}
+              <figcaption
+                className="flex h-8 items-center gap-0.5 rounded-full py-1 pr-1 pl-3 text-[12.5px] backdrop-blur-xl transition-colors"
+                style={{
+                  color: capInk,
+                  background: light ? "rgba(255,255,255,.72)" : "rgba(28,30,32,.62)",
+                  boxShadow: light
+                    ? "inset 0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.18)"
+                    : "inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.06), 0 8px 24px -12px rgba(0,0,0,.6)",
+                }}
+              >
+                <b className="font-semibold tracking-[-0.01em]">{s.name}</b>
+                <span className="ml-1.5" style={{ color: capMuted }}>{s.prefs.mode === "light" ? "Light" : "Dark"}</span>
+                <i aria-hidden className="mx-1.5 h-3.5 w-px" style={{ background: light ? "rgba(0,0,0,.1)" : "rgba(255,255,255,.1)" }} />
+                <PhoneMenu id={s.id} name={s.name} light={light} tweaked={!!tweaks[s.id]} onChange={(p) => tweak(s.id, p)} onReset={() => tweak(s.id, null)} />
                 <button
                   aria-label={`Reload ${s.name}`}
                   onClick={() => {
                     const f = frames.current.get(s.id);
                     if (f?.contentWindow) f.contentWindow.location.reload();
                   }}
-                  className="grid size-6 place-items-center rounded-full text-[#939597] transition-colors hover:bg-[#25272a] hover:text-white"
+                  className={`grid size-6 place-items-center rounded-full transition-colors ${light ? "text-[#6f7174] hover:bg-black/5 hover:text-[#131517]" : "text-[#939597] hover:bg-white/10 hover:text-white"}`}
                 >
                   <RotateCw className="size-3" />
                 </button>
@@ -376,6 +441,80 @@ export default function StylesBoard() {
             </figure>
           ))}
       </main>
+    </div>
+  );
+}
+
+function DesktopOnly() {
+  return (
+    <div className="relative isolate grid min-h-svh place-items-center px-6 font-sans" style={{ color: C.ink }}>
+      <div
+        aria-hidden
+        className="fixed inset-0 -z-10 bg-cover bg-center"
+        style={{ backgroundColor: C.bg, backgroundImage: "linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.72)), url(/styles/grass-bg.webp)" }}
+      />
+      <style>{`html,body{background:${C.bg}}nextjs-portal{display:none!important}`}</style>
+      <div className="flex max-w-[320px] flex-col items-center gap-4 rounded-3xl bg-[#1c1e20]/90 p-6 text-center shadow-[inset_0_0_0_1px_#2c2e31] backdrop-blur-xl">
+        <span className="grid size-12 place-items-center rounded-2xl bg-[#25272a]">
+          <Monitor className="size-6" />
+        </span>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[17px] font-semibold">Open this on a desktop</h1>
+          <p className="text-[13.5px] leading-snug" style={{ color: C.muted }}>
+            Styles shows every theme as a live phone, side by side. It needs a wider screen.
+          </p>
+        </div>
+        <a href="/kit" className="flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-semibold text-[#131517]">
+          Open the app
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Swatch({ on, label, onClick, style }: { on: boolean; label: string; onClick: () => void; style: React.CSSProperties }) {
+  return (
+    <button
+      aria-label={label}
+      title={label}
+      aria-pressed={on}
+      onClick={onClick}
+      className={`size-6 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.18)] transition-shadow ${on ? "ring-2 ring-white ring-offset-2 ring-offset-[#1c1e20]" : ""}`}
+      style={style}
+    />
+  );
+}
+
+/** a header button that opens a small panel below it; closes on a click outside or Escape */
+function Dropdown({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className={`flex h-7 items-center gap-1 rounded-full pr-2 pl-3 text-[12.5px] font-medium transition-colors hover:bg-[#25272a] ${open ? "bg-[#25272a]" : ""}`}
+      >
+        {label}
+        <ChevronDown className={`size-3.5 text-[#939597] transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="absolute top-9 right-0 z-40 flex min-w-[200px] flex-col rounded-2xl bg-[#1c1e20] p-1.5 shadow-[inset_0_0_0_1px_#2c2e31,0_24px_60px_-12px_rgba(0,0,0,.7)]">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

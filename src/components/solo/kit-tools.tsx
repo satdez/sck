@@ -103,6 +103,7 @@ function KitList({ page, dm, store, addOns }: Kit) {
  * the store sit under it as a pair of widgets; calls, priority DMs and tips are add-ons, one compact strip.
  */
 function SpringKit({ slug, page, dm, store, addOns }: Kit) {
+  const vault = useSkin().id === "vault";
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     haptic("pick");
@@ -121,24 +122,32 @@ function SpringKit({ slug, page, dm, store, addOns }: Kit) {
           <span aria-hidden className="pointer-events-none absolute top-4 right-4">
             <ToolIcon t={page} size={104} well="rounded-[28px] bg-ui-sunken [&_svg]:size-10" />
           </span>
-          <span className="flex items-center gap-1.5 text-[13px] font-medium text-ui-muted">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[#34c759] opacity-60 motion-reduce:hidden" />
-              <span className="relative size-2 rounded-full bg-[#34c759]" />
+          {vault ? (
+            // Vault: a green pixel heart and tracked caps, no box
+            <span className="inline-flex h-6 items-center gap-2 self-start text-[10.5px] font-semibold tracking-[0.2em] uppercase">
+              <PixelHeart />
+              Live
             </span>
-            Live
-          </span>
+          ) : (
+            <span className="flex items-center gap-1.5 text-[13px] font-medium text-ui-muted">
+              <span className="relative flex size-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#34c759] opacity-60 motion-reduce:hidden" />
+                <span className="relative size-2 rounded-full bg-[#34c759]" />
+              </span>
+              Live
+            </span>
+          )}
           <h2 className="mt-1.5 max-w-[60%] text-[24px] leading-tight font-bold tracking-[-0.02em]">Your page</h2>
           <p className="mt-0.5 max-w-[62%] truncate text-[15px] text-ui-muted">{page.meta}</p>
           <div className="mt-auto flex gap-2 pt-6">
-            <Link href={page.href} className="ui-btn ui-press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ui-accent px-5 text-[15px] font-semibold text-ui-accent-ink sm:flex-none">
+            <Link href={page.href} className="ui-cta ui-btn ui-btn--primary ui-press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ui-accent px-5 text-[15px] font-semibold text-ui-accent-ink sm:flex-none">
               <PenLine className="size-4" strokeWidth={2.2} />
               Edit
             </Link>
             <button
               type="button"
               onClick={copy}
-              className="ui-btn ui-press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ui-sunken px-5 text-[15px] font-semibold sm:flex-none"
+              className="ui-btn ui-btn--ghost ui-press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ui-sunken px-5 text-[15px] font-semibold sm:flex-none"
             >
               {copied ? <Check className="size-4" strokeWidth={2.4} /> : <ArrowUpRight className="size-4" strokeWidth={2.2} />}
               {copied ? "Copied" : "Share"}
@@ -149,7 +158,7 @@ function SpringKit({ slug, page, dm, store, addOns }: Kit) {
         {/* the two everyday tools, as widgets */}
         <div className="grid grid-cols-2 gap-4">
           {[dm, store].map((t) => (
-            <Widget key={t.name} t={t} />
+            <Widget key={t.name} t={t} slim />
           ))}
         </div>
 
@@ -176,8 +185,28 @@ function SpringKit({ slug, page, dm, store, addOns }: Kit) {
   );
 }
 
-/** a tool as a widget: object up top, name and live status at the foot */
-function Widget({ t }: { t: Tool }) {
+/** Vault's live mark: a green pixel heart (7 × 6 cells) with a soft heartbeat */
+const HEART = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
+function PixelHeart() {
+  return (
+    <svg aria-hidden viewBox="0 0 7 6" className="px-heart h-[9px] w-[10.5px] shrink-0" shapeRendering="crispEdges">
+      {HEART.flatMap((row, y) => [...row].map((c, x) => (c === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#34c759" /> : null)))}
+    </svg>
+  );
+}
+
+/** a tool as a widget: object up top, name and live status at the foot. Slim: half the height, object beside the name, no chevron (the names need the width on phones) */
+function Widget({ t, slim }: { t: Tool; slim?: boolean }) {
+  if (slim)
+    return (
+      <Link href={t.href} className="ui-card ui-press group flex min-h-[74px] min-w-0 items-center gap-2.5 rounded-2xl border border-ui-line bg-ui-panel py-3 pr-3 pl-3">
+        <ToolIcon t={t} size={36} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[14px] leading-tight font-semibold">{t.name}</span>
+          <span className={`mt-0.5 truncate text-[12.5px] tabular-nums ${t.alert ? "ui-alert-text font-semibold" : "text-ui-muted"}`}>{t.meta}</span>
+        </span>
+      </Link>
+    );
   return (
     <Link href={t.href} className="ui-card ui-press group relative flex min-h-[148px] min-w-0 flex-col rounded-2xl border border-ui-line bg-ui-panel p-4">
       <ToolIcon t={t} size={52} />

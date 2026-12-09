@@ -39,7 +39,8 @@ const remark = localFont({
   preload: false,
 });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--f-grotesk", preload: false });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-bricolage", preload: false });
+// wdth: Butter's headlines run it condensed (font-stretch), heavy and tight
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-bricolage", axes: ["wdth"], preload: false });
 const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",

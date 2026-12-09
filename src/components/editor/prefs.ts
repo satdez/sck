@@ -39,6 +39,8 @@ export interface UiPrefs {
   objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "butter" | "clay";
   /** how Home lays out the kit, in any theme (solo/kit-tools.tsx); auto = the theme's own (Debit's home, Spring ranked, else list) */
   homeLayout: "auto" | "list" | "ranked" | "grid" | "icons";
+  /** Home's Pro card (solo/pro-card.tsx); auto = the theme's own (Debit's teal card, the dark card elsewhere) */
+  proCard: "auto" | "night" | "block" | "ticket" | "strip" | "quiet";
   /** every theme but Debit: line icons (off) or the chosen object set (on) */
   objIcons: "on" | "off";
   /** Debit's money button: the raised gold edge, a pill, monochrome, or Solo green (see globals.css "Debit button styles") */
@@ -72,6 +74,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   objects: "clay",
   objIcons: "off",
   homeLayout: "auto",
+  proCard: "auto",
   debitButton: "edge",
 };
 
@@ -167,6 +170,7 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (out.objects === "gilt") out.objects = "glass";
   if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "butter", "clay"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
   if (!["auto", "list", "ranked", "grid", "icons"].includes(out.homeLayout as string)) out.homeLayout = DEFAULT_PREFS.homeLayout;
+  if (!["auto", "night", "block", "ticket", "strip", "quiet"].includes(out.proCard as string)) out.proCard = DEFAULT_PREFS.proCard;
   if (!["edge", "pill", "mono", "solo"].includes(out.debitButton as string)) out.debitButton = DEFAULT_PREFS.debitButton;
   if (out.editing !== "page" && out.editing !== "panel") out.editing = DEFAULT_PREFS.editing;
   return out as unknown as UiPrefs;

@@ -208,6 +208,20 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
       </div>
     );
 
+  // butter: a flat cream chip, no glass or shadow; the edit is a round ink button
+  if (skin === "butter")
+    return (
+      <div className="mx-3 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-ui-panel pr-1 pl-3.5 text-ui-ink md:hidden">
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+          <LiveDot />
+          <SlugTicker slug={creator.slug} className="text-[13.5px] font-bold tracking-[-0.01em]" domain="font-semibold text-ui-muted" />
+        </Link>
+        <Link {...edit} className="ui-press grid size-8 shrink-0 place-items-center rounded-full bg-ui-ink text-ui-bg">
+          <PenLine className="size-4" strokeWidth={2.2} />
+        </Link>
+      </div>
+    );
+
   // studio: the ear is a square whose corner is cut by a circle, so the notch flows into the top edge
   const ear = (side: "left" | "right") => (
     <span

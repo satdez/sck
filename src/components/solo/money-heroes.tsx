@@ -276,9 +276,9 @@ function Roll({ text }: { text: string }) {
 /** One grouped card: the amount, then what's still on the way and where it lands. Nothing else. */
 function SpringHero({ d }: { d: HeroData }) {
   return (
-    <section aria-label="Paid to you" className="ui-card rounded-2xl bg-ui-panel p-5 sm:p-6">
+    <section aria-label="Paid to you" className="spring-hero ui-card rounded-2xl bg-ui-panel p-5 sm:p-6">
       <p className="text-[15px] text-ui-muted">Paid to you</p>
-      <p className="mt-1 text-[clamp(2.75rem,11vw,4rem)] leading-none font-bold tracking-[-0.035em] tabular-nums">
+      <p className="spring-hero__sum mt-1 text-[clamp(2.75rem,11vw,4rem)] leading-none font-bold tracking-[-0.035em] tabular-nums">
         <Roll text={inr(d.paid)} />
       </p>
       <div className="mt-5 flex flex-wrap gap-2">

@@ -57,6 +57,14 @@ const LAYOUTS: [UiPrefs["homeLayout"], string][] = [
   ["grid", "Grid"],
   ["icons", "Icons"],
 ];
+const PRO: [UiPrefs["proCard"], string][] = [
+  ["auto", "Theme's own"],
+  ["night", "Night"],
+  ["block", "Block"],
+  ["ticket", "Ticket"],
+  ["strip", "Strip"],
+  ["quiet", "Quiet"],
+];
 const ICONS: [UiPrefs["icons"], string][] = [
   ["lucide", "Lucide"],
   ["phosphor", "Phosphor"],
@@ -77,7 +85,7 @@ const OBJECTS: [UiPrefs["objects"], string][] = [
 // these themes always draw objects, so they only pick the set (same as Preferences › Objects)
 const ALWAYS_OBJECTS = new Set(["debit", "spring", "butter"]);
 
-export function PhoneMenu({ id, name, tweaked, onChange, onReset }: { id: string; name: string; tweaked: boolean; onChange: (p: Partial<UiPrefs>) => void; onReset: () => void }) {
+export function PhoneMenu({ id, name, light, tweaked, onChange, onReset }: { id: string; name: string; light?: boolean; tweaked: boolean; onChange: (p: Partial<UiPrefs>) => void; onReset: () => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -111,10 +119,13 @@ export function PhoneMenu({ id, name, tweaked, onChange, onReset }: { id: string
         aria-label={`${name} options`}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`relative grid size-6 place-items-center rounded-full transition-colors hover:bg-[#25272a] hover:text-white ${open ? "bg-[#25272a] text-white" : "text-[#939597]"}`}
+        className={`relative grid size-6 place-items-center rounded-full transition-colors ${
+          light
+            ? `hover:bg-black/5 hover:text-[#131517] ${open ? "bg-black/5 text-[#131517]" : "text-[#6f7174]"}`
+            : `hover:bg-white/10 hover:text-white ${open ? "bg-white/10 text-white" : "text-[#939597]"}`
+        }`}
       >
         <MoreHorizontal className="size-4" />
-        {tweaked && <i className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-[#96ff43]" />}
       </button>
 
       {open && p && (
@@ -127,6 +138,13 @@ export function PhoneMenu({ id, name, tweaked, onChange, onReset }: { id: string
           <Group label="Home layout">
             {LAYOUTS.map(([v, l]) => (
               <Chip key={v} on={p.homeLayout === v} onClick={() => onChange({ homeLayout: v })}>
+                {l}
+              </Chip>
+            ))}
+          </Group>
+          <Group label="Pro card">
+            {PRO.map(([v, l]) => (
+              <Chip key={v} on={p.proCard === v} onClick={() => onChange({ proCard: v })}>
                 {l}
               </Chip>
             ))}

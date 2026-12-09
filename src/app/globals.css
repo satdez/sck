@@ -816,6 +816,15 @@ button.tile:active {
   100% { transform: none; }
 }
 
+/* Pro card › Ticket: two notches bitten out where the perforation meets the top and bottom edges */
+.pro-ticket {
+  --notch: 9px;
+  --cut: 85px;
+  mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pro-cta-bolt { animation: none !important; }
   .pro-li-bolt { animation: none; opacity: 1; transform: none; }
@@ -1014,6 +1023,8 @@ button.tile:active {
 }
 
 /* ── Vault: NeoPOP. Solid 3px extrusions at 45°, no blur; a press sinks the face into its edge (120ms). ── */
+/* cards are always square-cut, whatever corner the prefs carry */
+[data-ui-skin="vault"] .ui-card:not(.portfolio *, .lp *) { border-radius: 3px !important; }
 [data-ui-skin="vault"] .ui-eyebrow { letter-spacing: 0.24em; font-size: 10.5px; }
 [data-ui-skin="vault"] .ui-title { font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -0.01em; }
 [data-ui-skin="vault"] .pop,
@@ -2244,6 +2255,24 @@ html:not([data-ui-dark="true"]) img[src*="/icons/glass/"]:not(.debit-dark *) { f
 
 /* the sck.bio card's hero art: rises out of the top edge, grounded by a soft shadow, lifts a touch on hover */
 .debit-bio::before { border-radius: inherit; }
+/* trial: the sck.bio card with no card of its own, sitting straight on the hero's sky */
+.debit-hero .debit-bio { background: transparent; box-shadow: none; }
+.debit-hero .debit-bio::before { display: none; }
+/* with no card, the art stands on the hero's own bottom edge (past the hero's 16px bottom padding), not mid-air */
+.debit-hero .debit-bio-stage { overflow: visible; }
+/* a soft navy shade behind the card's text, no edges: the hero's own top-wash navy, densest at the bottom-left where the
+   address and button sit (white text about 5-6:1 on the sky there, against about 2:1 bare), gone before the art */
+.debit-hero .debit-bio::after {
+  content: "";
+  position: absolute;
+  inset: -24px -16px -16px -16px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 0% 100%, rgb(8 34 72 / 0.62) 0%, rgb(8 34 72 / 0.5) 40%, transparent 75%);
+}
+/* the white pill gets a navy shadow so its edge holds against the clouds */
+.debit-hero .debit-bio-btn { box-shadow: 0 6px 16px rgb(4 14 32 / 0.35), 0 1px 2px rgb(4 14 32 / 0.2); }
+.debit-hero .debit-bio-art { bottom: -16px; filter: drop-shadow(0 6px 10px rgb(4 14 32 / 0.3)); }
 .debit-bio-art {
   filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.35));
   transform-origin: 50% 100%;
@@ -2479,28 +2508,82 @@ html[data-ui-dark="true"] .obj-on-light,
 html:not([data-ui-dark="true"]) .debit-dark .obj-on-light,
 html:not([data-ui-dark="true"]) .obj-on-dark:not(.debit-dark *) { display: none; }
 
-/* ───────── Butter: Spring's motion and frame, made warm and happy ─────────
-   Cream pages, honey accent, Bricolage headings over DM Sans, soft warm shadows instead of hairlines, a plumper
-   press that springs back with a bounce. Shares every Spring rule above (frame, sheets, toasts, springs). */
-[data-ui-skin="butter"] .ui-title { font-family: var(--font-heading); font-weight: 800; letter-spacing: -0.035em; }
-[data-ui-skin="butter"] :is(h1, h2, h3):not(.portfolio *) { font-family: var(--font-heading); letter-spacing: -0.02em; }
-[data-ui-skin="butter"] .ui-card {
-  box-shadow: 0 1px 1px rgb(120 84 20 / 0.04), 0 10px 28px -14px rgb(120 84 20 / 0.22);
+/* ───────── Butter: warm and playful, flat like a money app ─────────
+   Wise's craft (not its screens): flat colour blocks and no shadows, heavy condensed headlines, chunky pills, a plain
+   solid tab bar. Butter's own colours: warm-white page, cream blocks, honey accent, deep brown ink. Keeps Spring's
+   springs, sheets and toasts (SPRINGY in skins.ts); the frame is the plain bar. */
+
+/* type: Bricolage at its heaviest, condensed and tight, for titles and headings; DM Sans stays the body */
+[data-ui-skin="butter"] .ui-title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: clamp(2.25rem, 7vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 0.98;
 }
-[data-ui-skin="butter"][data-ui-dark="true"] .ui-card { box-shadow: 0 0 0 1px rgb(255 240 210 / 0.05), 0 14px 30px -18px rgb(0 0 0 / 0.6); }
-/* plumper press: a deeper squash (Spring already releases it on the bouncy spring) */
-[data-ui-skin="butter"] .ui-press:not(:disabled):active { scale: 0.94; }
-/* the tab bar's lens and the island pick up the honey */
-[data-ui-skin="butter"] .spring-glass nav .spring-lens, [data-ui-skin="butter"] header .spring-lens {
-  background: color-mix(in oklab, var(--ui-accent) 34%, var(--ui-panel));
-  box-shadow: 0 1px 3px rgb(120 84 20 / 0.16);
+[data-ui-skin="butter"] :is(h1, h2, h3, .display):not(.portfolio *, .lp *) { font-family: var(--font-heading); font-weight: 800; font-stretch: 85%; letter-spacing: -0.02em; }
+[data-ui-skin="butter"] .ui-eyebrow { font-size: 14px; font-weight: 700; color: var(--ui-ink); padding-inline: 4px; }
+
+/* chrome: the page's own colour, no blur, no hairlines */
+[data-ui-skin="butter"] .skin-bar { background: var(--ui-bg) !important; border-color: transparent; backdrop-filter: none; }
+[data-ui-skin="butter"] .skin-tabs { background: var(--ui-bg); border-color: color-mix(in oklab, var(--ui-ink) 7%, transparent); backdrop-filter: none; }
+[data-ui-skin="butter"] .skin-tabs a { font-size: 11px; font-weight: 700; }
+/* the active tab: its icon sits in a honey pill (drawn behind it, so the badge stays on the icon) */
+[data-ui-skin="butter"] .skin-tabs .tab-ico { position: relative; isolation: isolate; }
+[data-ui-skin="butter"] .skin-tabs .tab-ico::before {
+  content: "";
+  position: absolute;
+  inset: -5px -18px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--ui-accent);
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 160ms ease, scale 380ms var(--spring-bouncy, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
-[data-ui-skin="butter"] .spring-island { background: #2b2416; }
+[data-ui-skin="butter"] .skin-tabs a[aria-current="page"] .tab-ico { color: var(--ui-accent-ink); }
+[data-ui-skin="butter"] .skin-tabs a[aria-current="page"] .tab-ico::before { opacity: 1; scale: 1; }
+[data-ui-skin="butter"] .skin-tabs a[aria-current="page"] { gap: 8px; }
+/* badges: a brown dot with cream type, so they never melt into the honey */
+[data-ui-skin="butter"] .skin-tabs .tab-ico ~ span { z-index: 1; background: var(--ui-ink); color: var(--ui-bg); box-shadow: 0 0 0 2px var(--ui-bg); }
+
+/* blocks: flat cream, no border or shadow; rows inside run without dividers */
+[data-ui-skin="butter"] .ui-card { border-color: transparent !important; box-shadow: none !important; }
+[data-ui-skin="butter"] .ui-card .divide-y > * { border-color: transparent; }
+[data-ui-skin="butter"] .ui-card .divide-y > :not(:last-child)::after { display: none; }
+[data-ui-skin="butter"] .ui-card > .border-b { border-color: transparent; }
+[data-ui-skin="butter"] .ui-card.divide-y > * { border-color: transparent; }
+
+/* Payouts' balance: the screen's one bold block, honey with brown type, the sum heavy and condensed */
+[data-ui-skin="butter"] .spring-hero { background: var(--ui-accent) !important; color: var(--ui-accent-ink); }
+[data-ui-skin="butter"] .spring-hero .text-ui-muted { color: color-mix(in oklab, var(--ui-accent-ink) 68%, transparent); }
+[data-ui-skin="butter"] .spring-hero .bg-ui-sunken { background: color-mix(in oklab, var(--ui-accent-ink) 9%, transparent); }
+[data-ui-skin="butter"] .spring-hero__sum { font-family: var(--font-heading); font-weight: 800; font-stretch: 80%; letter-spacing: -0.03em; }
+/* hairline outlines (chips, quiet buttons) go flat: the fill alone carries the shape */
+[data-ui-skin="butter"] .shadow-\[inset_0_0_0_1px_var\(--ui-line\)\] { box-shadow: none; background: var(--ui-panel); }
+/* app wells on the cream block: round, in the page's warm white */
+[data-ui-skin="butter"] .rounded-\[22px\].bg-ui-sunken { border-radius: 999px; background: var(--ui-bg); }
+[data-ui-skin="butter"] .debit-obj-well .debit-obj { filter: none; }
+
+/* buttons: chunky pills. The primary is honey with brown ink; the ghost is a tinted fill, never an outline */
+[data-ui-skin="butter"] :is(.ui-btn, .ui-cta) { font-weight: 700; box-shadow: none !important; }
+[data-ui-skin="butter"] .ui-btn--ghost { background: var(--ui-sunken); color: var(--ui-ink); }
+[data-ui-skin="butter"] .ui-tonal { border-radius: 999px !important; }
+/* playful press: a deeper squash that springs back (Spring releases it on the bouncy spring) */
+[data-ui-skin="butter"] .ui-press:not(:disabled):active { scale: 0.93; }
+
+/* the Pro card: a deep brown block with the honey button, not black */
+[data-ui-skin="butter"] .pro-card { background: var(--ui-ink) !important; border-color: transparent; color: var(--ui-bg); }
+[data-ui-skin="butter"] .pro-card .pro-cta { border-radius: 999px; background: var(--ui-accent); color: var(--ui-accent-ink); font-weight: 700; }
+
+[data-ui-skin="butter"][data-ui-dark="true"] .skin-tabs { border-color: color-mix(in oklab, var(--ui-ink) 9%, transparent); }
 html[data-ui-skin="butter"] [data-sonner-toaster] { --normal-bg: #2b2416; }
-/* objects stand on a little warm glow rather than a grey drop shadow */
-[data-ui-skin="butter"] .debit-obj-well .debit-obj { filter: drop-shadow(0 5px 6px rgb(150 100 20 / 0.18)); }
-/* Icons layout: the app wells go butter-soft */
-[data-ui-skin="butter"] .rounded-\[22px\].bg-ui-sunken { background: color-mix(in oklab, var(--ui-accent) 16%, var(--ui-panel)); }
+
+/* Vault's live mark (kit-tools PixelHeart): a heartbeat, two quick beats then a rest */
+.px-heart { animation: px-beat 1.8s ease-in-out infinite; transform-origin: 50% 60%; filter: drop-shadow(0 0 3px rgb(52 199 89 / 0.45)); }
+@keyframes px-beat { 0%, 45%, 100% { scale: 1; } 10% { scale: 1.3; } 20% { scale: 1; } 30% { scale: 1.18; } }
+@media (prefers-reduced-motion: reduce) { .px-heart { animation: none; } }
 
 /* "2 to answer": amber that reads on the page, following the app's mode (Tailwind's dark: follows the OS instead) */
 .ui-alert-text { color: #b45309; }

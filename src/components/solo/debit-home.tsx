@@ -12,7 +12,8 @@ import { Obj3D, Pop, type Obj } from "./debit-ui";
 import { ModeSwitch } from "./mode-switch";
 import { SoloLogo } from "@/components/solo-logo";
 import { AppShell } from "./shell";
-import { useObjects } from "./skins";
+import { useObjects, useProCard } from "./skins";
+import { ProCard } from "./pro-card";
 
 /** object sets with a hero drawing in public/hero-bio */
 const HERO_BIO = new Set(["flat", "candy", "spot", "pop", "brand3d", "brandspot", "clay"]);
@@ -41,6 +42,7 @@ function useSkyBar() {
 }
 
 export function DebitHome() {
+  const pro = useProCard();
   const s = useSolo((x) => x);
   const router = useRouter();
   const objects = useObjects();
@@ -133,7 +135,7 @@ export function DebitHome() {
               {/* a hero illustration drawn for each object set (public/hero-bio, cut by scripts/hero/cut.mjs):
                   bigger than a tile icon, kept inside the card */}
               {/* inside the card: stands on its bottom edge, inset from the right, clear of the top */}
-              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]">
+              <span aria-hidden className="debit-bio-stage pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]">
                 {/* sets without a hero drawing yet (Glass) leave the card plain */}
                 {HERO_BIO.has(objects) && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -145,7 +147,7 @@ export function DebitHome() {
                   />
                 )}
               </span>
-              <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-white/60">
+              <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-white">
                 <span className="relative flex size-2">
                   <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e] opacity-60 [animation-duration:2.4s]" />
                   <span className="relative size-2 rounded-full bg-[#22c55e]" />
@@ -155,13 +157,13 @@ export function DebitHome() {
               <span className="mt-auto pt-8 text-[22px] leading-tight font-semibold sm:text-[26px]">
                 sck.bio page
               </span>
-              <span className="mt-1 text-[14px] leading-snug break-words text-white/60">
+              <span className="mt-1 text-[14px] leading-snug break-words text-white">
                 {/* let a long address break before the domain, never inside it */}
                 <span className="font-semibold text-white">{s.creator.slug}</span>
                 <wbr />
                 .sck.bio
               </span>
-              <span className="mt-4 inline-flex h-9 items-center gap-1.5 self-start rounded-full bg-white px-4 text-[13px] font-semibold text-black transition-transform duration-200 group-hover:translate-x-0.5">
+              <span className="debit-bio-btn mt-4 inline-flex h-9 items-center gap-1.5 self-start rounded-full bg-white px-4 text-[13px] font-semibold text-black transition-transform duration-200 group-hover:translate-x-0.5">
                 Edit page <ChevronRight className="size-4" />
               </span>
             </Link>
@@ -278,8 +280,9 @@ export function DebitHome() {
             </div>
           </div>
 
-          {/* pro: the dark card with a 3D gem tucked in its corner */}
+          {/* pro: the dark card with a 3D gem tucked in its corner, or the style picked in Preferences › Pro card */}
           <div className="enter" style={{ ["--i" as string]: 2 }}>
+            {pro !== "auto" ? <ProCard style={pro} /> : (
             <div className="debit-dark debit-dark--teal relative overflow-hidden rounded-[18px] p-6">
               <Obj3D
                 name="gem-stone"
@@ -312,6 +315,7 @@ export function DebitHome() {
                 See Pro <ArrowUpRight className="size-4" />
               </Pop>
             </div>
+            )}
           </div>
         </div>
 
