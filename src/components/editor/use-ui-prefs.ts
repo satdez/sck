@@ -14,10 +14,11 @@ import {
   type UiPrefs,
   OBJECTS_DEFAULTS,
 } from "./prefs";
-import { skinById, skinTokens } from "../solo/skins";
+import { paletteById, skinById, skinTokens } from "../solo/skins";
 
 const FONT_MIGRATED = "sck.ui.font-inter";
 const DEBIT_MIGRATED = "sck.ui.skin-debit";
+const VIVID_MIGRATED = "sck.ui.skin-vivid";
 
 
 function subscribeDark(cb: () => void) {
@@ -59,12 +60,25 @@ export function loadUiPrefs(): UiPrefs {
   } catch {
     /* storage blocked */
   }
+  // One-time migration (2026-12-14): Vivid became the default. Everyone who saved another look moves to it once;
+  // picking Classic in Preferences afterwards sticks.
+  try {
+    if (!localStorage.getItem(VIVID_MIGRATED)) {
+      if (stored) {
+        stored = { ...stored, skin: "vivid" };
+        localStorage.setItem(prefsKey(), JSON.stringify(stored));
+      }
+      localStorage.setItem(VIVID_MIGRATED, "1");
+    }
+  } catch {
+    /* storage blocked */
+  }
   try {
     if (localStorage.getItem(OBJECTS_DEFAULTS.key) !== OBJECTS_DEFAULTS.version) {
       if (stored) {
-        const objects = skinById(normalizePrefs(stored).skin).prefs.objects;
+        const { objects, objIcons } = skinById(normalizePrefs(stored).skin).prefs;
         if (objects) {
-          stored = { ...stored, objects };
+          stored = { ...stored, objects, ...(objIcons && { objIcons }) };
           localStorage.setItem(prefsKey(), JSON.stringify(stored));
           // parts that read storage themselves (useObjects) repaint once this render is done
           queueMicrotask(() => window.dispatchEvent(new Event("sck-ui-prefs")));
@@ -142,6 +156,10 @@ export function useUiPrefs() {
       style,
       "data-ui-skin": prefs.skin,
       "data-ui-dark": dark ? "true" : "false",
+      // Vivid's material layer (vivid.css) keys off these
+      "data-theme": prefs.skin === "vivid" ? "vivid" : undefined,
+      "data-mode": prefs.skin === "vivid" ? (dark ? "dark" : "light") : undefined,
+      "data-brand": prefs.skin === "vivid" ? paletteById(prefs.skin, prefs.palette).id : undefined,
       "data-ui-button": prefs.button,
       "data-ui-dbtn": prefs.debitButton,
       "data-ui-density": prefs.density,

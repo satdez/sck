@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Vivid · card tint
+   A soft light rising from a card's bottom edge, in the card's own colour plus
+   two neighbours on the colour wheel, so it reads as "the pink one" without
+   turning into a flat single-colour slab.
+
+   Shape: three blurred blobs of different sizes and strengths spread along the
+   bottom, strongest on one side and fading across, never a clean centred circle.
+   Each layout (data-at) spreads them in a different ratio, so neighbouring
+   cards never glow the same way.
+
+   Markup: one span as the card's first child. The card needs position: relative
+   and overflow: hidden (the blur reaches past the span and the card clips it).
+     <span aria-hidden class="v-tint" data-tint="pink" data-at="bl"></span>
+   data-tint: lime | pink | violet | orange | sun | cyan | blue
+   data-at:   bl (led from the bottom-left, default) | br (led from the bottom-right) | b (led from the foot, off-centre)
+   ========================================================================== */
+
+.v-tint {
+  --t1: #a8ff3e;  /* the card's colour */
+  --t2: #ffcc2e;  /* a warm neighbour */
+  --t3: #2fe6a8;  /* a cool neighbour */
+  --a1: 62%;      /* strengths: main, second, third */
+  --a2: 46%;
+  --a3: 36%;
+  position: absolute;
+  inset: 0 -12px -18px;  /* a little past the sides and foot so the blur doesn't fade at the card's edge */
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(12px);
+  /* led from the bottom-left: a wide main blob in the corner, a smaller neighbour a third across,
+     and a faint low one near the right, sitting at different heights */
+  background:
+    radial-gradient(ellipse 78% 74% at 4% 98%, color-mix(in oklab, var(--t1) var(--a1), transparent), transparent 72%),
+    radial-gradient(ellipse 54% 50% at 42% 106%, color-mix(in oklab, var(--t2) var(--a2), transparent), transparent 74%),
+    radial-gradient(ellipse 42% 40% at 84% 108%, color-mix(in oklab, var(--t3) var(--a3), transparent), transparent 76%);
+}
+/* led from the bottom-right, in a different ratio (not a mirror): the main blob taller and narrower,
+   the neighbour closer to it, the third smaller and further left */
+.v-tint[data-at="br"] {
+  background:
+    radial-gradient(ellipse 66% 82% at 95% 100%, color-mix(in oklab, var(--t1) var(--a1), transparent), transparent 72%),
+    radial-gradient(ellipse 50% 46% at 62% 108%, color-mix(in oklab, var(--t2) var(--a2), transparent), transparent 74%),
+    radial-gradient(ellipse 38% 34% at 16% 110%, color-mix(in oklab, var(--t3) var(--a3), transparent), transparent 76%);
+}
+/* led from the foot, a little left of centre, with its neighbours unevenly to either side */
+.v-tint[data-at="b"] {
+  inset: 0 -6px -18px;
+  background:
+    radial-gradient(ellipse 86% 66% at 42% 110%, color-mix(in oklab, var(--t1) var(--a1), transparent), transparent 72%),
+    radial-gradient(ellipse 52% 48% at 86% 106%, color-mix(in oklab, var(--t2) var(--a2), transparent), transparent 74%),
+    radial-gradient(ellipse 42% 38% at 8% 112%, color-mix(in oklab, var(--t3) var(--a3), transparent), transparent 76%);
+}
+/* the wash sits under the card's content without touching it: the card becomes its own layer,
+   painted first, then the wash, then everything else */
+:has(> .v-tint) { isolation: isolate; }
+
+/* main hue matches the orbs (orb.css); the other two are its neighbours, one warm, one cool */
+.v-tint[data-tint="lime"]   { --t1: #a8ff3e; --t2: #ffd23e; --t3: #2fe6a8; }
+.v-tint[data-tint="pink"]   { --t1: #ff2e88; --t2: #ff7a4a; --t3: #a24dff; }
+.v-tint[data-tint="violet"] { --t1: #8a63ff; --t2: #ff4fd8; --t3: #3b7dff; }
+.v-tint[data-tint="orange"] { --t1: #ff5b1f; --t2: #ffb02e; --t3: #ff2e88; }
+.v-tint[data-tint="sun"]    { --t1: #ffcc2e; --t2: #ff7a1f; --t3: #b6f03e; }
+.v-tint[data-tint="cyan"]   { --t1: #26e0d0; --t2: #7cf06a; --t3: #2f6bff; }
+.v-tint[data-tint="blue"]   { --t1: #3b6dff; --t2: #9a5cff; --t3: #26e0d0; }
+
+/* light pages: the same light, quieter, so it tints the paper instead of staining it */
+:is([data-mode="light"], [data-ui-dark="false"]) .v-tint { --a1: 46%; --a2: 36%; --a3: 28%; }

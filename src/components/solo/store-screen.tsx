@@ -9,11 +9,14 @@ import { T0 } from "@/lib/solo/seed";
 import { addOffer, answerQuestion, completeCall, deleteOffer, refundOrder, updateOffer, useSolo } from "@/lib/solo/store";
 import type { Offer, OfferKind, Order } from "@/lib/solo/types";
 import { Segmented } from "../editor/ui";
+import { useSkin } from "./skins";
+import { VTabs } from "./vivid-stage";
 import { OfferArt } from "./offer-art";
 import { AppShell } from "./shell";
 import { ShopDesigner } from "./shop-designer";
 import { Field, fieldCls, Sheet } from "./sheet";
 import { Btn, Card, Chip, Collapse, Empty, Person, SectionTitle } from "./ui";
+import { ObjOr } from "./debit-ui";
 
 const KIND: Record<OfferKind, { label: string; plural: string; emoji: string; hint: string }> = {
   product: { label: "Digital product", plural: "Products", emoji: "📦", hint: "PDF, presets, templates. Buyers get an instant download." },
@@ -68,39 +71,9 @@ export function StoreScreen() {
   // one to-do list, soonest deadline first
   const todo = [...questions.map((o) => ({ o, due: pdmDue(o) })), ...calls.map((o) => ({ o, due: Date.parse(o.slot!) }))].sort((a, b) => a.due - b.due);
 
-  return (
-    <AppShell role="creator">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Store</h1>
-          <div className="flex gap-2">
-            {/* phones: an icon, so New offer is the one big button; wider: the labelled link */}
-            <Link
-              href={`/${s.creator.slug}/shop`}
-              aria-label="View shop"
-              title="View shop"
-              className="ui-press ui-btn ui-btn--ghost inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ui-panel text-sm font-semibold shadow-[inset_0_0_0_1px_var(--ui-line)] sm:w-auto sm:px-4"
-            >
-              <span className="hidden sm:inline">View shop</span> <ArrowUpRight className="size-4" />
-            </Link>
-            <Btn className="h-10 flex-1 sm:flex-none" onClick={() => setEditing("new")}>
-              <Plus className="size-4" /> New offer
-            </Btn>
-          </div>
-        </div>
-
-        <div className="w-full sm:max-w-xs">
-          <Segmented
-            id="store-tab"
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: "sales", label: <><ShoppingBag className="size-3.5" /> Sales</> },
-              { value: "design", label: <><Paintbrush className="size-3.5" /> Shop page</> },
-            ]}
-          />
-        </div>
-
+  const vivid = useSkin().id === "vivid";
+  const tabBody = (
+    <>
         {tab === "design" ? (
           <ShopDesigner />
         ) : (
@@ -121,7 +94,7 @@ export function StoreScreen() {
               <Collapse open={todoOpen}>
               {todo.length === 0 ? (
                 <Card>
-                  <Empty icon={<MessageCircleQuestion className="size-5" />} title="You're all caught up" body="Paid questions and booked calls show up here with their deadline." />
+                  <Empty icon={<MessageCircleQuestion className="size-5" />} obj={"check-mark"} title="You're all caught up" body="Paid questions and booked calls show up here with their deadline." />
                 </Card>
               ) : (
                 <Card className="divide-y divide-ui-line overflow-hidden">
@@ -151,6 +124,59 @@ export function StoreScreen() {
 
             {/* 3. what happened */}
             <Orders orders={s.orders} offerOf={offerOf} plan={s.creator.plan} />
+          </>
+        )}
+    </>
+  );
+  return (
+    <AppShell role="creator">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Store</h1>
+          <div className="flex gap-2">
+            <Btn className="h-10 flex-1 sm:flex-none" onClick={() => setEditing("new")}>
+              <Plus className="size-4" /> New offer
+            </Btn>
+            {/* phones: an icon, so New offer is the one big button; wider: the labelled link. It sits after New offer */}
+            <Link
+              href={`/${s.creator.slug}/shop`}
+              aria-label="View shop"
+              title="View shop"
+              className="ui-press ui-btn ui-btn--ghost inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ui-panel text-sm font-semibold shadow-[inset_0_0_0_1px_var(--ui-line)] sm:w-auto sm:px-4"
+            >
+              <span className="hidden sm:inline">View shop</span> <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+
+        {vivid ? (
+          <VTabs
+            value={tab}
+            onChange={(v) => setTab(v as typeof tab)}
+            tabs={[
+              { id: "sales", label: "Sales", icon: "/icons/neon/sales.png", hue: "violet" },
+              { id: "design", label: "Shop page", icon: "/icons/neon/shop-page.png", hue: "pink" },
+            ]}
+          >
+            <div className="flex flex-col gap-6">
+        {tabBody}
+            </div>
+          </VTabs>
+        ) : (
+          <>
+        <div className="w-full sm:max-w-xs">
+          <Segmented
+            id="store-tab"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "sales", label: <><ShoppingBag className="size-3.5" /> Sales</> },
+              { value: "design", label: <><Paintbrush className="size-3.5" /> Shop page</> },
+            ]}
+          />
+        </div>
+
+        {tabBody}
           </>
         )}
       </div>
@@ -225,9 +251,11 @@ function QuestionRow({ o, due, net }: { o: Order; due: number; net: number }) {
       <div className="flex items-start gap-3">
         <span className="relative shrink-0">
           <Person name={o.buyer} src={o.avatar} size={40} />
-          <span className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-ui-accent text-ui-accent-ink shadow-[0_0_0_2px_var(--ui-panel)]">
-            <Zap className="size-2.5" strokeWidth={2.6} />
-          </span>
+          <ObjOr obj="high-voltage" size={20} className="absolute -right-1 -bottom-1">
+            <span className="grid size-[18px] place-items-center rounded-full bg-ui-accent text-ui-accent-ink shadow-[0_0_0_2px_var(--ui-panel)]">
+              <Zap className="size-2.5" strokeWidth={2.6} />
+            </span>
+          </ObjOr>
         </span>
         <div className="min-w-0 flex-1">
           {/* same two-line head on every row: who and what, then the deadline */}
@@ -301,7 +329,7 @@ function CallRow({ o, title, net }: { o: Order; title?: string; net: number }) {
             <Btn size="sm" variant="ghost" className="flex-1 sm:flex-none" onClick={() => completeCall(o.id)}>
               Mark done
             </Btn>
-            <Btn size="sm" variant="solid" className="flex-1 sm:flex-none">
+            <Btn size="sm" variant="solid" className="flex-1 sm:flex-none" onClick={() => toast.success(`Joining your call with ${o.buyer}`, { description: "The video room opens in a new tab" })}>
               <Video className="size-3.5" /> Join
             </Btn>
           </>
@@ -384,7 +412,7 @@ function Orders({ orders, offerOf, plan }: { orders: Order[]; offerOf: (o: Order
       </div>
       {list.length === 0 ? (
         <Card>
-          <Empty icon={<ShoppingBag className="size-5" />} title="No orders here yet" body="Share your page link to get your first sale." />
+          <Empty icon={<ShoppingBag className="size-5" />} obj={"shopping-bags"} title="No orders here yet" body="Share your page link to get your first sale." />
         </Card>
       ) : (
         <Card className="overflow-hidden">

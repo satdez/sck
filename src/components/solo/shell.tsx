@@ -1,13 +1,15 @@
 "use client";
 
 import { Building2, Home, Inbox, Landmark, MessageCircleReply, PenLine, ShieldCheck, ShoppingBag, UserRound, Wallet } from "@/components/icons";
+import { Share2 } from "lucide-react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useSolo } from "@/lib/solo/store";
 import type { Role } from "@/lib/solo/types";
-import { SoloCoinWordmark } from "../solo-logo";
+import { SckLogoMorph } from "../sck-logo-morph";
 import { ChromePrefs } from "./chrome";
 import { DebitTabs } from "./debit-tabs";
 import type { Obj } from "./debit-ui";
@@ -15,6 +17,7 @@ import { RoleSwitch } from "./role-switch";
 import { useSkin, type NavLook, type Skin } from "./skins";
 import { SpringFrame } from "./spring-frame";
 import { BrandMark, CreatorMark, VerifiedBadge } from "./ui";
+import { useSlideOnChange, V_EASE, V_SPRING } from "./vivid-motion";
 
 /** anim: the icon's own move when its tab turns active on the phone tab bar, Vault theme only (see .tab-ico in globals.css) */
 type TabAnim = "hop" | "drop" | "rock" | "swing" | "flip" | "pop";
@@ -105,11 +108,11 @@ function SlugTicker({ slug, className = "", domain = "", prefix = false }: { slu
   );
 }
 
-function LiveDot({ color = "#22c55e", square }: { color?: string; square?: boolean }) {
+function LiveDot({ color = "#22c55e", square, still }: { color?: string; square?: boolean; /** no ping (Vivid: the header never moves on its own) */ still?: boolean }) {
   const r = square ? "" : "rounded-full";
   return (
     <span className="relative flex size-2 shrink-0">
-      <span className={`absolute inset-0 animate-ping opacity-60 [animation-duration:2.4s] ${r}`} style={{ background: color }} />
+      {!still && <span className={`absolute inset-0 animate-ping opacity-60 [animation-duration:2.4s] ${r}`} style={{ background: color }} />}
       <span className={`relative size-2 ${r}`} style={{ background: color }} />
     </span>
   );
@@ -123,8 +126,20 @@ function LiveDot({ color = "#22c55e", square }: { color?: string; square?: boole
  *  glass   a frosted capsule with a lit top edge, squircle accent Edit
  *  invite  a quiet hairline chip with your avatar and the address, black Edit (Luma's event link)
  *  debit   a capsule tinted from the palette hue, hairline edge, black round Edit
+ *  vivid   a frosted glass capsule (vivid.css .v-glass), the address standing still (no ticker, no ping), a neutral
+ *          round Edit with the pen in the brand hue
  */
-function MobileNotch({ skin }: { skin: Skin["id"] }) {
+/** Share the live page: the phone's share sheet, or copy the link where there isn't one */
+export async function sharePage(slug: string) {
+  const url = `https://${slug}.sck.bio`;
+  try {
+    if (navigator.share) return void (await navigator.share({ title: "My sck.bio page", url }));
+    await navigator.clipboard.writeText(url);
+    toast("Link copied", { description: `${slug}.sck.bio` });
+  } catch {}
+}
+
+function MobileNotch({ skin, home }: { skin: Skin["id"]; /** Vivid: on Home the stage shows the page, so the notch tucks away */ home?: boolean }) {
   const creator = useSolo((s) => s.creator);
   const page = { href: `/${creator.slug}`, target: "_blank", title: "Open your live page" } as const;
   const edit = { href: "/editor", "aria-label": "Edit your sck.bio page" } as const;
@@ -208,6 +223,26 @@ function MobileNotch({ skin }: { skin: Skin["id"] }) {
       </div>
     );
 
+  if (skin === "vivid")
+    return (
+      <div data-home={home ? "" : undefined} className="sck-notch v-glass mx-3 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full pr-1 pl-3.5 text-ui-ink md:hidden" aria-hidden={home || undefined} inert={home || undefined}>
+        <Link {...page} className="flex min-w-0 flex-1 items-center gap-2">
+          <LiveDot color="var(--v-lime)" still />
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.01em]">
+            {creator.slug}
+            <span className="font-medium text-ui-muted">.sck.bio</span>
+          </span>
+        </Link>
+        {/* the page's two actions live here, on every screen (DESIGN.md: one thing, one place) */}
+        <button type="button" onClick={() => sharePage(creator.slug)} aria-label="Share your sck.bio page" className="v-soft v-hit grid size-8 shrink-0 place-items-center rounded-full">
+          <Share2 className="size-4" strokeWidth={2.2} />
+        </button>
+        <Link {...edit} className="v-soft v-hit j-brand grid size-8 shrink-0 place-items-center rounded-full">
+          <PenLine className="size-4" strokeWidth={2.2} />
+        </Link>
+      </div>
+    );
+
   // butter: a flat cream chip, no glass or shadow; the edit is a round ink button
   if (skin === "butter")
     return (
@@ -261,7 +296,9 @@ function Identity({ role }: { role: Role }) {
           <span className="block text-[13px] font-semibold whitespace-nowrap">{creator.name}</span>
           <span className="block text-[11px] text-ui-muted">{creator.plan === "pro" ? "Pro" : "Free plan"}</span>
         </span>
-        <CreatorMark name={creator.name} src={creator.avatar} size={34} />
+        <span className="hdr-avatar grid">
+          <CreatorMark name={creator.name} src={creator.avatar} size={34} />
+        </span>
       </Link>
     );
   if (role === "brand" && brand)
@@ -369,11 +406,9 @@ function BarNav({ nav, path, look }: { nav: NavItem[]; path: string; look: NavLo
 /** Inside the app the mark is just "solo" (its o the tossing bolt coin); the Creator Kit lockup stays on the landing page. */
 function HomeLogo({ role }: { role: Role }) {
   return (
-    <Link href={role === "creator" ? "/kit" : role === "brand" ? "/brand" : "/admin"} aria-label="Solo home" className="ui-press flex shrink-0 items-center gap-2.5">
-      {/* optical centre: the letters' x-height sits in the lower 70% of the box, so lift it */}
-      <span className="logo-lift inline-flex -translate-y-1 items-center">
-        <SoloCoinWordmark height={24} hoverOnly />
-      </span>
+    <Link href={role === "creator" ? "/kit" : role === "brand" ? "/brand" : "/admin"} aria-label="SCK home" className="ui-press flex shrink-0 items-center gap-2.5">
+      {/* the SCK chrome logo, live: S and C roll into balls and K tumbles into a cube, then back (components/sck-logo-morph) */}
+      <SckLogoMorph className="block h-[22px] w-[67px] overflow-visible" />
       {role !== "creator" && <span className="rounded-md bg-ui-sunken px-1.5 py-0.5 text-[11px] font-semibold tracking-[0.04em] text-ui-muted uppercase">{ROLE_LABEL[role]}</span>}
     </Link>
   );
@@ -421,7 +456,7 @@ function BottomTabs({ nav, path }: { nav: NavItem[]; path: string }) {
  * Fluid: a floating dock on every screen size. The active tab is an ink pill that
  * morphs to the next one on a spring, and it is the only one that shows its name.
  */
-function Dock({ nav, path }: { nav: NavItem[]; path: string }) {
+function Dock({ nav, path, calm }: { nav: NavItem[]; path: string; /** Vivid: no overshoot, and the other tabs glide aside as the active one widens */ calm?: boolean }) {
   if (nav.length < 2) return null;
   return (
     <nav aria-label="Sections" className="kb-hide pointer-events-none fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 flex justify-center px-3">
@@ -430,28 +465,126 @@ function Dock({ nav, path }: { nav: NavItem[]; path: string }) {
           const active = isActive(path, n.href);
           const Icon = n.icon;
           return (
-            <Link
+            <MotionLink
               key={n.href}
               href={n.href}
               aria-label={n.label}
               aria-current={active ? "page" : undefined}
+              layout={calm ? "position" : undefined}
+              transition={calm ? V_SPRING : undefined}
               className={`dock-item relative h-11 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-semibold ${active ? "text-ui-bg" : "text-ui-muted hover:text-ui-ink"} ${n.desktopOnly ? "hidden sm:flex" : "flex"}`}
             >
-              {active && <motion.span layoutId="solo-dock" className="absolute inset-0 rounded-full bg-ui-ink" transition={{ type: "spring", bounce: 0.28, duration: 0.5 }} />}
+              {active && <motion.span layoutId="solo-dock" className="dock-pill absolute inset-0 rounded-full bg-ui-ink" transition={calm ? V_SPRING : { type: "spring", bounce: 0.28, duration: 0.5 }} />}
               <span className="relative">
                 <Icon className="size-[19px]" strokeWidth={active ? 2.3 : 1.9} />
                 {!!n.badge && !active && <span className="absolute -top-1.5 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff3b30] px-1 text-[9.5px] font-bold text-white">{n.badge}</span>}
               </span>
               {active && (
-                <motion.span initial={{ opacity: 0, filter: "blur(4px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} transition={{ duration: 0.25 }} className="relative whitespace-nowrap">
+                <motion.span
+                  initial={{ opacity: 0, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  transition={calm ? { duration: 0.2, ease: V_EASE, delay: 0.04 } : { duration: 0.25 }}
+                  className="relative whitespace-nowrap"
+                >
                   {n.short ?? n.label}
                 </motion.span>
               )}
-            </Link>
+            </MotionLink>
           );
         })}
       </div>
     </nav>
+  );
+}
+
+const MotionLink = motion.create(Link);
+
+/**
+ * Vivid (DESIGN.md 3.5): Solo's wide tab bar. A charcoal glass bar the width of the phone, icon over label per tab,
+ * the open tab a soft lighter pill that slides on tap (not when the route lands). Scrolling down compacts it
+ * (labels fade, the bar settles smaller); scrolling up brings it back. Compositor-only: nothing changes size.
+ */
+function VividTabBar({ nav, path }: { nav: NavItem[]; path: string }) {
+  const tabs = nav.filter((n) => !n.desktopOnly);
+  const [tap, setTap] = useState<{ i: number; from: string } | null>(null);
+  const routed = tabs.findIndex((n) => isActive(path, n.href) || !!n.also?.some((h) => path.startsWith(h)));
+  const active = tap && tap.from === path ? tap.i : routed;
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    el.removeAttribute("data-compact");
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 24) el.removeAttribute("data-compact");
+      else if (y - last > 6) el.setAttribute("data-compact", "");
+      else if (last - y > 6) el.removeAttribute("data-compact");
+      else return;
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
+  if (tabs.length < 2) return null;
+  return (
+    <nav aria-label="Sections" className="kb-hide pointer-events-none fixed inset-x-0 bottom-[max(18px,env(safe-area-inset-bottom))] z-30 px-4 md:hidden">
+      <div ref={bar} className="vtb" style={{ "--n": tabs.length, "--i": Math.max(0, active) } as CSSProperties}>
+        <div className="vtb-skin v-glass" />
+        {active >= 0 && <span aria-hidden className="vtb-on" />}
+        <div className="vtb-row">
+          {tabs.map((n, i) => {
+            const on = i === active;
+            const Icon = n.icon;
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                onPointerDown={() => setTap({ i, from: path })}
+                onClick={() => setTap({ i, from: path })}
+                aria-current={on ? "page" : undefined}
+                aria-label={n.label}
+                className={`vtb-tab ${on ? "is-on" : ""}`}
+              >
+                <span className="vtb-icon">
+                  <Icon className="size-[21px]" strokeWidth={on ? 2.2 : 1.8} />
+                  {!!n.badge && <span className="vtb-badge">{n.badge}</span>}
+                </span>
+                <span className="vtb-label">{n.short ?? n.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+/** Tab order, left to right, for working out which side a screen comes in from. Off-bar pages (profile…) have no side. */
+const tabIndex = (nav: NavItem[], path: string) => nav.findIndex((n) => isActive(path, n.href));
+
+/**
+ * Vivid: the page enters from the side of the tab you tapped (14px + fade, 240ms), so moving between tabs reads as
+ * travel, not a cut. Not keyed: Next keeps visited pages alive under <Activity>, and a remount would throw that away.
+ * After the first navigation it marks itself data-nav="tab", which switches off each page's own first-load entrance
+ * (globals.css), so a tab switch has one move, not two.
+ */
+function TabStage({ nav, path, children }: { nav: NavItem[]; path: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useSlideOnChange(
+    ref,
+    path,
+    (from, to) => {
+      const a = tabIndex(nav, from);
+      const b = tabIndex(nav, to);
+      return a < 0 || b < 0 ? 0 : b - a;
+    },
+    { onMove: (node) => node.setAttribute("data-nav", "tab") },
+  );
+  return (
+    <div ref={ref} className="flex min-h-0 flex-1 flex-col">
+      {children}
+    </div>
   );
 }
 
@@ -495,7 +628,7 @@ export function SoloFrame({ children }: { children: ReactNode }) {
       >
         <ChromePrefs />
         {children}
-        <RoleSwitch />
+        {skin.id !== "vivid" && <RoleSwitch />}
       </SpringFrame>
     );
 
@@ -506,13 +639,19 @@ export function SoloFrame({ children }: { children: ReactNode }) {
         <header className="ed-top kb-hide-md sticky top-0 z-30 bg-ui-bg/80 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-0 px-3 sm:px-5 md:gap-4">
             <HomeLogo role={role} />
-            {role === "creator" && <MobileNotch skin={skin.id} />}
+            {role === "creator" && <MobileNotch skin={skin.id} home={path === "/kit"} />}
             {right}
           </div>
         </header>
-        {children}
-        <RoleSwitch />
-        <Dock nav={nav} path={path} />
+        {skin.id === "vivid" ? (
+          <TabStage nav={nav} path={path}>
+            {children}
+          </TabStage>
+        ) : (
+          children
+        )}
+        {skin.id !== "vivid" && <RoleSwitch />}
+        {skin.id === "vivid" ? <VividTabBar nav={nav} path={path} /> : <Dock nav={nav} path={path} />}
       </div>
     );
 
@@ -524,14 +663,14 @@ export function SoloFrame({ children }: { children: ReactNode }) {
         <div className="bar-row mx-auto flex h-14 max-w-6xl items-center gap-0 px-3 sm:px-5 md:gap-4">
           <HomeLogo role={role} />
           <BarNav nav={nav} path={path} look={skin.nav} />
-          {role === "creator" && <MobileNotch skin={skin.id} />}
+          {role === "creator" && <MobileNotch skin={skin.id} home={path === "/kit"} />}
           {right}
         </div>
       </header>
 
       {children}
 
-      <RoleSwitch />
+      {skin.id !== "vivid" && <RoleSwitch />}
       {skin.id === "debit" && role === "creator" ? (
         // Debit phones: the usual tabs, each icon a 3D object in brushed metal
         <DebitTabs

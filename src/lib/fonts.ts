@@ -2,6 +2,7 @@ import {
   Bricolage_Grotesque,
   DM_Sans,
   Geist,
+  Gloock,
   Geist_Mono,
   Inter,
   Instrument_Serif,
@@ -53,6 +54,9 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--f-jakarta",
 const dmsans = DM_Sans({ subsets: ["latin"], variable: "--f-dmsans", preload: false });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", preload: false });
 
-export const fontVariables = [geist, inter, gilroy, remark, grotesk, bricolage, serif, dmsans, jakarta, mono]
+// Vivid's display serif: big money numbers only (DESIGN.md 2.3), shared with Solo
+const gloock = Gloock({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--f-gloock", display: "swap" });
+
+export const fontVariables = [gloock, geist, inter, gilroy, remark, grotesk, bricolage, serif, dmsans, jakarta, mono]
   .map((f) => f.variable)
   .join(" ");

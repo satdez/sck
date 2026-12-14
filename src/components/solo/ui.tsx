@@ -8,20 +8,26 @@ import type { Brand } from "@/lib/solo/types";
 import { SPRING } from "@/lib/spring";
 import { SPRINGY, useSkin } from "./skins";
 import { VerifiedSeal } from "./verified-seal";
+import { Obj3D, type Obj } from "./debit-ui";
 
 /* Shared primitives for the Solo app chrome. Built on the --ui-* tokens (light/dark follow the OS). */
 
+/** Logos replaced since brands were first saved: a device keeps its saved brands (and their old logo paths), so swap here.
+ * boAt: the small black app icon became the official vector wordmark (boat-lifestyle.com). */
+const LOGO_SWAPS: Record<string, string> = { "/demo/brands/boat.png": "/demo/brands/boat.svg" };
+
 export function BrandMark({ brand, size = 40 }: { brand: Pick<Brand, "initials" | "tint" | "name" | "logo">; size?: number }) {
-  if (brand.logo)
+  if (brand.logo) {
     return (
       <span
         className="grid shrink-0 place-items-center overflow-hidden bg-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
         style={{ width: size, height: size, borderRadius: size * 0.3 }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brand.logo} alt="" className="size-[72%] object-contain" />
+        <img src={LOGO_SWAPS[brand.logo] ?? brand.logo} alt="" className="size-[72%] object-contain" />
       </span>
     );
+  }
   return (
     <span
       aria-hidden
@@ -48,7 +54,7 @@ export function Person({ name, src, size = 36 }: { name: string; src?: string; s
 export function CreatorMark({ name, src, size = 40 }: { name: string; src?: string; size?: number }) {
   if (src)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" className="shrink-0 rounded-full object-cover shadow-[0_0_0_2px_var(--ui-accent)]" style={{ width: size, height: size }} />;
+    return <img src={src} alt="" className="creator-mark shrink-0 rounded-full object-cover shadow-[0_0_0_2px_var(--ui-accent)]" style={{ width: size, height: size }} />;
   const initials = name
     .split(" ")
     .map((w) => w[0])
@@ -185,10 +191,14 @@ export function Collapse({ open, children, className = "" }: { open: boolean; ch
   );
 }
 
-export function Empty({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
+/** obj: the 3D object shown instead of the line icon when objects are on (and the set has it) */
+export function Empty({ icon, obj, title, body }: { icon: ReactNode; obj?: Obj; title: string; body: string }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="ui-empty-ico grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted">{icon}</span>
+      <span className="grid">
+        <span className={`ui-empty-ico grid size-11 place-items-center rounded-2xl bg-ui-sunken text-ui-muted ${obj ? "ui-ico-flat" : ""}`}>{icon}</span>
+        {obj && <span className="ui-ico-3d hidden size-14 place-items-center"><Obj3D name={obj} size={56} /></span>}
+      </span>
       <p className="font-semibold">{title}</p>
       <p className="max-w-[32ch] text-sm text-pretty text-ui-muted">{body}</p>
     </div>

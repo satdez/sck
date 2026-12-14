@@ -124,8 +124,14 @@ type IoIcon = ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
 let cache: string | null = null;
 function read(): string {
   if (cache) return cache;
+  let stored: Partial<UiPrefs> | null = null;
   try {
-    const p = normalizePrefs({ ...JSON.parse(localStorage.getItem(prefsKey()) ?? "null"), ...(isStyleFrame() ? null : prefsFromSearch(location.search)) });
+    stored = JSON.parse(localStorage.getItem(prefsKey()) ?? "null");
+  } catch {
+    /* storage blocked (e.g. a third-party embed): the link alone decides */
+  }
+  try {
+    const p = normalizePrefs({ ...stored, ...(isStyleFrame() ? null : prefsFromSearch(location.search)) });
     cache = `${p.icons}:${p.iconWeight}`;
   } catch {
     cache = `${DEFAULT_PREFS.icons}:${DEFAULT_PREFS.iconWeight}`;

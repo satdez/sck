@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics";
 import { Check } from "../icons";
 import type { UiPrefs } from "../editor/prefs";
 import type { UiPrefsApi } from "../editor/use-ui-prefs";
-import { skinArt, SKINS, skinTokens, type Skin } from "./skins";
+import { LOOKS, skinArt, SKINS, skinTokens, type Skin } from "./skins";
 
 const DEBIT_BUTTONS: { id: UiPrefs["debitButton"]; label: string }[] = [
   { id: "edge", label: "Edge" },
@@ -122,8 +122,8 @@ export function SkinPicker({ api }: { api: UiPrefsApi }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Theme</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-        {SKINS.map((s) => {
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {LOOKS.map((l) => SKINS.find((x) => x.id === l.id)!).map((s) => {
           const on = s.id === current.id;
           return (
             <button
@@ -139,7 +139,7 @@ export function SkinPicker({ api }: { api: UiPrefsApi }) {
             >
               <SkinArt s={s} palette={on ? prefs.palette : undefined} />
               <span className="flex items-center justify-between gap-2 px-0.5 pb-0.5 text-[14px] font-semibold">
-                {s.name}
+                {LOOKS.find((l) => l.id === s.id)?.label ?? s.name}
                 {on && <Check className="size-4 shrink-0" strokeWidth={2.4} />}
               </span>
             </button>

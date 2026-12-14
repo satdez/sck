@@ -10,11 +10,11 @@
 import { useSyncExternalStore } from "react";
 import { accentScale, oklchHex, tintNeutral, type Hue } from "@/lib/scale";
 import { readableInk } from "@/lib/themes";
-import { DEFAULT_PREFS, isStyleFrame, normalizePrefs, prefsFromSearch, prefsKey, type SkinId, type UiPrefs } from "../editor/prefs";
+import { DEFAULT_PREFS, isStyleFrame, normalizePrefs, prefsFromSearch, prefsKey, SKIN_PREFS, type SkinId, type UiPrefs } from "../editor/prefs";
 
 export type Frame = "bar" | "dock" | "float";
 export type NavLook = "pill" | "underline" | "plain";
-export type HomeHero = "today" | "vault" | "debit" | "focus" | "quad" | "invite" | "spring";
+export type HomeHero = "today" | "vault" | "debit" | "focus" | "quad" | "invite" | "spring" | "vivid";
 
 export interface Skin {
   id: SkinId;
@@ -181,9 +181,46 @@ export const SKINS: Skin[] = [
     },
     art: { bg: "#fffcf5", panel: "#f8f0df", ink: "#2b2416", accent: "#f5b83d", line: "#ece2cf" },
   },
+  // Solo's Vivid layer (packages/vivid/vivid.css): a neutral deep blue-black page, glossy "jelly" on the one action per
+  // (v2) quiet neutral surfaces and ink-pill actions; colour only as information; the money hero is the one lit
+  // "aura" moment per screen; glass only on the floating dock. Its 3D objects are the Gemini Neon glass set (public/icons/neon). ChromePrefs also sets data-theme="vivid" + data-mode + data-brand on
+  // <html> so vivid.css's --v-* tokens and materials switch on; globals.css "Vivid" maps SCK's classes onto them.
+  {
+    id: "vivid",
+    name: "Vivid",
+    frame: "dock",
+    nav: "pill",
+    home: "vivid",
+    prefs: { icons: "phosphor", iconWeight: "bold", mode: "dark", tone: "koyla", accent: "#a8ff3e", font: "gilroy", corner: "14", button: "pill", density: "comfortable", nav: "tabs", canvas: "plain", objIcons: "on", objects: "neon", homeLayout: "ranked" },
+    tokens: {
+      // vivid.css › neutrals per mode (--v-bg / --v-surface / --v-raised / --v-ink / --v-muted); lines are the 8% white
+      // (dark) or 8% ink (light) hairline flattened onto the surface, so they stay opaque where SCK draws borders on images
+      dark: { "--ui-bg": "#0a0a0b", "--ui-panel": "#151516", "--ui-sunken": "#1f1f21", "--ui-line": "#232325", "--ui-ink": "#f5f5f3", "--ui-muted": "#a1a1a6" },
+      light: { "--ui-bg": "#f4f4f2", "--ui-panel": "#ffffff", "--ui-sunken": "#efefed", "--ui-line": "#e6e6e3", "--ui-ink": "#0c0c0d", "--ui-muted": "#66666b" },
+      any: {
+        "--ui-font": GILROY,
+        "--font-heading": GILROY,
+        "--font-display": GILROY,
+        // vivid.css reads --font-gilroy; SCK's next/font variable is --f-gilroy
+        "--font-gilroy": "var(--f-gilroy)",
+        "--ui-r": "20px",
+        "--ui-r-s": "12px",
+        "--ui-r-l": "28px",
+      },
+    },
+    art: { bg: "#07070c", panel: "#12121c", ink: "#f6f5ff", accent: "#9dff3a", line: "#24242f" },
+  },
+];
+
+/** What the Look menus offer (DESIGN.md §5): Classic (Debit, today's default) and Vivid (Solo's look). The other
+ *  themes stay in SKINS so saved prefs and ?skin= links still resolve, but nothing offers them any more. */
+export const LOOKS: { id: SkinId; label: string }[] = [
+  { id: "debit", label: "Classic" },
+  { id: "vivid", label: "Vivid" },
 ];
 
 export const skinById = (id: string | undefined) => SKINS.find((s) => s.id === id) ?? SKINS[0];
+for (const s of SKINS) SKIN_PREFS[s.id] = s.prefs;
 
 /* ───── palettes: colour variations inside a theme (layout, type and shape stay the theme's) ───── */
 
@@ -197,6 +234,26 @@ export interface Palette {
   tint?: number;
   /** literal tokens, for palettes that aren't a hue (e.g. a mono accent) */
   tokens?: { light?: Tokens; dark?: Tokens; any?: Tokens };
+}
+
+/**
+ * A Vivid palette: the jelly hue from vivid.css as SCK's accent/brand tokens. Ink on every hue fill is the hue's own dark
+ * ink (vivid.css: white fails AA on pink / violet). `textLight` is the hue deep enough to read as text on a white card.
+ * The palette id doubles as vivid.css's data-brand, so the materials (--v-brand) follow the same hue.
+ */
+function vividPalette(id: string, name: string, c: { base: string; lightBase?: string; ink: string; textLight: string }): Palette {
+  const accent = (base: string, text: string, dark: boolean): Tokens => ({
+    "--ui-accent": base,
+    "--ui-accent-ink": c.ink,
+    "--ui-accent-hover": `color-mix(in oklab, ${base} 90%, white)`,
+    "--ui-accent-soft": `color-mix(in oklab, ${base} ${dark ? 16 : 14}%, var(--ui-panel))`,
+    "--ui-accent-line": `color-mix(in oklab, ${base} 45%, var(--ui-line))`,
+    "--ui-accent-text": text,
+    "--ui-lip": `color-mix(in oklab, ${base} 60%, black)`,
+    "--ui-brand": base,
+    "--ui-brand-ink": c.ink,
+  });
+  return { id, name, tokens: { dark: accent(c.base, c.base, true), light: accent(c.lightBase ?? c.base, c.textLight, false) } };
 }
 
 const NEUTRALS = ["--ui-bg", "--ui-panel", "--ui-sunken", "--ui-line", "--ui-ink", "--ui-muted"] as const;
@@ -270,6 +327,14 @@ export const PALETTES: Record<SkinId, Palette[]> = {
     { id: "sky", name: "Sky", hue: { h: 235, c: 0.12, l: 0.72 }, tint: 0.008 },
     { id: "solo", name: "Solo", hue: SOLO_GREEN, tint: 0.006 },
   ],
+  // Vivid: vivid.css's jelly hues by role (lime money / primary, pink social, violet rewards, cyan local, sun passes)
+  vivid: [
+    vividPalette("lime", "Lime", { base: "#9dff3a", lightBase: "#7cf01a", ink: "#0b1400", textLight: "#2c6e00" }),
+    vividPalette("pink", "Pink", { base: "#ff3d9a", ink: "#2a0016", textLight: "#b0005a" }),
+    vividPalette("violet", "Violet", { base: "#8b5cff", ink: "#0e0030", textLight: "#4a17c9" }),
+    vividPalette("cyan", "Cyan", { base: "#22e3d0", ink: "#00201d", textLight: "#08706b" }),
+    vividPalette("sun", "Sun", { base: "#ffd23a", ink: "#1c1400", textLight: "#8a5a00" }),
+  ],
 };
 
 export const palettesFor = (skin: string) => PALETTES[skinById(skin).id];
@@ -301,7 +366,9 @@ export function skinTokens(id: string, dark: boolean, palette?: string, base: To
   const p = paletteById(id, palette);
   const out: Tokens = { ...t?.any, ...(dark ? t?.dark : t?.light), ...p.tokens?.any, ...(dark ? p.tokens?.dark : p.tokens?.light) };
 
-  if (p.hue && skin.id === "debit") {
+  if (skin.id === "vivid") {
+    // Vivid's palettes are literal (vivid.css hues with their own dark inks): no re-derivation
+  } else if (p.hue && skin.id === "debit") {
     // Debit keeps its black accent; the palette only drives the money colour (brand) and the coin
     const { h, c, l } = p.hue;
     const s = accentScale(p.hue, dark);
@@ -355,8 +422,13 @@ export function skinArt(s: Skin, palette?: string): Skin["art"] & { brand: strin
 
 
 function readPrefs(): UiPrefs {
+  let stored: Partial<UiPrefs> | null = null;
   try {
-    const stored = JSON.parse(localStorage.getItem(prefsKey()) ?? "null");
+    stored = JSON.parse(localStorage.getItem(prefsKey()) ?? "null");
+  } catch {
+    /* storage blocked (e.g. a third-party embed): the link alone decides */
+  }
+  try {
     return normalizePrefs({ ...stored, ...(isStyleFrame() ? null : prefsFromSearch(window.location.search)) });
   } catch {
     return DEFAULT_PREFS;

@@ -1,0 +1,164 @@
+/* ================================================================================================
+   Vivid orb: a sphere of coloured glass lit from inside, with a frosted glyph floating in it.
+   Pairs with orb-light.js, which aims every orb at one shared light (scroll, pointer, touch, tilt).
+
+   Markup:  <span class="v-orb" data-hue="pink">
+              <span class="v-orb__light"></span>   core + refraction streaks  (translates toward the light)
+              <span class="v-orb__rim"></span>     specular + caustic crescent (rotates to face the light)
+              <span class="v-orb__glyph"><svg …/></span>                     (static, frosted white)
+            </span>
+   Hues:    blue (core tools) · pink (social) · lime (money) · violet (rewards, Pro) · cyan (local)
+            · orange (urgency) · sun (passes)
+   Size:    font-size or --orb-size; everything inside is in % or em, so 24px to 160px all work.
+
+   Why it's cheap: every gradient is painted ONCE. The light engine writes `transform` straight onto
+   two layers (no custom properties, so nothing else is restyled), only for orbs on screen, and only
+   when the numbers visibly change. Scrolling, touch and tilt cost no layout; each moving orb repaints
+   its own small contained box and nothing else. No backdrop-filter, no SVG
+   filter, no mix-blend-mode, no box-shadow animation. The glyph and the glass edge never move.
+   ================================================================================================ */
+
+.v-orb {
+  /* light vector from orb-light.js: unit-ish offset toward the light (-1…1), angle (deg), press (0…1) */
+  --ox: -0.35; --oy: -0.55; --a: -32; --p: 0; --spin: 0;
+  --orb-size: 64px;
+
+  /* hue pair (blue by default) */
+  --o1: #3b6dff; --o2: #93b2ff; --o-hi: #e6eeff; --o-deep: #1b2a9e; --o-glint: #b9d0ff;
+  /* glyph ink. Deep glass: frosted white over a soft dark pocket. Bright glass (lime, sun, cyan): a dark engraved
+     glyph with a thin light catch under it, because white on yellow-green light has no contrast. */
+  --o-ink: #fff; --o-ink-edge: color-mix(in oklab, var(--o-deep) 75%, transparent); --o-pocket: 0.42;
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint style;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* body: the hue pair across the sphere, then the glass thickness darkening the rim */
+  background:
+    radial-gradient(circle at 50% 50%, transparent 48%, color-mix(in oklab, var(--o-deep) 45%, transparent) 78%, color-mix(in oklab, var(--o-deep) 85%, transparent) 96%, var(--o-deep) 100%),
+    linear-gradient(135deg, var(--o1) 10%, color-mix(in oklab, var(--o1), var(--o2)) 50%, var(--o2) 95%);
+}
+
+/* the pocket: a soft shade at the centre, under the glyph, so the hot core never sits behind it. Static. */
+.v-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 52%, color-mix(in oklab, var(--o-deep) calc(var(--o-pocket) * 100%), transparent) 0%, transparent 44%);
+}
+
+/* glass edge: a thin cool line all round plus a soft inner shade. Static, so painted once. */
+.v-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 max(1px, 0.012em) color-mix(in oklab, var(--o-deep) 70%, transparent),
+    inset 0 0 0.05em max(1px, 0.02em) color-mix(in oklab, var(--o-hi) 14%, transparent),
+    inset 0 0 0.16em color-mix(in oklab, var(--o-deep) 55%, transparent);
+}
+
+/* hot core + refracted streaks. Twice the orb's size and centred, so moving it slides the core
+   toward the light. The streaks fan out from the core, like a bright scene bent by the sphere. */
+.v-orb__light {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 0;
+  transform:
+    translate(calc(var(--ox) * 21%), calc(var(--oy) * 21%))
+    rotate(calc((var(--a) + var(--spin)) * 1deg))
+    scale(calc(1 + var(--p) * 0.28));
+  background:
+    radial-gradient(circle at 50% 50%,
+      color-mix(in oklab, white 70%, var(--o-hi)) 0%,
+      color-mix(in oklab, var(--o-hi) 80%, transparent) 6%,
+      color-mix(in oklab, var(--o-hi) 38%, transparent) 13%,
+      color-mix(in oklab, var(--o-hi) 10%, transparent) 22%,
+      transparent 30%),
+    conic-gradient(from 0deg at 50% 50%,
+      transparent 0deg, rgb(255 255 255 / 0.33) 14deg, transparent 30deg,
+      transparent 52deg, rgb(255 255 255 / 0.18) 64deg, transparent 80deg,
+      transparent 118deg, rgb(255 255 255 / 0.39) 128deg, rgb(255 255 255 / 0.10) 141deg, transparent 152deg,
+      transparent 196deg, color-mix(in oklab, var(--o-glint) 38%, transparent) 212deg, transparent 230deg,
+      transparent 262deg, rgb(255 255 255 / 0.23) 275deg, transparent 290deg,
+      transparent 318deg, rgb(255 255 255 / 0.28) 334deg, transparent 352deg);
+  /* streaks are faint at the core (it's already white) and gone before the far edge of the layer */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, rgb(0 0 0 / 0.55) 40%, transparent 50%);
+          mask-image: radial-gradient(circle at 50% 50%, black 30%, rgb(0 0 0 / 0.55) 40%, transparent 50%);
+}
+
+/* specular arc on the light side, focused caustic crescent on the far side. Drawn top/bottom,
+   then the whole layer turns to face the light. */
+.v-orb__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  transform: rotate(calc(var(--a) * 1deg + 90deg));
+  background:
+    radial-gradient(ellipse 34% 11% at 50% 7%, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.32) 55%, transparent 75%),
+    radial-gradient(ellipse 72% 24% at 50% 99%, color-mix(in oklab, var(--o-hi) 85%, transparent), color-mix(in oklab, var(--o-glint) 35%, transparent) 50%, transparent 72%),
+    radial-gradient(ellipse 80% 30% at 50% 100%, color-mix(in oklab, var(--o2) 45%, transparent), transparent 70%);
+}
+
+/* glyph: frosted white, tinted by the orb, set just inside the glass. It drifts a hair away from
+   the light (it sits deeper than the surface), and its soft glow is painted once. */
+.v-orb__glyph {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56%;
+  height: 56%;
+  color: var(--o-ink);
+  filter: drop-shadow(0 max(0.5px, 0.012em) max(0.5px, 0.016em) var(--o-ink-edge));
+}
+.v-orb__glyph > svg { width: 100%; height: 100%; display: block; }
+
+/* press: the orb gives a little; orb-light.js blooms the core at the same time */
+.v-orb.is-pressed { transform: scale(0.94); }
+
+/* Only the two light layers move: orb-light.js writes their `transform` directly, and the var()
+   transforms above are the resting state for the first paint and for no-JS. They are deliberately
+   NOT promoted with will-change. Measured in Chrome with 15 orbs on screen, re-painting a few small
+   contained orbs (~0.4 ms/frame, raster off the main thread) is cheaper than the main-thread layer
+   updates that 30 extra GPU layers cost (~2.5 ms/frame). */
+
+/* hues: main, partner, pale core, deep rim, glint */
+.v-orb[data-hue="blue"]   { --o1: #3b6dff; --o2: #93b2ff; --o-hi: #e6eeff; --o-deep: #1b2a9e; --o-glint: #b9d0ff; }
+.v-orb[data-hue="pink"]   { --o1: #ff2e88; --o2: #d41c9c; --o-hi: #ffd6ea; --o-deep: #7d0c55; --o-glint: #ff9a5c; }
+.v-orb[data-hue="lime"]   { --o1: #a8ff3e; --o2: #ffcc2e; --o-hi: #f6ffd6; --o-deep: #4f7a00; --o-glint: #fff07a; --o-ink: #1f3600; --o-ink-edge: rgb(255 255 255 / .55); --o-pocket: 0; }
+.v-orb[data-hue="violet"] { --o1: #8a63ff; --o2: #3a1fb8; --o-hi: #e6ddff; --o-deep: #1e0c6e; --o-glint: #b8a4ff; }
+.v-orb[data-hue="cyan"]   { --o1: #26e0d0; --o2: #2f6bff; --o-hi: #dcfffb; --o-deep: #0a4d86; --o-glint: #9ff6ff; --o-ink: #04304d; --o-ink-edge: rgb(255 255 255 / .5); --o-pocket: 0; }
+.v-orb[data-hue="orange"] { --o1: #ff5b1f; --o2: #ff2e88; --o-hi: #ffe3d2; --o-deep: #8f1a10; --o-glint: #ffb36b; }
+.v-orb[data-hue="sun"]    { --o1: #ffcc2e; --o2: #ff7a1f; --o-hi: #fff6d6; --o-deep: #a2470a; --o-glint: #fff0a0; --o-ink: #4a1d00; --o-ink-edge: rgb(255 255 255 / .55); --o-pocket: 0; }
+
+/* the brand hue follows Vivid's data-brand, so a rebrand recolours brand orbs too */
+.v-orb[data-hue="brand"] {
+  --o1: var(--v-brand, #a8ff3e); --o2: var(--v-brand-2, #19d3a2); --o-hi: var(--v-brand-hi, #e3ffc4);
+  --o-deep: var(--v-brand-lo, #2f7a00); --o-glint: var(--v-brand-hi, #e3ffc4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-orb { transition: none; }
+}

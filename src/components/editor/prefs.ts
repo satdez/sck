@@ -9,7 +9,7 @@ import { readableInk } from "@/lib/themes";
 export type UiMode = "light" | "dark" | "system";
 
 /** App themes for the Solo app: each one is a whole look (tokens, type, frame layout, home). See solo/skins.ts. */
-export const SKIN_IDS = ["studio", "vault", "debit", "fluid", "glass", "invite", "spring", "butter"] as const;
+export const SKIN_IDS = ["studio", "vault", "debit", "fluid", "glass", "invite", "spring", "butter", "vivid"] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 export interface UiPrefs {
@@ -36,7 +36,7 @@ export interface UiPrefs {
   frame: "device" | "minimal";
   device: "mobile" | "desktop";
   /** 3D objects in place of line icons: a generated set (public/icons/<set>). Debit always draws them */
-  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "butter" | "clay";
+  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "butter" | "clay" | "studio" | "orb" | "neon";
   /** how Home lays out the kit, in any theme (solo/kit-tools.tsx); auto = the theme's own (Debit's home, Spring ranked, else list) */
   homeLayout: "auto" | "list" | "ranked" | "grid" | "icons";
   /** Home's Pro card (solo/pro-card.tsx); auto = the theme's own (Debit's teal card, the dark card elsewhere) */
@@ -50,8 +50,8 @@ export interface UiPrefs {
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
-  // Debit is the app's default look (with Lucide icons and Brand spot objects); use-ui-prefs moves earlier saves onto it once
-  skin: "debit",
+  // Vivid (Solo's look) is the default; Classic (Debit) stays one pick away. use-ui-prefs moves earlier saves onto Vivid once
+  skin: "vivid",
   palette: "",
   icons: "lucide",
   iconWeight: "regular",
@@ -71,8 +71,9 @@ export const DEFAULT_PREFS: UiPrefs = {
   frame: "device",
   device: "mobile",
   art: "on",
-  objects: "clay",
-  objIcons: "off",
+  // Vivid's own objects (skins.ts), so a fresh device with nothing saved shows the neon set too
+  objects: "neon",
+  objIcons: "on",
   homeLayout: "auto",
   proCard: "auto",
   debitButton: "edge",
@@ -168,7 +169,7 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (out.objIcons !== "on" && out.objIcons !== "off") out.objIcons = DEFAULT_PREFS.objIcons;
   // Gilt was retired (it looked the same as Glass, which it borrowed most objects from)
   if (out.objects === "gilt") out.objects = "glass";
-  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "butter", "clay"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
+  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "butter", "clay", "studio", "orb", "neon"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
   if (!["auto", "list", "ranked", "grid", "icons"].includes(out.homeLayout as string)) out.homeLayout = DEFAULT_PREFS.homeLayout;
   if (!["auto", "night", "block", "ticket", "strip", "quiet"].includes(out.proCard as string)) out.proCard = DEFAULT_PREFS.proCard;
   if (!["edge", "pill", "mono", "solo"].includes(out.debitButton as string)) out.debitButton = DEFAULT_PREFS.debitButton;
@@ -183,16 +184,44 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
  * because it survives navigation inside the frame (a query string would be lost on the first tap).
  */
 export const UI_PREFS_KEY = "sck.ui.v1";
+/** each theme's own prefs (filled in by solo/skins.ts, which imports this file), for the `?skin=` short link */
+export const SKIN_PREFS: Partial<Record<SkinId, Partial<UiPrefs>>> = {};
 /**
  * Bump `version` when a theme's default object set changes: every device that saved prefs before then is moved onto its
  * theme's current set once, on its next visit (loadUiPrefs), and /styles drops its phones' old object picks (loadTweaks).
- * 2026-12-08: Clay became Debit's set. Picking afterwards sticks.
+ * 2026-12-08: Clay became Debit's set. 2026-12-14: Neon glass became Vivid's set (objects on). Picking afterwards sticks.
  */
-export const OBJECTS_DEFAULTS = { key: "sck.ui.objects-defaults", version: "2026-12-08-clay" };
+export const OBJECTS_DEFAULTS = { key: "sck.ui.objects-defaults", version: "2026-12-14-neon-2" };
 export const STYLE_FRAME = "solo-style:";
 export function prefsKey(): string {
-  if (typeof window === "undefined" || !window.name.startsWith(STYLE_FRAME)) return UI_PREFS_KEY;
+  if (typeof window === "undefined") return UI_PREFS_KEY;
+  adoptSkinLink();
+  if (!window.name.startsWith(STYLE_FRAME)) return UI_PREFS_KEY;
   return `${UI_PREFS_KEY}@${window.name.slice(STYLE_FRAME.length)}`;
+}
+/**
+ * The `?skin=` short link (see prefsFromSearch) opens its theme in a frame of its own, the same way /styles does: the
+ * window is named "solo-style:link-<skin>-<mode>-<palette>" and that key is seeded from the link. So the look survives
+ * in-app navigation (links and redirects drop the query) and never touches the app's saved look, and several embeds of
+ * the app on one page (say Vivid dark beside Vivid light) don't overwrite each other.
+ */
+let adoptedSearch: string | null = null;
+function adoptSkinLink() {
+  const search = window.location.search;
+  if (search === adoptedSearch) return;
+  adoptedSearch = search;
+  const skin = new URLSearchParams(search).get("skin");
+  if (!skin || !(SKIN_IDS as readonly string[]).includes(skin)) return;
+  const link = prefsFromSearch(search) ?? {};
+  const id = ["link", skin, link.mode ?? "", link.palette ?? ""].filter(Boolean).join("-");
+  try {
+    const key = `${UI_PREFS_KEY}@${id}`;
+    const json = JSON.stringify(normalizePrefs(link));
+    if (localStorage.getItem(key) !== json) localStorage.setItem(key, json);
+    if (window.name !== STYLE_FRAME + id) window.name = STYLE_FRAME + id;
+  } catch {
+    /* storage blocked: the link still applies on this page (readers fall back to the URL), just not after navigating */
+  }
 }
 /** inside a /styles frame: the look comes from the frame's own key only, never the app's saved one or a link */
 export const isStyleFrame = () => prefsKey() !== UI_PREFS_KEY;
@@ -206,10 +235,32 @@ export function prefsToSearch(p: UiPrefs) {
   return u.toString();
 }
 
+/**
+ * Reads a look from the URL. Two forms:
+ *  - `?ui.<key>=<value>` for any pref (the shareable mix link; only what differs from the defaults);
+ *  - `?skin=<id>&mode=light|dark|system[&palette=<id>]`, a short link that opens a theme exactly as picking it in
+ *    Preferences would (the theme's own prefs underneath), e.g. for embedding a theme in a fresh browser.
+ * `ui.*` keys win over the short form.
+ */
 export function prefsFromSearch(search: string): Partial<UiPrefs> | null {
   const u = new URLSearchParams(search);
   const raw: Record<string, unknown> = {};
   let any = false;
+  const skin = u.get("skin");
+  if (skin && (SKIN_IDS as readonly string[]).includes(skin)) {
+    Object.assign(raw, SKIN_PREFS[skin as SkinId], { skin, palette: "" });
+    any = true;
+  }
+  const mode = u.get("mode");
+  if (mode === "light" || mode === "dark" || mode === "system") {
+    raw.mode = mode;
+    any = true;
+  }
+  const palette = u.get("palette");
+  if (palette) {
+    raw.palette = palette;
+    any = true;
+  }
   for (const k of KEYS) {
     const v = u.get(`ui.${k}`);
     if (v !== null) {

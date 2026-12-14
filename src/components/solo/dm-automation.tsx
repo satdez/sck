@@ -1,7 +1,7 @@
 "use client";
 
 import { PageHero } from "./page-hero";
-import { Obj3D, type Obj } from "./debit-ui";
+import { Obj3D, ObjOr, type Obj } from "./debit-ui";
 import {
   ArrowLeft,
   AtSign,
@@ -357,16 +357,18 @@ function ConnectSheet({ onClose }: { onClose: () => void }) {
         </div>
         <ul className="flex flex-col gap-3 text-[14px]">
           {[
-            [MessageCircle, "Read comments on your posts, reels and lives"],
-            [Send, "Send DMs to people who comment or message you"],
-            [AtSign, "See your profile name, photo and posts"],
-          ].map(([Icon, t]) => {
+            [MessageCircle, "Read comments on your posts, reels and lives", "speech-balloon"],
+            [Send, "Send DMs to people who comment or message you", "paper-plane"],
+            [AtSign, "See your profile name, photo and posts", "bust-in-silhouette"],
+          ].map(([Icon, t, obj]) => {
             const I = Icon as typeof Send;
             return (
               <li key={t as string} className="flex items-center gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ui-sunken">
-                  <I className="size-4" />
-                </span>
+                <ObjOr obj={obj as Obj} size={32}>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ui-sunken">
+                    <I className="size-4" />
+                  </span>
+                </ObjOr>
                 {t as string}
               </li>
             );
@@ -420,7 +422,7 @@ function Overview({ onOpen }: { onOpen: (r: DmRule, fresh: boolean) => void }) {
             </SectionTitle>
             {rules.length === 0 && (
               <Card>
-                <Empty icon={<MessageCircleReply className="size-5" />} title="No automations yet" body="Start from a template below." />
+                <Empty icon={<MessageCircleReply className="size-5" />} obj={"robot"} title="No automations yet" body="Start from a template below." />
               </Card>
             )}
             <div className="flex flex-col gap-2.5">
@@ -663,10 +665,11 @@ function Step({ n, title, children, aside }: { n: number; title: string; childre
   );
 }
 
-function ToggleRow({ icon, title, body, on, onChange, pro }: { icon: ReactNode; title: string; body?: string; on: boolean; onChange: (v: boolean) => void; pro?: boolean }) {
+function ToggleRow({ icon, obj, title, body, on, onChange, pro }: { icon: ReactNode; obj?: Obj; title: string; body?: string; on: boolean; onChange: (v: boolean) => void; pro?: boolean }) {
+  const well = <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ui-panel">{icon}</span>;
   return (
     <div className="flex items-start gap-3 rounded-xl bg-ui-sunken p-3">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ui-panel">{icon}</span>
+      {obj ? <ObjOr obj={obj} size={32}>{well}</ObjOr> : well}
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[14px] font-semibold">
           {title} {pro && <ProChip />}
@@ -884,12 +887,14 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
             <div className="flex flex-col gap-2">
               <ToggleRow
                 icon={<MessageCircle className="size-4" />}
+                obj="speech-balloon"
                 title="Reply to every comment"
                 on={r.anyWord}
                 onChange={(v) => set({ anyWord: v })}
               />
               <ToggleRow
                 icon={<Sparkles className="size-4" />}
+                obj="sparkles"
                 title="Smart match"
                 body="Catches typos and Hinglish: “lnik”, “link bhejo”."
                 on={r.smartMatch}
@@ -992,12 +997,14 @@ function Builder({ initial, isNew, onClose }: { initial: DmRule; isNew: boolean;
             <div className="flex flex-col gap-2">
               <ToggleRow
                 icon={<UserPlus className="size-4" />}
+                obj="busts-in-silhouette"
                 title="Ask for a follow"
                 on={r.followGate}
                 onChange={(v) => set({ followGate: v })}
               />
               <ToggleRow
                 icon={<AtSign className="size-4" />}
+                obj="envelope"
                 title="Ask for their email"
                 on={r.collectEmail}
                 onChange={(v) => set({ collectEmail: v })}

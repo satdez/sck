@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Vivid · continuous corners
+   Apple-style "squircle" corners: the curve eases into the straight edge
+   instead of meeting it with the hard tangent of a circular arc.
+
+   Applied to surfaces (cards, sheets, tiles, fields, thumbnails, boxed buttons)
+   inside a Vivid page. Browsers without corner-shape (before Chrome 139) keep
+   ordinary round corners, so nothing breaks.
+
+   Left round on purpose: circles and capsules (avatars, orbs, dots, pills,
+   toggles, progress tracks). A squircle would square those off, and Apple keeps
+   them circular too. That's why this is a list of surfaces, not a blanket rule.
+
+   Radii are unchanged, and the curve is a gentle superellipse(1.4), not a full
+   squircle (2): at the same radius a full squircle hugs the corner much tighter
+   and reads ~40% sharper than the round corner it replaces. 1.4 keeps the
+   softness of the old corner and only smooths where it meets the edge.
+   ========================================================================== */
+
+@supports (corner-shape: squircle) {
+  :where([data-theme="vivid"], [data-ui-skin="vivid"], [data-look="vivid"])
+    :where(
+      /* any Tailwind-rounded box that isn't a circle or capsule */
+      [class*="rounded-"]:not([class*="rounded-full"], [class*="rounded-[999"], [class*="rounded-[9999"]),
+      /* named surfaces, by family */
+      [class*="card"], [class*="sheet"], [class*="tile"], [class*="thumb"], [class*="field"], [class*="ticket"],
+      /* Solo */
+      .card, .hero, .milestone, .lb-row, .tx, .collab, .dashed, .otp, .btn, .btn-soft, .v-aura,
+      /* SCK */
+      .msg, .ui-empty-ico, [data-sonner-toast],
+      /* Hyperlocal */
+      .mapcard, .area-page, .finder, .facts > div, .otp span, .cover-pick, .todo, .upload, .code, .balance, .coins,
+      .spot, .group, .reach, .tabcenter, .collage img
+    ) {
+    corner-shape: superellipse(1.4);
+  }
+
+  /* never on circles and capsules, even when a surface class matched above
+     (e.g. the light/dark toggle's .ui-seg-thumb matched [class*="thumb"]) */
+  :where([data-theme="vivid"], [data-ui-skin="vivid"], [data-look="vivid"])
+    :where([class*="rounded-full"], [class*="rounded-[999"], [class*="rounded-[9999"], [class*="seg"], .ui-seg-thumb,
+      .v-orb, .v-orb *, .v-chip, .debit-chip, .seg-on, .tab-on, .tab-ind, .v-jelly, [role="switch"], [role="switch"] *, .meter, .progress) {
+    corner-shape: round;
+  }
+}

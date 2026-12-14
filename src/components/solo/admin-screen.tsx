@@ -8,8 +8,12 @@ import { decideVerification, passAdminReview, releasePayment, resolveDispute, us
 import type { Thread } from "@/lib/solo/types";
 import { AppShell } from "./shell";
 import { BrandMark, Btn, Card, Chip, Empty } from "./ui";
+import { useSkin } from "./skins";
+import { VSheet, VStage } from "./vivid-stage";
 
 type Tab = "verify" | "drafts" | "payouts" | "disputes";
+
+const ADMIN_TONE: Record<string, string> = { verify: "fchip-all", drafts: "fchip-violet", payouts: "fchip-paid", disputes: "fchip-barter" };
 
 export function AdminScreen() {
   const s = useSolo((x) => x);
@@ -35,9 +39,25 @@ export function AdminScreen() {
     { k: "disputes", label: "Disputes", n: disputes.length, icon: Gavel },
   ];
 
+  const vivid = useSkin().id === "vivid";
   return (
     <AppShell role="admin">
       <div className="flex flex-col gap-8">
+        {vivid ? (
+          // Solo Vivid: the money through Solo is the stage; the rest of the numbers sit on the sheet below
+          <div>
+            <VStage guilloche>
+              <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-white">Solo ops</h1>
+              <div className="sck-stage-label mt-5">Money through Solo</div>
+              <p className="v-display sck-stage-big metal-text">{inr(volume)}</p>
+              <div className="sck-stage-sub">
+                <b>{inr(take)}</b> Solo revenue · {volume ? Math.round((take / volume) * 100) : 0}% take rate
+              </div>
+            </VStage>
+            <VSheet title="Open queue" aside={<span className="text-[13px] font-semibold text-ui-muted tabular-nums">{pending.length + drafts.length + payouts.length + disputes.length}</span>} />
+          </div>
+        ) : (
+        <>
         <div>
           <h1 className="font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Solo ops</h1>
           <p className="mt-1 text-sm text-ui-muted">Verify brands, check first-deal drafts, release payouts, settle disputes.</p>
@@ -56,9 +76,21 @@ export function AdminScreen() {
             </Card>
           ))}
         </div>
+        </>
+        )}
 
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          {tabs.map((t) => {
+        <div className={`no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0 ${vivid ? "relative z-[1] -mt-4" : ""}`}>
+          {vivid && tabs.map((t) => {
+            const Icon = t.icon;
+            // Solo's filter chips: icon in the queue's hue, a soft tinted fill when picked (DESIGN.md 3.4)
+            return (
+              <button key={t.k} type="button" aria-pressed={tab === t.k} onClick={() => setTab(t.k)} className={`fchip ${ADMIN_TONE[t.k]}`}>
+                <Icon className="size-4" /> {t.label}
+                {t.n > 0 && <span className="tabular-nums opacity-70">{t.n}</span>}
+              </button>
+            );
+          })}
+          {!vivid && tabs.map((t) => {
             const Icon = t.icon;
             return (
               <button

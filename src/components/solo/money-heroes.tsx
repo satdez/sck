@@ -7,6 +7,10 @@ import { RAIL } from "@/lib/solo/stages";
 import type { Stage } from "@/lib/solo/types";
 import type { HomeHero } from "./skins";
 import { Mosaic } from "./mosaic";
+import { NumberRoll, useBloomOnce } from "./vivid-motion";
+import { VSheet, VStage } from "./vivid-stage";
+import { Obj3D } from "./debit-ui";
+import { UpiMark } from "@/vivid/react/upi-mark.jsx";
 
 /**
  * The money view at the top of Payouts, one per app theme: a premium card (Vault), one big number (Fluid),
@@ -295,6 +299,92 @@ function SpringHero({ d }: { d: HeroData }) {
   );
 }
 
+/* ───────── Vivid (vivid.css) ───────── */
+
+const count = (n: number) => String(n);
+
+/**
+ * The money as the screen's one lit moment (.v-hero aura in the brand hue, lime by default), then a bento of quiet
+ * neutral cards, and the pipeline as a brand fill in a sunken track.
+ *
+ * SCK's one authored moment lives here: the first time Payouts opens, the aura brightens into place (.v-bloom, 800ms)
+ * while "Paid to you" rolls up from zero beside it (700ms, ease-out). It plays once per page instance: Next keeps the
+ * page alive between tabs, so coming back to Payouts shows the figure still. Later changes to any figure roll from the
+ * old value to the new one. Reduced motion: the aura and figures are simply there.
+ */
+function VividHero({ d }: { d: HeroData }) {
+  const segs = RAIL.map((r) => ({ ...r, n: d.stages[r.key] ?? 0 })).filter((r) => r.n > 0);
+  const total = segs.reduce((n, s) => n + s.n, 0) || 1;
+  return (
+    <div className="flex flex-col">
+      {/* Solo Vivid (DESIGN.md 3.1 + 4.3): the money is the stage. Banknote lines behind, the figure in the display
+          serif with a metal finish, the payout rail as a slim glass strip; then the sheet rises into the pipeline. */}
+      <VStage guilloche>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-white">Payouts</h1>
+        <div className="sck-stage-label mt-5">Paid to you</div>
+        <p className="v-display sck-stage-big metal-text">
+          <NumberRoll value={d.paid} format={inr} from={0} delay={100} duration={700} />
+        </p>
+        <div className="sck-stage-row">
+          <UpiMark size={20} className="shrink-0" />
+          <span className="min-w-0 flex-1">
+            <small>Payments go to</small>
+            <b className="truncate">{d.payoutTo}</b>
+          </span>
+          <span className="text-[12px] text-white/60">within a day</span>
+        </div>
+      </VStage>
+      <VSheet title="Your deals" />
+      <div className="v-stack flex flex-col gap-3 pt-1">
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { k: "In escrow", v: <NumberRoll value={d.escrow} format={inr} />, Icon: Lock, obj: "locked" as const },
+          { k: "Active deals", v: <NumberRoll value={d.active} format={count} />, Icon: Zap, obj: "briefcase" as const },
+        ].map((t) => (
+          <div key={t.k} className="v-card flex min-w-0 flex-col p-4">
+            {/* the 3D object when objects are on and the set has it; else the line tile */}
+            <span className="flex">
+              {/* the tile sits inside the flat wrapper, so un-hiding the wrapper (the set lacks the object) can't undo the tile's own layout */}
+              <span className="ui-ico-flat">
+                <span className="v-tile size-10">
+                  <t.Icon className="relative size-[18px]" />
+                </span>
+              </span>
+              <span className="ui-ico-3d hidden size-10 place-items-center"><Obj3D name={t.obj} size={40} /></span>
+            </span>
+            <p className="mt-4 text-[13px] font-semibold text-ui-muted">{t.k}</p>
+            <p className="mt-1 truncate font-heading text-[clamp(1.35rem,5vw,1.7rem)] leading-tight font-extrabold tracking-[-0.03em]">{t.v}</p>
+          </div>
+        ))}
+      </div>
+      {segs.length > 0 && (
+        <div className="v-card p-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="shrink-0 text-[13px] font-semibold text-ui-muted">Deals in motion</p>
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold text-ui-muted">
+              <Landmark className="size-3.5 shrink-0" /> <span className="truncate">{d.payoutTo}</span>
+            </span>
+          </div>
+          <div className="v-track mt-3 flex h-3 gap-[3px] p-[2px]">
+            {segs.map((s) => (
+              <span key={s.key} className={`bar-fill h-full ${s.key === "paid" ? "v-fill j-brand" : "rounded-full"}`} style={{ flex: s.n / total, background: s.key === "paid" ? undefined : "color-mix(in oklab, var(--ui-ink) 22%, transparent)" }} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+            {segs.map((s) => (
+              <span key={s.key} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-ui-muted">
+                <span className="size-2 rounded-full" style={{ background: s.key === "paid" ? "var(--v-brand)" : "color-mix(in oklab, var(--ui-ink) 35%, transparent)" }} />
+                {s.label} <span className="text-ui-ink tabular-nums">{s.n}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      </div>
+    </div>
+  );
+}
+
 export function SkinHero({
   kind,
   d,
@@ -307,5 +397,6 @@ export function SkinHero({
   if (kind === "focus") return <FluidHero d={d} />;
   if (kind === "quad") return <QuadHero d={d} />;
   if (kind === "spring") return <SpringHero d={d} />;
+  if (kind === "vivid") return <VividHero d={d} />;
   return <InviteHero d={d} />;
 }

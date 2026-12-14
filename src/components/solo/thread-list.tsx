@@ -59,18 +59,19 @@ export function ThreadList({ threads, viewer, activeId, onOpen, compact }: { thr
       </ul>
     );
   return (
-    <ul className="flex flex-col p-2">
-      {threads.map((t) => {
+    <ul className="thread-list flex flex-col p-2">
+      {threads.map((t, i) => {
         const b = brands.find((x) => x.id === t.brandId)!;
         const unread = t.unread[viewer] > 0;
         const active = t.id === activeId;
         const last = t.messages.at(-1);
         return (
-          <li key={t.id}>
+          // .v-enter / .v-row: Vivid's first-load stagger and press tint; no-ops in other themes
+          <li key={t.id} className="v-enter" style={{ ["--i" as string]: i }}>
             <button
               type="button"
               onClick={() => onOpen(t.id)}
-              className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors ${active ? "bg-ui-panel shadow-[0_0_0_1px_var(--ui-line)]" : "hover:bg-ui-sunken/70"}`}
+              className={`v-row flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors ${active ? "bg-ui-panel shadow-[0_0_0_1px_var(--ui-line)]" : "hover:bg-ui-sunken/70"}`}
             >
               {viewer === "creator" ? <BrandMark brand={b} size={44} /> : <CreatorMark name={creator.name} src={creator.avatar} size={44} />}
               <span className="min-w-0 flex-1">

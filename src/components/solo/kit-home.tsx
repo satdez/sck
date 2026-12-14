@@ -8,7 +8,7 @@ import { nextStep } from "@/lib/solo/stages";
 import { openThread, useSolo } from "@/lib/solo/store";
 import { DebitHome } from "./debit-home";
 import { Obj3D } from "./debit-ui";
-import { KitTools } from "./kit-tools";
+import { KitTools, VividKit, type NeedItem } from "./kit-tools";
 import { ModeSwitch } from "./mode-switch";
 import { useHomeLayout, useProCard, useSkin } from "./skins";
 import { ProCard } from "./pro-card";
@@ -19,10 +19,11 @@ import { BrandMark, Card, Chip } from "./ui";
 export function KitHome() {
   const skin = useSkin();
   const layout = useHomeLayout();
+  if (skin.id === "vivid") return <KitHomeDefault vivid />;
   return skin.id === "debit" && layout === "auto" ? <DebitHome /> : <KitHomeDefault />;
 }
 
-function KitHomeDefault() {
+function KitHomeDefault({ vivid }: { vivid?: boolean }) {
   const pro = useProCard();
   const s = useSolo((x) => x);
   const router = useRouter();
@@ -37,24 +38,11 @@ function KitHomeDefault() {
     router.push("/inbox");
   };
 
-  return (
-    <AppShell role="creator">
-      <div className="flex flex-col gap-8">
-        {/* the kit leads: Home is where you open your tools. Money lives on Payouts. */}
-        <div className="enter flex flex-col gap-5" style={{ ["--i" as string]: 0 }}>
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
-            <ModeSwitch />
-          </div>
-          <KitTools />
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          {/* needs you */}
+  const needsYou = (
           <div className="enter flex flex-col gap-3" style={{ ["--i" as string]: 1 }}>
             <Card className="overflow-hidden">
               {questions.length > 0 && (
-                <Link href="/kit/store" className="flex items-center gap-3 border-b border-ui-line px-4 py-3.5 transition-colors hover:bg-ui-sunken/60">
+                <Link href="/kit/store" className="v-row flex items-center gap-3 border-b border-ui-line px-4 py-3.5 transition-colors hover:bg-ui-sunken/60">
                   <span className="ui-ico-flat grid size-10 place-items-center rounded-lg bg-ui-accent text-ui-accent-ink">
                     <Zap className="size-[18px]" />
                   </span>
@@ -78,7 +66,7 @@ function KitHomeDefault() {
                     const b = s.brands.find((x) => x.id === t.brandId)!;
                     return (
                       <li key={t.id}>
-                        <button type="button" onClick={() => go(t.id)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-ui-sunken/60">
+                        <button type="button" onClick={() => go(t.id)} className="v-row flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-ui-sunken/60">
                           <BrandMark brand={b} size={40} />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2">
@@ -97,7 +85,46 @@ function KitHomeDefault() {
               )}
             </Card>
           </div>
+  );
+  if (vivid) {
+    const qTotal = questions.reduce((n, o) => n + o.amount, 0);
+    const needs: NeedItem[] = [
+      ...(questions.length
+        ? [{ key: "pdm", href: "/kit/store", title: `${questions.length} paid question${questions.length === 1 ? "" : "s"} to answer`, sub: `${inr(qTotal)} when you reply`,
+            // the Priority DM object (same as its Add-ons tile) when 3D objects are on; the lime bolt chip with line icons
+            mark: (
+              <>
+                <span className="ui-ico-flat grid size-9 place-items-center rounded-xl bg-[var(--v-lime)] text-[#0b1400]"><Zap className="size-[18px]" /></span>
+                <span className="ui-ico-3d debit-obj-well hidden" style={{ width: 36, height: 36 }}><Obj3D name="high-voltage" size={36} /></span>
+              </>
+            ) }]
+        : []),
+      ...todo.map(({ t, step }) => {
+        const b = s.brands.find((x) => x.id === t.brandId)!;
+        return { key: t.id, onOpen: () => go(t.id), title: b.name, sub: step.text, mark: <BrandMark brand={b} size={36} /> };
+      }),
+    ];
+    return (
+      <AppShell role="creator">
+        <VividKit needs={needs} />
+      </AppShell>
+    );
+  }
 
+  return (
+    <AppShell role="creator">
+      <div className="flex flex-col gap-8">
+        {/* the kit leads: Home is where you open your tools. Money lives on Payouts. */}
+        <div className="enter flex flex-col gap-5" style={{ ["--i" as string]: 0 }}>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="ui-title font-heading text-[clamp(1.75rem,4.5vw,2.25rem)] leading-tight font-semibold tracking-tight">Your Creator Kit</h1>
+            <ModeSwitch />
+          </div>
+          <KitTools />
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          {needsYou}
           {/* pro */}
           <div className="enter flex flex-col gap-3" style={{ ["--i" as string]: 2 }}>
             <ProCard style={pro === "auto" ? "night" : pro} />

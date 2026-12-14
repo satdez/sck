@@ -1,0 +1,460 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   VIVID v2: quiet surfaces, light where it matters.
+   Source of truth: solo-dex/packages/vivid/vivid.css
+   Copied into each app by `node scripts/sync-vivid.mjs` (do not edit the copies).
+
+   On:          <html data-theme="vivid" data-mode="dark|light" data-brand="lime|pink|violet|cyan|orange|sun">
+   Each app maps its own semantic tokens to the --v-* tokens, then uses the classes below.
+
+   The two registers
+   1. WORK (most of every screen): neutral surfaces, hairlines, type and real photos.
+      No colour on chrome. The primary action is a plain ink pill (white on dark, black on light).
+      Colour appears only as information: a status, a progress fill, money in.
+   2. MOMENT (one per screen at most): .v-hero / .v-aura. A dark field lit from inside by
+      blurred, emissive colour with film grain. Earnings, a milestone, onboarding, a payout sent.
+      White type and a white pill on top. Same in light mode on purpose: it is an object, like a card in a wallet.
+
+   Not here, by design: gloss highlights, gradient text, coloured glows under buttons,
+   chrome coins, decorative blur. (v1 "jelly" did all of these and read as 2008 candy UI.)
+
+   Class names are kept from v1 so SCK and Hyperlocal re-skin without code changes:
+   .v-jelly = primary pill · .v-soft = secondary · .v-card · .v-hero (= .v-aura) · .v-tile (+ .v-ring)
+   .v-chip · .v-coin · .v-glass · .v-candy-text · .v-track / .v-fill · .v-page · .v-dot
+   Hue roles: lime = money, pink = social, violet = rewards, cyan = local, sun = passes, orange = urgency.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Hues. base / hi (pale) / lo (deep: text on light pages, AA on white) / ink (text on base) / 2 (aura partner) ── */
+[data-theme="vivid"] {
+  --v-lime: #a8ff3e;   --v-lime-hi: #e3ffc4;   --v-lime-lo: #2f7a00;   --v-lime-ink: #0b1400;   --v-lime-2: #19d3a2;
+  --v-pink: #ff2e88;   --v-pink-hi: #ffc2dc;   --v-pink-lo: #b0004f;   --v-pink-ink: #2a0016;   --v-pink-2: #ff6a2b;
+  --v-violet: #7d5cff; --v-violet-hi: #d6ccff; --v-violet-lo: #4a25d9; --v-violet-ink: #ffffff; --v-violet-2: #2f6bff;
+  --v-cyan: #26e0d0;   --v-cyan-hi: #bff7f1;   --v-cyan-lo: #06615c;   --v-cyan-ink: #00201d;   --v-cyan-2: #2f6bff;
+  --v-orange: #ff5b1f; --v-orange-hi: #ffd0b8; --v-orange-lo: #b33a00; --v-orange-ink: #1c0900; --v-orange-2: #ff2e88;
+  --v-sun: #ffcc2e;    --v-sun-hi: #fff0b8;    --v-sun-lo: #8a5d00;    --v-sun-ink: #1c1400;    --v-sun-2: #ff5b1f;
+  --v-blue: #2f6bff;
+  --v-red: #ff453a;
+
+  --v-brand: var(--v-lime); --v-brand-hi: var(--v-lime-hi); --v-brand-lo: var(--v-lime-lo); --v-brand-ink: var(--v-lime-ink); --v-brand-2: var(--v-lime-2);
+  --v-spark: var(--v-pink); --v-spark-hi: var(--v-pink-hi); --v-spark-lo: var(--v-pink-lo); --v-spark-ink: var(--v-pink-ink); --v-spark-2: var(--v-pink-2);
+
+  --v-font: var(--font-gilroy, var(--f-gilroy)), "Gilroy", system-ui, sans-serif;
+  --v-r-s: 12px; --v-r: 22px; --v-r-l: 28px; --v-r-xl: 36px;
+  --v-ease: cubic-bezier(.2, .8, .2, 1);
+  /* MOTION tokens (see section 9). Fast, decelerating, no bounce. Exits run ~70% of the entrance. */
+  --v-ease-out: cubic-bezier(.23, 1, .32, 1);      /* arrivals, feedback */
+  --v-ease-in-out: cubic-bezier(.77, 0, .175, 1);  /* something moving across the screen */
+  --v-ease-sheet: cubic-bezier(.32, .72, 0, 1);    /* iOS sheet curve */
+  --v-dur-press: 120ms;
+  --v-dur-fast: 180ms;
+  --v-dur: 240ms;
+  --v-dur-enter: 360ms;
+  --v-dur-sheet: 420ms;
+  --v-ease-squish: var(--v-ease); /* v1 name, kept for SCK / Hyperlocal */
+
+  /* film grain, shared by every aura */
+  --v-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+[data-theme="vivid"][data-brand="pink"]   { --v-brand: var(--v-pink);   --v-brand-hi: var(--v-pink-hi);   --v-brand-lo: var(--v-pink-lo);   --v-brand-ink: var(--v-pink-ink);   --v-brand-2: var(--v-pink-2);   --v-spark: var(--v-violet); --v-spark-hi: var(--v-violet-hi); --v-spark-lo: var(--v-violet-lo); --v-spark-ink: var(--v-violet-ink); --v-spark-2: var(--v-violet-2); }
+[data-theme="vivid"][data-brand="violet"] { --v-brand: var(--v-violet); --v-brand-hi: var(--v-violet-hi); --v-brand-lo: var(--v-violet-lo); --v-brand-ink: var(--v-violet-ink); --v-brand-2: var(--v-violet-2); }
+[data-theme="vivid"][data-brand="cyan"]   { --v-brand: var(--v-cyan);   --v-brand-hi: var(--v-cyan-hi);   --v-brand-lo: var(--v-cyan-lo);   --v-brand-ink: var(--v-cyan-ink);   --v-brand-2: var(--v-cyan-2);   }
+[data-theme="vivid"][data-brand="orange"] { --v-brand: var(--v-orange); --v-brand-hi: var(--v-orange-hi); --v-brand-lo: var(--v-orange-lo); --v-brand-ink: var(--v-orange-ink); --v-brand-2: var(--v-orange-2); --v-spark: var(--v-violet); --v-spark-hi: var(--v-violet-hi); --v-spark-lo: var(--v-violet-lo); --v-spark-ink: var(--v-violet-ink); --v-spark-2: var(--v-violet-2); }
+[data-theme="vivid"][data-brand="sun"]    { --v-brand: var(--v-sun);    --v-brand-hi: var(--v-sun-hi);    --v-brand-lo: var(--v-sun-lo);    --v-brand-ink: var(--v-sun-ink);    --v-brand-2: var(--v-sun-2);    }
+
+/* ── 2. Neutrals. True greys, a hair warm. No coloured page wash. ── */
+[data-theme="vivid"],
+[data-theme="vivid"][data-mode="dark"] {
+  color-scheme: dark;
+  --v-bg: #0a0a0b;
+  --v-bg-2: #0a0a0b;
+  --v-surface: #151516;
+  --v-raised: #1f1f21;
+  --v-sunken: #0f0f10;
+  --v-line: rgb(255 255 255 / .07);
+  --v-line-hi: rgb(255 255 255 / .12);
+  --v-ink: #f5f5f3;
+  --v-muted: #a1a1a6;        /* 7.3:1 on surface */
+  --v-faint: #6e6e74;        /* decorative only (dots, disabled); never information-carrying text */
+  --v-spec: rgb(255 255 255 / .9);
+  --v-spec-soft: transparent; /* v1 gloss, switched off */
+  --v-ground: rgb(0 0 0 / .5);
+  --v-glow-k: 0;              /* v1 coloured glows, switched off everywhere */
+  --v-glass: rgb(24 24 26 / .8);
+  --v-on-hue: var(--j);       /* a hue used as text / icon on this page */
+}
+[data-theme="vivid"][data-mode="light"] {
+  color-scheme: light;
+  --v-bg: #f4f4f2;
+  --v-bg-2: #f4f4f2;
+  --v-surface: #ffffff;
+  --v-raised: #efefed;
+  --v-sunken: #e9e9e6;
+  --v-line: rgb(0 0 0 / .07);
+  --v-line-hi: rgb(0 0 0 / .1);
+  --v-ink: #0c0c0d;
+  --v-muted: #66666b;        /* 5.7:1 on white */
+  --v-faint: #8e8e93;        /* decorative only */
+  --v-spec-soft: transparent;
+  --v-ground: rgb(0 0 0 / .08);
+  --v-glow-k: 0;
+  --v-glass: rgb(255 255 255 / .96);
+  --v-on-hue: var(--j-lo);
+}
+
+[data-theme="vivid"].v-page,
+[data-theme="vivid"] .v-page {
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: var(--v-font);
+}
+
+/* ── 3. Hue scoping. Any element can carry a hue; the classes read --j-* ── */
+[data-theme="vivid"] { --j: var(--v-brand); --j-hi: var(--v-brand-hi); --j-lo: var(--v-brand-lo); --j-ink: var(--v-brand-ink); --j-2: var(--v-brand-2); }
+[data-theme="vivid"] .j-brand  { --j: var(--v-brand);  --j-hi: var(--v-brand-hi);  --j-lo: var(--v-brand-lo);  --j-ink: var(--v-brand-ink);  --j-2: var(--v-brand-2); }
+[data-theme="vivid"] .j-spark  { --j: var(--v-spark);  --j-hi: var(--v-spark-hi);  --j-lo: var(--v-spark-lo);  --j-ink: var(--v-spark-ink);  --j-2: var(--v-spark-2); }
+[data-theme="vivid"] .j-lime   { --j: var(--v-lime);   --j-hi: var(--v-lime-hi);   --j-lo: var(--v-lime-lo);   --j-ink: var(--v-lime-ink);   --j-2: var(--v-lime-2); }
+[data-theme="vivid"] .j-pink   { --j: var(--v-pink);   --j-hi: var(--v-pink-hi);   --j-lo: var(--v-pink-lo);   --j-ink: var(--v-pink-ink);   --j-2: var(--v-pink-2); }
+[data-theme="vivid"] .j-violet { --j: var(--v-violet); --j-hi: var(--v-violet-hi); --j-lo: var(--v-violet-lo); --j-ink: var(--v-violet-ink); --j-2: var(--v-violet-2); }
+[data-theme="vivid"] .j-cyan   { --j: var(--v-cyan);   --j-hi: var(--v-cyan-hi);   --j-lo: var(--v-cyan-lo);   --j-ink: var(--v-cyan-ink);   --j-2: var(--v-cyan-2); }
+[data-theme="vivid"] .j-orange { --j: var(--v-orange); --j-hi: var(--v-orange-hi); --j-lo: var(--v-orange-lo); --j-ink: var(--v-orange-ink); --j-2: var(--v-orange-2); }
+[data-theme="vivid"] .j-sun    { --j: var(--v-sun);    --j-hi: var(--v-sun-hi);    --j-lo: var(--v-sun-lo);    --j-ink: var(--v-sun-ink);    --j-2: var(--v-sun-2); }
+/* a hue as text or icon: the base on dark pages, the deep shade on light ones (re-resolved per hue scope) */
+[data-theme="vivid"] :is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) { --v-on-hue: var(--j); }
+[data-theme="vivid"][data-mode="light"] :is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) { --v-on-hue: var(--j-lo); }
+[data-theme="vivid"][data-mode] :is(.v-hero, .v-aura), [data-theme="vivid"][data-mode] :is(.v-hero, .v-aura) * { --v-on-hue: var(--j); }
+
+/* ── 4. WORK register ── */
+
+/* PRIMARY: a plain ink pill. With an explicit hue class it becomes a flat hue pill (use rarely: money in, go live). */
+[data-theme="vivid"] .v-jelly {
+  position: relative;
+  color: var(--v-bg);
+  background: var(--v-ink);
+  box-shadow: none;
+  transition: transform .2s var(--v-ease), opacity .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="vivid"] .v-jelly:is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) { background: var(--j); color: var(--j-ink); }
+[data-theme="vivid"] .v-jelly:active { transform: scale(.97); }
+[data-theme="vivid"] .v-jelly:disabled,
+[data-theme="vivid"] .v-jelly[aria-disabled="true"] { opacity: .35; transform: none; }
+
+/* SECONDARY: neutral, a hairline away from the surface. A hue class only tints the label. */
+[data-theme="vivid"] .v-soft {
+  position: relative;
+  color: var(--v-ink);
+  background: var(--v-raised);
+  box-shadow: inset 0 0 0 1px var(--v-line);
+  transition: transform .2s var(--v-ease);
+}
+[data-theme="vivid"] .v-soft:is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) { color: var(--v-on-hue); }
+[data-theme="vivid"] .v-soft:active { transform: scale(.97); }
+
+/* CARD: flat surface, hairline, no gloss. Light mode gets a real (offset, soft) shadow instead of a border. */
+[data-theme="vivid"] .v-card {
+  position: relative;
+  background: var(--v-surface);
+  border-radius: var(--v-r);
+  box-shadow: inset 0 0 0 1px var(--v-line);
+}
+[data-theme="vivid"][data-mode="light"] .v-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -14px rgb(0 0 0 / .14);
+}
+/* MEDIA CARD (.v-media): a card that opens with a photo. The photo dissolves into its own bottom-edge colour (--media,
+   sampled once in JS), which then fades into the surface, so photo and card read as one piece. The hairline fades in
+   below the photo instead of framing it. Markup: .v-card.v-media > .v-media__img (+ img) and .v-media__body. */
+[data-theme="vivid"] .v-card.v-media {
+  --media-t: color-mix(in oklab, var(--media, var(--v-surface)) 62%, var(--v-surface));
+  box-shadow: none;
+  isolation: isolate;
+}
+[data-theme="vivid"] .v-card.v-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--v-line);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 85%);
+          mask-image: linear-gradient(to bottom, transparent 45%, #000 85%);
+}
+[data-theme="vivid"] .v-media__img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 30%, color-mix(in oklab, var(--media-t) 55%, transparent) 72%, var(--media-t) 100%);
+}
+[data-theme="vivid"] .v-media__body { background: linear-gradient(to bottom, var(--media-t), var(--v-surface) 85%); }
+[data-theme="vivid"][data-mode="light"] .v-card.v-media { --media-t: color-mix(in oklab, var(--media, var(--v-surface)) 22%, var(--v-surface)); }
+
+/* v1 tinted cards are neutral now: the hue lives on the icon or the number, not the surface */
+[data-theme="vivid"] .v-card.v-tinted { background: var(--v-surface); }
+
+/* TILE: neutral squircle behind an icon. With a hue it becomes an aura tile: dark glass lit from below. */
+[data-theme="vivid"] .v-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 32%;
+  color: var(--v-ink);
+  background: var(--v-raised);
+  box-shadow: inset 0 0 0 1px var(--v-line);
+}
+[data-theme="vivid"] .v-tile:is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) {
+  color: #fff;
+  background:
+    radial-gradient(95% 75% at 50% 112%, var(--j) 0%, color-mix(in oklab, var(--j-2) 65%, transparent) 40%, transparent 74%),
+    radial-gradient(60% 50% at 88% 0%, color-mix(in oklab, var(--j-2) 30%, transparent), transparent 70%),
+    #121214;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+}
+[data-theme="vivid"] .v-tile:is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) > * { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .4)); }
+/* .v-solid: an earned thing (reached milestone, unlocked badge). A flat fill in the brand hue, no aura:
+   the brand colour means "yours", and that's the only meaning it carries here. */
+[data-theme="vivid"] .v-tile.v-solid { background: var(--j); color: var(--j-ink); box-shadow: none; }
+[data-theme="vivid"] .v-tile.v-solid > * { filter: none; }
+/* .v-ring: an achieved milestone. A thin light ring, nothing else. */
+[data-theme="vivid"] .v-ring::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5);
+  pointer-events: none;
+}
+
+/* CHIP: neutral pill; selected = inverted (ink fill), never coloured */
+[data-theme="vivid"] .v-chip {
+  background: transparent;
+  color: var(--v-muted);
+  box-shadow: inset 0 0 0 1px var(--v-line-hi);
+  transition: background .2s, color .2s;
+}
+[data-theme="vivid"] .v-chip[aria-pressed="true"],
+[data-theme="vivid"] .v-chip[aria-selected="true"] { background: var(--v-ink); color: var(--v-bg); box-shadow: none; }
+
+/* COIN: a quiet ₹ disc. Money is shown by the number, not by a gold object. */
+[data-theme="vivid"] .v-coin {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--v-ink);
+  font-weight: 600;
+  background: var(--v-raised);
+  box-shadow: inset 0 0 0 1px var(--v-line-hi);
+}
+
+/* GLASS: only on things that float over scrolling content (tab bar, sheets). Functional, so it stays. */
+[data-theme="vivid"] .v-glass {
+  background: var(--v-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px var(--v-line-hi), 0 12px 32px -12px rgb(0 0 0 / .6);
+}
+[data-theme="vivid"][data-mode="light"] .v-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--v-line), 0 10px 30px -12px rgb(0 0 0 / .18);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme="vivid"] .v-glass { background: var(--v-raised); }
+}
+
+/* DISPLAY TEXT: solid ink. With a hue class, solid hue (deep shade on light pages). No gradient text. */
+[data-theme="vivid"] .v-candy-text { color: inherit; background: none; }
+[data-theme="vivid"] .v-candy-text:is(.j-brand, .j-spark, .j-lime, .j-pink, .j-violet, .j-cyan, .j-orange, .j-sun) { color: var(--v-on-hue); }
+
+/* PROGRESS: thin track, solid fill */
+[data-theme="vivid"] .v-track { background: var(--v-raised); border-radius: 999px; box-shadow: none; }
+[data-theme="vivid"] .v-fill { border-radius: 999px; background: var(--j); box-shadow: none; }
+[data-theme="vivid"][data-mode="light"] .v-fill { background: color-mix(in oklab, var(--j) 55%, var(--j-lo)); }
+/* GRADIENT FILL (.v-fill.v-fill-lit): neutral, in the logo's ink (white on dark, near-black on light), never a hue.
+   The bar builds from a faint wash to solid ink, and its leading edge is the brightest point, so "how far" reads at a
+   glance. Painted once; the grow-in is a transform. */
+[data-theme="vivid"] .v-fill.v-fill-lit {
+  position: relative;
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--v-ink) 8%, transparent) 0%,
+    color-mix(in oklab, var(--v-ink) 32%, transparent) 50%,
+    color-mix(in oklab, var(--v-ink) 80%, transparent) 88%,
+    var(--v-ink) 100%);
+}
+[data-theme="vivid"] .v-fill.v-fill-lit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: max(6px, 1.4em);
+  height: 100%;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: radial-gradient(ellipse 60% 60% at 85% 50%, var(--v-ink), color-mix(in oklab, var(--v-ink) 60%, transparent) 45%, transparent 75%);
+}
+/* dark: the tip glows a touch, like a lit edge; light mode stays flat ink */
+[data-theme="vivid"]:not([data-mode="light"]) .v-fill.v-fill-lit::after { filter: drop-shadow(0 0 3px rgb(255 255 255 / .55)); }
+
+/* ── 5. MOMENT register: the aura ──
+   A dark field lit from inside by two blurred hue lights, with grain. Set the hue with a j-* class.
+   Move the lights with --aura-x/--aura-y (main) and --aura-x2/--aura-y2 (partner).
+   Type inside is white, the primary pill turns white. */
+[data-theme="vivid"] .v-hero,
+[data-theme="vivid"] .v-aura {
+  --ink: #fff; --muted: rgb(255 255 255 / .84); --faint: rgb(255 255 255 / .55); --line: rgb(255 255 255 / .14);
+  --v-ink: #fff; --v-muted: rgb(255 255 255 / .84); --v-faint: rgb(255 255 255 / .55); --v-line: rgb(255 255 255 / .14);
+  --v-bg: #0c0c0d; --v-raised: rgb(255 255 255 / .12); --v-on-hue: var(--j);
+  --v-surface: rgb(255 255 255 / .08); --v-line-hi: rgb(255 255 255 / .2);
+  --bg: #0c0c0d; --surface: rgb(255 255 255 / .08); --raised: rgb(255 255 255 / .12);
+  color-scheme: dark;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  border-radius: var(--v-r-l);
+  background: #0b0b0d;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06);
+}
+[data-theme="vivid"][data-mode="light"] .v-hero,
+[data-theme="vivid"][data-mode="light"] .v-aura { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 18px 40px -20px rgb(0 0 0 / .35); }
+/* the light: a hot core, its hue, a partner hue, a deep base, blurred into one glow */
+[data-theme="vivid"] .v-hero::before,
+[data-theme="vivid"] .v-aura::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(8% 10% at var(--aura-x, 72%) var(--aura-y, 34%), color-mix(in oklab, var(--j) 72%, #fff) 0%, transparent 100%),
+    radial-gradient(22% 26% at var(--aura-x, 72%) var(--aura-y, 34%), var(--j) 0%, color-mix(in oklab, var(--j) 40%, transparent) 55%, transparent 100%),
+    radial-gradient(20% 22% at var(--aura-x2, 30%) var(--aura-y2, 80%), color-mix(in oklab, var(--j-2) 85%, transparent) 0%, transparent 100%),
+    radial-gradient(48% 44% at 60% 45%, color-mix(in oklab, var(--j-lo) 45%, transparent) 0%, transparent 100%);
+  filter: blur(22px) saturate(1.15);
+  opacity: var(--aura-k, .95);
+}
+/* grain (blended, so blacks stay black) + a scrim at the reading edge so white type always holds */
+[data-theme="vivid"] .v-hero::after,
+[data-theme="vivid"] .v-aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--aura-scrim-dir, 180deg), transparent 35%, rgb(0 0 0 / var(--aura-scrim, .45)) 100%),
+    var(--v-grain);
+  background-size: 100% 100%, 160px 160px;
+  mix-blend-mode: hard-light;
+  opacity: .55;
+}
+[data-theme="vivid"] .v-hero .v-jelly,
+[data-theme="vivid"] .v-aura .v-jelly { background: #fff; color: #0c0c0d; }
+[data-theme="vivid"] .v-hero .v-soft,
+[data-theme="vivid"] .v-aura .v-soft { background: rgb(255 255 255 / .12); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+/* full-bleed variant: the moment IS the top of the screen, not a card on it. Edge to edge, runs up under the
+   status bar, no radius or rim, and the bottom dissolves into the page instead of ending on a line. */
+[data-theme="vivid"] .v-aura-bleed {
+  border-radius: 0;
+  box-shadow: none;
+  --aura-scrim: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--bleed-fade, 72px)), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - var(--bleed-fade, 72px)), transparent);
+}
+[data-theme="vivid"][data-mode] .v-aura-bleed { box-shadow: none; }
+/* calmer variant for a module that is not the screen's main moment */
+[data-theme="vivid"] .v-aura-soft { --aura-k: .5; }
+/* the light drifts, very slowly: the one authored motion in the system */
+[data-theme="vivid"] .v-aura-live::before { animation: v-aura-drift 14s ease-in-out infinite alternate; }
+@keyframes v-aura-drift {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate3d(-5%, 4%, 0) rotate(10deg) scale(1.08); }
+  100% { transform: translate3d(4%, -3%, 0) rotate(-8deg) scale(1.03); }
+}
+
+/* SHEET EDGE: where the content sheet meets a moment above it. The fill is the page colour; the edge is a
+   1px glossy hairline (the component draws the shape, e.g. a folder tab over the first section title). */
+[data-theme="vivid"] .v-sheet-edge { --v-sheet: var(--v-bg, var(--bg)); --v-edge: #fff; }
+
+/* DISPLAY FACE: a serif partner to the sans, for big numbers and big moments only (.v-display).
+   The app loads the face as --font-display (Solo: Gloock). <html data-display="sans"> turns it off.
+   Digits are proportional (tabular figures look gappy in a serif). Gloock has one weight, so never fake a bold:
+   a synthetic bold fattens the glyphs until ₹ and the first digit touch. A little tracking keeps ₹ clear of the 7. */
+[data-theme="vivid"]:not([data-display="sans"]) .v-display {
+  /* !important: apps import Vivid in a lower layer than their utilities, and the element's own sans weight and
+     tight tracking (font-semibold, tracking-[-0.04em]) must not leak into the serif */
+  font-family: var(--font-display), var(--font-gilroy), system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--v-display-track, 0.02em) !important;
+  font-synthesis-weight: none;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+/* STATUS DOT: the smallest unit of colour */
+[data-theme="vivid"] .v-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--v-on-hue); flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="vivid"] .v-jelly, [data-theme="vivid"] .v-soft, [data-theme="vivid"] .v-chip { transition: none; }
+  [data-theme="vivid"] .v-jelly:active, [data-theme="vivid"] .v-soft:active { transform: none; }
+  [data-theme="vivid"] .v-aura-live::before { animation: none; }
+}
+
+
+/* ── 9. MOTION ──
+   One rule set for all three apps. Motion explains a change; it never decorates a still screen.
+   - press: every tappable thing gives way by 3% (never from scale 0, never a bounce)
+   - enter: things arrive from 6px below and slightly out of focus; lists stagger 40ms, capped
+   - exit: quicker and smaller than the entrance
+   - state: colour and icon swaps crossfade with a touch of blur so the change is seen, not missed
+   - keyframes fill "backwards" only: once done they let go, so :active and transitions still work
+   Frequent paths (tabs, typing, scrolling) stay at or under 240ms. Only rare moments go past 400ms. */
+[data-theme="vivid"] :is(.v-chip, .v-card:is(a, button), .v-press) {
+  transition: transform var(--v-dur-fast) var(--v-ease-out), background-color var(--v-dur-fast), color var(--v-dur-fast), box-shadow var(--v-dur-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="vivid"] :is(.v-chip, .v-card:is(a, button), .v-press):active { transform: scale(.97); transition-duration: var(--v-dur-press); }
+[data-theme="vivid"] .v-card:is(a, button):active { transform: scale(.985); }
+
+[data-theme="vivid"] .v-enter {
+  animation: v-enter var(--v-dur-enter) var(--v-ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * 40ms);
+}
+@keyframes v-enter {
+  from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+[data-theme="vivid"] .v-fade { animation: v-fade var(--v-dur) var(--v-ease-out) backwards; }
+@keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
+/* a bar or meter that fills once when it first appears */
+[data-theme="vivid"] .v-grow { transform-origin: left center; animation: v-grow 700ms var(--v-ease-out) backwards; animation-delay: 120ms; }
+@keyframes v-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* icon swap (copy → check, lock → tick): the new icon materialises */
+[data-theme="vivid"] .v-swap { animation: v-swap var(--v-dur) var(--v-ease-out) backwards; }
+@keyframes v-swap {
+  from { opacity: 0; transform: scale(.6); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+/* the aura brightening once, for a moment the user caused (money sent, milestone crossed) */
+[data-theme="vivid"] .v-bloom::before { animation: v-bloom 1100ms var(--v-ease-out) backwards; }
+[data-theme="vivid"] .v-bloom.v-aura-live::before { animation: v-bloom 1100ms var(--v-ease-out) backwards, v-aura-drift 14s ease-in-out 1100ms infinite alternate; }
+@keyframes v-bloom {
+  from { opacity: 0; transform: scale(.82); }
+  to   { opacity: var(--aura-k, 1); transform: none; }
+}
+/* accordion body: animate the row track, not height */
+[data-theme="vivid"] .v-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--v-dur) var(--v-ease-out); }
+[data-theme="vivid"] .v-collapse[data-open="true"] { grid-template-rows: 1fr; }
+[data-theme="vivid"] .v-collapse > * { min-height: 0; overflow: hidden; }
+[data-theme="vivid"] .v-rotate { transition: transform var(--v-dur) var(--v-ease-out); }
+/* a loop that nobody is looking at should not run */
+[data-theme="vivid"] .v-paused, [data-theme="vivid"] .v-paused::before { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* keep the meaning (opacity, colour, state), drop the travel */
+  [data-theme="vivid"] :is(.v-chip, .v-card:is(a, button), .v-press):active { transform: none; }
+  [data-theme="vivid"] .v-enter { animation-name: v-fade; animation-delay: 0ms; }
+  [data-theme="vivid"] .v-grow { animation: none; }
+  [data-theme="vivid"] .v-swap { animation-name: v-fade; }
+  [data-theme="vivid"] .v-bloom::before { animation: none; }
+  [data-theme="vivid"] .v-collapse, [data-theme="vivid"] .v-rotate { transition: none; }
+}

@@ -5,6 +5,7 @@ import { fmtDay, fmtWhen, inr } from "@/lib/solo/money";
 import type { Brief, Message, Thread } from "@/lib/solo/types";
 import { PlatformGlyph } from "./whatsapp-icon";
 import { Btn, Chip } from "./ui";
+import { Obj3D, type Obj } from "./debit-ui";
 
 /** What changed between two brief versions, so a counter reads at a glance. */
 function diff(prev: Brief | undefined, b: Brief) {
@@ -141,11 +142,15 @@ export function BriefCard({
   );
 }
 
-function Event({ icon, tone, title, body }: { icon: React.ReactNode; tone: "good" | "neutral" | "warn"; title: string; body?: React.ReactNode }) {
+function Event({ icon, obj, tone, title, body }: { icon: React.ReactNode; obj?: Obj; tone: "good" | "neutral" | "warn"; title: string; body?: React.ReactNode }) {
   const ring = tone === "good" ? "bg-[#22c55e]/14 text-[#16a34a]" : tone === "warn" ? "bg-[#f59e0b]/16 text-[#d97706]" : "bg-ui-sunken text-ui-muted";
   return (
     <div className="flex w-full max-w-[420px] items-start gap-3 rounded-2xl bg-ui-panel px-3.5 py-3 shadow-[0_0_0_1px_var(--ui-line)]">
-      <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${ring}`}>{icon}</span>
+      {/* the 3D object when objects are on (and the set has it); else the tinted line-icon well */}
+      <span className="grid shrink-0">
+        <span className={`grid size-9 place-items-center rounded-lg ${ring} ${obj ? "ui-ico-flat" : ""}`}>{icon}</span>
+        {obj && <span className="ui-ico-3d hidden size-9 place-items-center"><Obj3D name={obj} size={36} /></span>}
+      </span>
       <div className="min-w-0 pt-0.5">
         <p className="text-[13.5px] font-semibold">{title}</p>
         {body && <div className="text-[12.5px] text-pretty text-ui-muted">{body}</div>}
@@ -195,7 +200,7 @@ export function MessageItem({
     case "funded":
       body = (
         <Event
-          icon={<Lock className="size-4" />}
+          icon={<Lock className="size-4" />} obj={"locked"}
           tone="good"
           title={`${inr(m.amount ?? 0)} secured in escrow`}
           body={viewer === "creator" ? "The money is safe with Solo. Start creating; it's released when the work is approved." : "Solo holds the money until you approve the work and the posts go live."}
@@ -205,7 +210,7 @@ export function MessageItem({
     case "draft":
       body = (
         <Event
-          icon={<FileVideo className="size-4" />}
+          icon={<FileVideo className="size-4" />} obj={"clapper-board"}
           tone="neutral"
           title={`${who(m.from)} submitted ${d?.kind ?? "a"} draft v${m.draftVersion}`}
           body={d?.drafts.find((x) => x.version === m.draftVersion)?.note ?? (d ? d.drafts.at(-1)?.file : undefined)}
@@ -215,9 +220,9 @@ export function MessageItem({
     case "review":
       body =
         m.text === "approved" ? (
-          <Event icon={<CheckCircle2 className="size-4" />} tone="good" title={`${who(m.from)} approved the ${d?.kind.toLowerCase() ?? "draft"}`} />
+          <Event icon={<CheckCircle2 className="size-4" />} obj={"check-mark"} tone="good" title={`${who(m.from)} approved the ${d?.kind.toLowerCase() ?? "draft"}`} />
         ) : (
-          <Event icon={<MessageSquareWarning className="size-4" />} tone="warn" title={`${who(m.from)} asked for changes on the ${d?.kind.toLowerCase() ?? "draft"}`}
+          <Event icon={<MessageSquareWarning className="size-4" />} obj={"counterclockwise-arrows"} tone="warn" title={`${who(m.from)} asked for changes on the ${d?.kind.toLowerCase() ?? "draft"}`}
             body={
               <>
                 <span className="block">“{m.text}”</span>
@@ -233,12 +238,12 @@ export function MessageItem({
         );
       break;
     case "live":
-      body = <Event icon={<Link2 className="size-4" />} tone="neutral" title={`${d?.kind ?? "Post"} is live`} body={d?.liveUrl} />;
+      body = <Event icon={<Link2 className="size-4" />} obj={"play-button"} tone="neutral" title={`${d?.kind ?? "Post"} is live`} body={d?.liveUrl} />;
       break;
     case "paid":
       body = (
         <Event
-          icon={<Package className="size-4" />}
+          icon={<Package className="size-4" />} obj={"money-bag"}
           tone="good"
           title={viewer === "creator" ? `${inr(m.amount ?? 0)} paid to you` : "Payment released to the creator"}
           body={viewer === "creator" ? "Invoice is in Payouts. Thanks for delivering on time." : "Invoice is ready. Rebook in one tap any time."}

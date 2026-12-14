@@ -30,18 +30,26 @@ export function PreferencesScreen() {
 
         <SkinPicker api={api} />
 
-        <LayoutPicker api={api} />
+        {/* Vivid is one fixed look (DESIGN.md): its type, icons, layout and cards are decided, so the knobs that
+            re-dress Classic don't apply and aren't offered */}
+        {prefs.skin === "vivid" ? (
+          <p className="-mt-4 px-1 text-[13px] text-pretty text-ui-muted">Vivid sets the layout, icons and type for you. Switch light and dark from the shake menu (shake, three-finger tap, or the ` key).</p>
+        ) : (
+          <>
+            <LayoutPicker api={api} />
 
-        <ProCardPicker api={api} />
+            <ProCardPicker api={api} />
 
-        <IconPicker api={api} />
+            <IconPicker api={api} />
 
-        <section className="flex flex-col gap-3">
-          <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Fine-tune</h2>
-          <Card className="p-4 sm:p-6">
-            <PreferencesPanel api={api} />
-          </Card>
-        </section>
+            <section className="flex flex-col gap-3">
+              <h2 className="ui-eyebrow text-[11px] font-semibold tracking-[0.08em] text-ui-muted uppercase">Fine-tune</h2>
+              <Card className="p-4 sm:p-6">
+                <PreferencesPanel api={api} />
+              </Card>
+            </section>
+          </>
+        )}
       </div>
     </AppShell>
   );

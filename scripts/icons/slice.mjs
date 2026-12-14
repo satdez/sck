@@ -1,6 +1,6 @@
 // Cuts a generated icon sheet into named transparent PNGs.
 //
-//   node scripts/icons/slice.mjs <sheet.png> <style> <sheet> [--tol 28] [--gap 0.03] [--size 512]
+//   node scripts/icons/slice.mjs <sheet.png> <style> <sheet> [--tol 28] [--gap 0.03] [--size 512] [--holes a,b|all] [--out dir]
 //   e.g. node scripts/icons/slice.mjs scripts/icons/in/gloss-a.png gloss a
 //
 // <style> and <sheet> come from manifest.json (styles: flat gloss clay neon jade spot candy pop lime brand3d brandspot · sheets: a b).
@@ -181,7 +181,9 @@ if (holeReport.length) {
 }
 
 /* cut each icon: background → transparent, a feathered edge with the background colour removed from it */
-const outDir = path.resolve("public/icons", style);
+// --out <dir> writes somewhere else (another app's public/icons/<style>)
+const outArg = args.includes("--out") ? String(args[args.indexOf("--out") + 1]) : "";
+const outDir = outArg ? path.resolve(outArg) : path.resolve("public/icons", style);
 const reviewDir = path.resolve("scripts/icons/out");
 mkdirSync(outDir, { recursive: true });
 mkdirSync(reviewDir, { recursive: true });

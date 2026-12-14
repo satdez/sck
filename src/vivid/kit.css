@@ -1,0 +1,606 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   VIVID KIT: the Solo-built components (packages/vivid/react/*.jsx), as one stylesheet any app can import.
+   Source: apps/solo/src/app/{campaign,stage-coin,coin,submissions}.css, with Solo's own tokens mapped to --v-*.
+   Spec: DESIGN.md. Synced into each app by scripts/sync-vivid.mjs (edit here, not the copies).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* small helpers the components use (no Tailwind in Hyperlocal) */
+.vk-rel { position: relative; }
+.vk-abs { position: absolute; }
+.vk-inline-block { display: inline-block; }
+.vk-ml-auto { margin-left: auto; }
+.vk-pointer { cursor: pointer; }
+.vk-noshrink { flex-shrink: 0; }
+.vk-svg-fill { display: block; width: 100%; height: 100%; overflow: visible; }
+.vk-svg-block { display: block; overflow: visible; }
+.vk-coin-slot .coin-o { margin: 0 !important; display: block !important; width: 100% !important; height: 100% !important; }
+.vk-fill-box { position: relative; width: 100%; height: 100%; pointer-events: none; }
+.vk-overlay { position: absolute; inset: 0; pointer-events: none; }
+.vk-edge-svg { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+.vk-edge-aside { position: absolute; right: 20px; z-index: 10; display: flex; align-items: center; }
+.vk-edge-title { position: relative; padding: 16px 20px 12px; }
+.vk-edge-title h2, .vk-edge-title .vk-edge-h { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; color: var(--v-ink); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* payout ladder text (was Tailwind in Solo) */
+.pl-wrap { padding: 0 20px; }
+.pl-kicker { font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--v-muted); }
+.pl-next-row { margin-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pl-next-amt { font-size: 30px; line-height: 1; }
+.pl-muted { font-size: 14px; color: var(--v-muted); }
+.pl-earned { margin-top: 10px; font-size: 13px; color: var(--v-muted); }
+.pl-earned b { font-weight: 600; color: var(--v-ink); }
+.pl-ladder { margin-top: 16px; }
+.pl-txt { min-width: 0; flex: 1; }
+.pl-goal { display: block; font-size: 15px; font-weight: 600; }
+.pl-togo { display: block; font-size: 12px; color: var(--v-muted); }
+
+/* sign-off svg box */
+.solo-signoff { position: relative; margin-top: 24px; overflow: hidden; }
+.so-svg { display: block; height: 250px; width: 100%; }
+
+/* ════ from apps/solo/src/app/campaign.css ════ */
+/* ── Campaign screen (challenge-screen.tsx). Imported from the component (Turbopack misses edits to
+   files pulled in through Tailwind's @import). ── */
+
+/* cover: the payout sits on the image, the most visible thing on the screen */
+.cmp-glass { background: rgb(0 0 0 / .28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.cmp-days { background: #fff; color: #0c0c0d; box-shadow: 0 6px 18px -6px rgb(0 0 0 / .45); }
+.cmp-days.cmp-days-hot { background: #ff6a2b; color: #fff; }
+/* the outline is the timeline: a faint track, and the part still left drawn in the pill's ink */
+.cmp-days .tl-track { stroke: currentColor; stroke-opacity: .14; }
+.cmp-days .tl-left { stroke: currentColor; animation: tl-in 900ms cubic-bezier(.3, .7, .2, 1) 200ms backwards; }
+@keyframes tl-in { from { stroke-dasharray: 0 1; } }
+@media (prefers-reduced-motion: reduce) { .cmp-days .tl-left { animation: none; } }
+
+/* accordion icons: a tinted tile, no outline. Every open AND close plays the icon's move (two keyframe names
+   with the same frames, so flipping data-open restarts it). Moves run on .acc-mo, an HTML box, so 3D works. */
+/* no tile: the coloured glyph stands on its own */
+.acc-tile { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; color: var(--j); perspective: 120px; }
+.acc-mo { display: grid; place-items: center; transform-style: preserve-3d; }
+.acc-ico { overflow: visible; display: block; }
+.acc-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+[data-open="true"] .acc-draw { animation: acc-draw-a 560ms cubic-bezier(.4, .1, .2, 1) 120ms both; }
+[data-open="false"] .acc-draw { animation: acc-draw-b 560ms cubic-bezier(.4, .1, .2, 1) 120ms both; }
+[data-open] .acc-d2 { animation-delay: 300ms; }
+@keyframes acc-draw-a { from { stroke-dashoffset: 1; } }
+@keyframes acc-draw-b { from { stroke-dashoffset: 1; } }
+
+/* about: the sparkle twirls half a turn, shrinking then overshooting */
+[data-open="true"] .acc-mo-about { animation: acc-twirl-a 760ms cubic-bezier(.3, .7, .3, 1) both; }
+[data-open="false"] .acc-mo-about { animation: acc-twirl-b 760ms cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes acc-twirl-a { 0% { transform: rotate(0) scale(1); } 35% { transform: rotate(120deg) scale(.55); } 70% { transform: rotate(200deg) scale(1.22); } 100% { transform: rotate(180deg) scale(1); } }
+@keyframes acc-twirl-b { 0% { transform: rotate(0) scale(1); } 35% { transform: rotate(120deg) scale(.55); } 70% { transform: rotate(200deg) scale(1.22); } 100% { transform: rotate(180deg) scale(1); } }
+.acc-pop { transform-box: fill-box; transform-origin: center; }
+[data-open="true"] .acc-pop { animation: acc-pop-a 520ms cubic-bezier(.3, 1.6, .4, 1) 380ms both; }
+[data-open="false"] .acc-pop { animation: acc-pop-b 520ms cubic-bezier(.3, 1.6, .4, 1) 380ms both; }
+@keyframes acc-pop-a { from { transform: scale(0); } }
+@keyframes acc-pop-b { from { transform: scale(0); } }
+
+/* do's: squashes down, springs up while the tick draws */
+[data-open="true"] .acc-mo-dos { animation: acc-spring-a 700ms cubic-bezier(.3, .7, .3, 1) both; }
+[data-open="false"] .acc-mo-dos { animation: acc-spring-b 700ms cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes acc-spring-a { 0% { transform: scale(1); } 20% { transform: scale(.7) rotate(-10deg); } 55% { transform: scale(1.2) rotate(4deg); } 80% { transform: scale(.95); } 100% { transform: scale(1); } }
+@keyframes acc-spring-b { 0% { transform: scale(1); } 20% { transform: scale(.7) rotate(-10deg); } 55% { transform: scale(1.2) rotate(4deg); } 80% { transform: scale(.95); } 100% { transform: scale(1); } }
+
+/* don'ts: a firm no-shake while the cross strikes */
+[data-open="true"] .acc-mo-donts { animation: acc-shake-a 620ms cubic-bezier(.36, .07, .19, .97) both; }
+[data-open="false"] .acc-mo-donts { animation: acc-shake-b 620ms cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes acc-shake-a { 0%, 100% { transform: none; } 15% { transform: translateX(-4px) rotate(-8deg); } 30% { transform: translateX(4px) rotate(8deg); } 45% { transform: translateX(-3px) rotate(-5deg); } 60% { transform: translateX(2px) rotate(3deg); } 75% { transform: translateX(-1px); } }
+@keyframes acc-shake-b { 0%, 100% { transform: none; } 15% { transform: translateX(-4px) rotate(-8deg); } 30% { transform: translateX(4px) rotate(8deg); } 45% { transform: translateX(-3px) rotate(-5deg); } 60% { transform: translateX(2px) rotate(3deg); } 75% { transform: translateX(-1px); } }
+
+/* payment: the coin is tossed: lifts, spins a full turn in 3D, lands with a small bounce */
+[data-open="true"] .acc-mo-payment { animation: acc-toss-a 900ms cubic-bezier(.3, .6, .3, 1) both; }
+[data-open="false"] .acc-mo-payment { animation: acc-toss-b 900ms cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes acc-toss-a { 0% { transform: translateY(0) rotateY(0); } 45% { transform: translateY(-7px) rotateY(270deg); } 80% { transform: translateY(1px) rotateY(360deg) scale(1.06, .94); } 100% { transform: translateY(0) rotateY(360deg); } }
+@keyframes acc-toss-b { 0% { transform: translateY(0) rotateY(0); } 45% { transform: translateY(-7px) rotateY(270deg); } 80% { transform: translateY(1px) rotateY(360deg) scale(1.06, .94); } 100% { transform: translateY(0) rotateY(360deg); } }
+
+/* brand: the shop squashes and stretches like it's opening up, the awning redraws */
+.acc-mo-brand { transform-origin: 50% 90%; }
+[data-open="true"] .acc-mo-brand { animation: acc-squash-a 720ms cubic-bezier(.3, .7, .3, 1) both; }
+[data-open="false"] .acc-mo-brand { animation: acc-squash-b 720ms cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes acc-squash-a { 0% { transform: none; } 25% { transform: scale(1.18, .78); } 55% { transform: scale(.9, 1.14) translateY(-3px); } 80% { transform: scale(1.04, .97); } 100% { transform: none; } }
+@keyframes acc-squash-b { 0% { transform: none; } 25% { transform: scale(1.18, .78); } 55% { transform: scale(.9, 1.14) translateY(-3px); } 80% { transform: scale(1.04, .97); } 100% { transform: none; } }
+
+/* the accordion's lines arrive one after another */
+[data-open="true"] .acc-line { animation: acc-line 380ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 50ms + 80ms); }
+@keyframes acc-line { from { opacity: 0; transform: translateY(5px); } }
+
+/* sticky bar: solid, with the glossy hairline of Home's sheet edge along its top */
+.cmp-bar { background: var(--v-bg); }
+.cmp-bar::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding-top: 1px;
+  background: linear-gradient(90deg, rgb(255 255 255 / .05), rgb(255 255 255 / .55) 12%, rgb(255 255 255 / .18) 45%, rgb(255 255 255 / .32) 80%, rgb(255 255 255 / .05));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.cmp-bar::after { /* the soft pass under the crisp line */
+  content: ""; position: absolute; inset-inline: 24px; top: -1px; height: 4px; border-radius: 4px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .22) 15%, rgb(255 255 255 / .08) 50%, rgb(255 255 255 / .14) 80%, transparent); filter: blur(2px);
+}
+[data-mode="light"] .cmp-bar::before { background: linear-gradient(90deg, rgb(0 0 0 / .04), rgb(0 0 0 / .14) 15%, rgb(0 0 0 / .08) 50%, rgb(0 0 0 / .12) 80%, rgb(0 0 0 / .04)); }
+[data-mode="light"] .cmp-bar::after { display: none; }
+
+/* the payout on the cover: the Solo coin in gold, as tall as the figure. It flips in place (a full turn on its
+   vertical axis, no lift) on the same 5.5s beat as the glint, so coin and amount catch the light together. */
+.gold-coin { --t: .1em; /* thickness */ position: relative; display: inline-block; width: .74em; height: .74em; perspective: 260px;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / .4)); }
+.gold-coin-spin { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d;
+  animation: gold-flip 5.5s cubic-bezier(.45, 0, .2, 1) 1.2s infinite; }
+.gold-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; backface-visibility: visible; }
+.gold-front { transform: translateZ(calc(var(--t) / 2)); }
+.gold-back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
+@keyframes gold-flip { 0% { transform: rotateY(0); } 18%, 100% { transform: rotateY(360deg); } }
+/* the light slides across each face as the coin turns past it */
+.gold-glint { animation: gold-glint 5.5s cubic-bezier(.45, 0, .2, 1) 1.2s infinite; transform: translateX(-40px); }
+@keyframes gold-glint { 0% { transform: translateX(-40px); } 18%, 100% { transform: translateX(40px); } }
+.gold-still .gold-coin-spin, .gold-still .gold-glint { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gold-coin-spin, .gold-glint { animation: none; } }
+
+/* every few seconds a gold glint runs across the amount */
+.cmp-shine { position: relative; display: inline-block; }
+.cmp-shine::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, #fff6d0 46%, #ffd76a 50%, #fff6d0 54%, transparent 62%) no-repeat;
+  background-size: 250% 100%; background-position: 140% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: cmp-shine 5.5s cubic-bezier(.4, 0, .2, 1) 1.2s infinite;
+}
+@keyframes cmp-shine { 0% { background-position: 140% 0; } 16%, 100% { background-position: -40% 0; } }
+
+/* the pool bar: a soft pulse of light travels from the start to where the fill ends, then rests */
+[data-theme="vivid"] .cmp-progress .v-fill { position: relative; }
+[data-theme="vivid"] .cmp-progress .v-fill::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .55) 50%, transparent 100%) no-repeat;
+  background-size: 45% 100%; background-position: -60% 0;
+  animation: cmp-pulse 3.2s cubic-bezier(.45, 0, .25, 1) 1s infinite;
+}
+@keyframes cmp-pulse { 0% { background-position: -60% 0; opacity: 0; } 8% { opacity: 1; } 55% { background-position: 160% 0; opacity: 1; } 62%, 100% { background-position: 160% 0; opacity: 0; } }
+[data-theme="vivid"][data-mode="light"] .cmp-progress .v-fill::before { background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / .45) 50%, transparent 100%); }
+@media (prefers-reduced-motion: reduce) { .cmp-progress .v-fill::before { animation: none; opacity: 0; } }
+
+/* sticky bar: the CTA is the brand colour, so it never reads like the white tabs above */
+.cmp-cta { box-shadow: 0 10px 28px -10px color-mix(in oklab, var(--j) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-draw, .acc-line, .acc-mo, .acc-pop, .cmp-shine::after { animation: none !important; }
+}
+
+/* ── folder tabs (FolderTabs) ── glass cards with slanted sides; the open one is a glossy brand-tinted
+   head flaring into .ft-panel. Fill foot = panel top (same tint over the same page), so the join is seamless. */
+/* each tab has its own hue, set on the scope around tabs + panel; registered so it glides between tabs.
+   About = violet (calm, rewards), Leaderboard = warm gold (podium, ties to the gold coin). Lime stays the CTA's. */
+@property --ft-hue { syntax: "<color>"; inherits: true; initial-value: #7d5cff; }
+.ft-scope { --ft-hue: #7d5cff; transition: --ft-hue 420ms ease-out; }
+.ft-scope[data-hue="leaderboard"] { --ft-hue: #ffae1f; }
+[data-mode="light"] .ft-scope { --ft-hue: #5b3be6; }
+[data-mode="light"] .ft-scope[data-hue="leaderboard"] { --ft-hue: #c27a00; }
+.ft { --hue: var(--ft-hue); --tint-top: .24; --tint-foot: .1;
+  position: relative; display: flex; gap: 10px; padding: 0 16px; }
+.ft-tab { position: relative; flex: 1; height: var(--h); display: flex; align-items: center; justify-content: center;
+  padding-top: 2px; gap: 8px; -webkit-tap-highlight-color: transparent; isolation: isolate; }
+.ft-shape { position: absolute; inset: 0; overflow: visible; z-index: -1; pointer-events: none; }
+.ft-idle, .ft-live { transition: opacity 280ms ease-out; }
+.ft-live { opacity: 0; }
+.ft-on .ft-live { opacity: 1; }
+.ft-on .ft-idle { opacity: 0; }
+/* solid colours (tint mixed into the page colour), so the 2px overlap with the panel can't double up */
+.ft { --page: var(--v-bg); --foot: color-mix(in srgb, var(--hue) calc(var(--tint-foot) * 100%), var(--page)); }
+.ft-stop-top { stop-color: color-mix(in srgb, var(--hue) calc(var(--tint-top) * 100%), var(--page)); }
+.ft-stop-foot { stop-color: var(--foot); }
+.ft-glass-top { stop-color: #fff; stop-opacity: .06; }
+.ft-glass-foot { stop-color: #fff; stop-opacity: .015; }
+.ft-line-top { stop-color: #fff; stop-opacity: .22; }
+.ft-line-foot { stop-color: #fff; stop-opacity: 0; }
+.ft-on .ft-rim { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hue) 55%, transparent)); }
+[data-mode="light"] .ft { --tint-top: .14; --tint-foot: .065; }
+[data-mode="light"] .ft-glass-top { stop-color: #000; stop-opacity: .045; }
+[data-mode="light"] .ft-glass-foot { stop-color: #000; stop-opacity: .02; }
+[data-mode="light"] .ft-line-top { stop-color: #000; stop-opacity: .14; }
+[data-mode="light"] .ft-line-foot { stop-color: #000; stop-opacity: 0; }
+
+/* the 3D icon: rests a little muted, lifts and glows when its tab opens */
+.ft-icon { width: 30px; height: 30px; flex: none; object-fit: contain; user-select: none;
+  filter: saturate(.55) brightness(.8); opacity: .75; transform: scale(.88);
+  transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1), filter 280ms, opacity 280ms; }
+.ft-on .ft-icon { filter: drop-shadow(0 4px 6px rgb(0 0 0 / .45)); opacity: 1; transform: translateY(-1px) rotate(-6deg) scale(1.08); }
+.ft-glow { position: absolute; top: 2px; left: 50%; width: 120px; height: 44px; margin-left: -60px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) 50%, transparent), transparent);
+  filter: blur(10px); opacity: 0; transform: scale(.6); transition: opacity 320ms, transform 460ms cubic-bezier(.3, .8, .2, 1); }
+.ft-on .ft-glow { opacity: .7; transform: none; }
+.ft-label { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--v-muted); transition: color 220ms; }
+.ft-on .ft-label { color: var(--v-ink); }
+.ft-tab:active .ft-icon { transform: scale(.9); transition-duration: 120ms; }
+
+/* the panel under the tabs: picks the tint up from the open tab's foot and fades it into the page */
+/* the panel curves in at the screen edges, like a sheet, so the tint never ends in a square corner */
+[data-theme="vivid"] .ft-panel { border-radius: 10px 10px 0 0; background: linear-gradient(color-mix(in srgb, var(--ft-hue) 10%, var(--v-bg)), var(--v-bg) 220px); }
+[data-theme="vivid"][data-mode="light"] .ft-panel { background: linear-gradient(color-mix(in srgb, var(--ft-hue) 6.5%, var(--v-bg)), var(--v-bg) 220px); }
+@media (prefers-reduced-motion: reduce) { .ft-idle, .ft-live, .ft-icon, .ft-glow, .ft-label { transition: none; } }
+
+/* the cover ends as a card: rounded bottom corners (same squircle family as the cards), so the page
+   below reads as a sheet the cover sits on rather than a hard crop */
+.cmp-cover { border-radius: 0 0 30px 30px; corner-shape: superellipse(1.4); isolation: isolate; }
+
+/* ── payout ladder (PayoutLadder) ── one continuous rail through the nodes; the fill runs to where you are
+   (partway between steps) and ends in a glowing head. Amounts: one style, one size, a price-list column. */
+.pl-ladder { --node: 32px; --hue: var(--ft-hue, var(--v-ink)); position: relative; display: flex; flex-direction: column; }
+.pl-rail, .pl-fill { position: absolute; left: calc(var(--node) / 2 - 1px - 2px); width: 2px; border-radius: 2px; z-index: 0; }
+.pl-rail { background: color-mix(in srgb, var(--v-ink) 12%, transparent); }
+.pl-fill { background: linear-gradient(var(--v-ink), var(--v-ink) calc(100% - 28px), var(--hue));
+  animation: pl-fill 900ms cubic-bezier(.3, .8, .2, 1) 250ms backwards; transform-origin: top; }
+@keyframes pl-fill { from { transform: scaleY(0); } }
+.pl-head { position: absolute; left: calc(var(--node) / 2 - 5px - 2px); width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; z-index: 1;
+  background: var(--hue); animation: pl-head-in 500ms ease-out 1000ms backwards; }
+@keyframes pl-head-in { from { opacity: 0; transform: scale(.3); } }
+
+.pl-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px 6px 8px;
+  margin: 0 -10px; border-radius: 16px; animation: pl-in 420ms cubic-bezier(.3, .8, .2, 1) backwards; }
+@keyframes pl-in { from { opacity: 0; transform: translateY(6px); } }
+.pl-node { position: relative; z-index: 2; flex: none; display: grid; place-items: center; width: var(--node); height: var(--node); border-radius: 50%;
+  color: var(--v-muted); background: var(--v-bg);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v-ink) 16%, transparent); }
+.pl-done .pl-node { background: var(--v-ink); color: var(--v-bg); box-shadow: none; }
+.pl-next .pl-node { color: #fff; background: var(--hue); box-shadow: none; }
+.pl-node > svg { position: relative; z-index: 1; }
+/* reached: a small check badge on the icon's corner */
+.pl-tick { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--v-lime, #a8ff3e); color: #0b1400; box-shadow: 0 0 0 2px var(--v-bg); }
+/* the next step needs no box: its filled node and full-strength text are enough */
+.pl-later { color: var(--v-muted); }
+.pl-amt { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.pl-done .pl-amt, .pl-next .pl-amt { color: var(--v-ink); }
+@media (prefers-reduced-motion: reduce) { .pl-row, .pl-fill, .pl-head { animation: none; } }
+
+/* ── animated hourglass (AnimatedHourglass) ── 3.6s: drain (0–76%), then a quick flip (to 100%) */
+.hg-glass { transform-box: view-box; transform-origin: 12px 12px; animation: hg-flip 3.6s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes hg-flip { 0%, 78% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+.hg-top { animation: hg-top 3.6s linear infinite; }
+@keyframes hg-top { 0% { clip-path: inset(0 0 0 0); } 76%, 100% { clip-path: inset(100% 0 0 0); } }
+.hg-bot { animation: hg-bot 3.6s linear infinite; }
+@keyframes hg-bot { 0% { clip-path: inset(100% 0 0 0); } 76%, 100% { clip-path: inset(0 0 0 0); } }
+.hg-stream { stroke-dasharray: 1.2 1.6; animation: hg-stream 3.6s linear infinite, hg-fall 360ms linear infinite; }
+@keyframes hg-stream { 0%, 2% { opacity: 0; } 5%, 72% { opacity: .9; } 76%, 100% { opacity: 0; } }
+@keyframes hg-fall { to { stroke-dashoffset: -2.8; } }
+@media (prefers-reduced-motion: reduce) { .hg-glass, .hg-top, .hg-bot, .hg-stream { animation: none; } }
+
+/* ── Vivid leaderboard (LeaderboardVivid) ── */
+/* a heavy squircle: big radius, full squircle curve (superellipse 2) */
+/* phones without corner-shape (Safari, older Chrome) get a plain 20px radius; a 32px circular radius there
+   looked far too round */
+.lbv-me { border-radius: 20px;
+  background: color-mix(in srgb, var(--v-ink) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-ink) 8%, transparent); }
+.lbv-chip { background: color-mix(in srgb, var(--v-ink) 7%, transparent); }
+/* medal colours: gold, silver, bronze */
+.lbv-1 { --m: #f5c24a; } .lbv-2 { --m: #c9ced6; } .lbv-3 { --m: #d08a54; }
+.lbv-avatar { box-shadow: 0 0 0 2px var(--v-bg), 0 0 0 4px var(--m); }
+.lbv-medal { position: absolute; right: -2px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: 11px; font-weight: 700; color: #1a1205; background: var(--m); box-shadow: 0 0 0 2px var(--v-bg); }
+/* the block in 3D (drawn as one SVG outline in Block): it sits in a pit (overflow hidden) so it can rise out
+   of the floor when the tab opens. Tones: ink for #2/#3, the medal gold for #1. */
+.lbv-pit { position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+.lbv-block { position: relative; width: 100%; display: flex; justify-content: center; align-items: flex-start;
+  animation: lbv-rise 720ms cubic-bezier(.2, .85, .25, 1) backwards; }
+.lbv-step { --tone: var(--v-ink); --fa: 10%; --la0: 9%; --la1: 21%; --ea: 38%; }
+.lbv-1 { --tone: var(--m); --fa: 22%; --la0: 22%; --la1: 46%; --ea: 85%; position: relative; z-index: 1; }
+.lbv-face-0 { stop-color: color-mix(in srgb, var(--tone) var(--fa), transparent); }
+.lbv-face-1 { stop-color: color-mix(in srgb, var(--tone) 2%, transparent); }
+.lbv-lid-0 { stop-color: color-mix(in srgb, var(--tone) var(--la0), transparent); }
+.lbv-lid-1 { stop-color: color-mix(in srgb, var(--tone) var(--la1), transparent); }
+.lbv-edge { stop-color: color-mix(in srgb, var(--tone) var(--ea), transparent); }
+@keyframes lbv-rise { from { transform: translateY(calc(100% + 16px)); } }
+/* the creator drops onto the block once it has risen */
+.lbv-who { animation: lbv-drop 520ms cubic-bezier(.3, 1.3, .5, 1) backwards; }
+@keyframes lbv-drop { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+/* your card and the list lift in */
+.lbv-in { animation: lbv-up 460ms cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes lbv-up { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .lbv-block, .lbv-who, .lbv-in { animation: none; } }
+.lbv-amt { font-family: var(--v-font-display, inherit); font-size: 20px; line-height: 1; }
+.lbv-1 .lbv-amt { font-size: 24px; }
+.lbv-row + .lbv-row { border-top: 1px solid color-mix(in srgb, var(--v-ink) 7%, transparent); }
+[data-mode="light"] .lbv-medal { color: #1a1205; }
+@supports (corner-shape: squircle) { .lbv-me { border-radius: 32px; corner-shape: squircle; } }
+
+/* ── page sign-off (SoloSignoff): outline wordmark, glossy arches, a soft brand glow from the bottom ── */
+.solo-signoff { --so: var(--v-lime, #a8ff3e);
+  background: radial-gradient(80% 340px at 50% 100%, color-mix(in srgb, var(--so) 7%, transparent), color-mix(in srgb, var(--so) 2%, transparent) 45%, transparent 70%); }
+/* the glow comes from the screen's bottom edge: the tab bar's dark fade steps aside while the sign-off shows */
+.tab-fade { transition: opacity 400ms ease-out; }
+[data-theme="vivid"][data-signoff] .tab-fade { opacity: 0; }
+.so-gloss-hi { stop-color: color-mix(in srgb, var(--v-ink) 40%, transparent); }
+.so-gloss-mid { stop-color: color-mix(in srgb, var(--v-ink) 10%, transparent); }
+.so-metal-hi { stop-color: color-mix(in srgb, var(--v-ink) 62%, transparent); }
+.so-metal-mid { stop-color: color-mix(in srgb, var(--v-ink) 52%, transparent); }
+.so-metal-lo { stop-color: color-mix(in srgb, var(--v-ink) 44%, transparent); }
+.so-tagline { font-family: var(--v-font), system-ui, sans-serif; font-size: 10.5px; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; fill: color-mix(in srgb, var(--v-ink) 46%, transparent); }
+.so-sheen { stop-color: #fff; }
+/* each arch layer adds a whisper of light, so inner layers sit higher; the inset is the shadow under each rim */
+.so-layer { fill: color-mix(in srgb, var(--v-ink) 1.6%, transparent); }
+.so-inset { stroke: rgb(0 0 0 / .32); }
+[data-mode="light"] .so-layer { fill: rgb(255 255 255 / .35); }
+[data-mode="light"] .so-inset { stroke: rgb(0 0 0 / .045); }
+.so-heart { fill: var(--v-pink, #ff4fa3); letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .so-sheen-layer { display: none; } }
+[data-mode="light"] .solo-signoff { --so: var(--v-lime-lo, #2f7a00); }
+
+/* ════ from apps/solo/src/app/stage-coin.css ════ */
+/* ── Home stage asset: coin + glossy ripples (stage-coin.tsx) ── */
+/* the rings fade out on their left side before they reach the balance copy, so the text stays clean */
+.stage-ripples { position: absolute; left: 50%; top: 50%; translate: -50% -50%; overflow: visible;
+  -webkit-mask-image: linear-gradient(to right, transparent 14%, rgb(0 0 0 / .35) 30%, #000 46%);
+  mask-image: linear-gradient(to right, transparent 14%, rgb(0 0 0 / .35) 30%, #000 46%); }
+.stage-ripple { transform-box: view-box; transform-origin: 0 0; animation: stage-ripple 14s linear infinite; }
+@keyframes stage-ripple {
+  0%   { transform: scale(.3); opacity: 0; }
+  25%  { opacity: 1; }
+  65%  { opacity: .45; }
+  100% { transform: scale(1); opacity: 0; }
+}
+/* the coin, held at a tilt in 3D: it drifts between a few angles, never flips, and the light band slides with it */
+.stage-coin-3d { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; perspective: 520px;
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / .5)); }
+.stage-coin-body { position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transform: rotateX(14deg) rotateY(-24deg); animation: stage-coin-drift 9s ease-in-out infinite; }
+.stage-coin-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stage-coin-sheen { animation: stage-coin-sheen 9s ease-in-out infinite; }
+@keyframes stage-coin-drift {
+  0%, 100% { transform: rotateX(14deg) rotateY(-24deg) rotateZ(-4deg); }
+  30%      { transform: rotateX(6deg)  rotateY(-6deg)  rotateZ(1deg); }
+  55%      { transform: rotateX(18deg) rotateY(-14deg) rotateZ(-2deg); }
+  78%      { transform: rotateX(4deg)  rotateY(-30deg) rotateZ(-6deg); }
+}
+/* the band tracks the turn: as the coin swings toward you the light crosses toward its right */
+@keyframes stage-coin-sheen {
+  0%, 100% { transform: translateX(-18px); }
+  30%      { transform: translateX(10px); }
+  55%      { transform: translateX(-4px); }
+  78%      { transform: translateX(-26px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-ripple { animation: none; opacity: calc(.8 - var(--r) * .14); transform: scale(calc(.3 + var(--r) * .22)); }
+  .stage-coin-body, .stage-coin-sheen { animation: none; }
+}
+
+/* stage slides: a quick lift-in when the micro menu switches them */
+.stage-swap { animation: stage-swap 320ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes stage-swap { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .stage-swap { animation: none; } }
+
+/* stage themes: a slide can repaint the whole banner. Sits under the grain (.v-hero::after is z -1). */
+.stage-bg { position: absolute; inset: 0; z-index: -3; pointer-events: none; transition: opacity 420ms cubic-bezier(.2, .8, .2, 1); }
+.stage-bg-violet {
+  background:
+    radial-gradient(70% 80% at 82% 32%, #a58bff 0%, transparent 70%),
+    radial-gradient(90% 110% at 10% 100%, #3a1bd1 0%, transparent 75%),
+    linear-gradient(160deg, #7b5bff 0%, #5a36f2 50%, #3417b8 100%);
+}
+/* the cash slide: still the dark grain field, lit by a green glow pouring down from the top edge */
+.stage-bg-glow {
+  /* a soft glow rising from the bottom edge under the coin, so the left side (where the balance sits) stays dark
+     and the text keeps its contrast. Eased falloff: it reads as light, not a gradient. */
+  background:
+    radial-gradient(56% 64% at 78% 84%,
+      rgb(150 240 80 / .26) 0%, rgb(150 240 80 / .18) 28%, rgb(150 240 80 / .085) 55%, rgb(150 240 80 / .024) 80%, transparent 100%);
+}
+
+/* ── Profile slide asset: avatar + progress ring (profile-ring.tsx) ── */
+.profile-ring-arc { stroke-dashoffset: var(--off); animation: profile-ring-draw 1100ms cubic-bezier(.2, .8, .2, 1) 120ms backwards; }
+@keyframes profile-ring-draw { from { stroke-dashoffset: var(--len); } }
+.profile-ring-bead { animation: profile-ring-bead 500ms ease-out 1000ms backwards; }
+@keyframes profile-ring-bead { from { opacity: 0; } }
+.profile-ring-chip {
+  translate: -50% -50%;
+  background: rgb(255 255 255 / .16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32), 0 6px 16px -6px rgb(20 0 80 / .5);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: profile-ring-float 4.8s ease-in-out infinite alternate;
+}
+@keyframes profile-ring-float { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .profile-ring-arc, .profile-ring-bead, .profile-ring-chip { animation: none; }
+}
+
+/* the balance in polished metal: bright top, a soft horizon band across the middle (kept light so the number reads),
+   a cool lower half and a lit bottom edge, like chrome lettering. A soft shadow lifts it off the stage. */
+.metal-text {
+  background: linear-gradient(180deg,
+    #ffffff 0%, #f6f7f4 26%, #dcdfd9 44%, #b9beb7 51%, #d3d7d0 57%, #f1f3ef 72%, #ffffff 86%, #dfe2dc 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / .45)) drop-shadow(0 6px 14px rgb(0 0 0 / .35));
+}
+
+/* ════ from apps/solo/src/app/coin.css ════ */
+/* The Solo bolt coin (the "o" in the wordmark), copied from the SCK project: apps/sck/src/app/globals.css,
+   generated there by apps/sck/scripts/gen-motion-css.mjs. A toss: wind-up dip, parabolic flight with a constant
+   spin, squash-and-hop landing; mid-air it flashes gold. */
+@property --s { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --o { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --f { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.coin-rim, .coin-face { transform-box: fill-box; transform-origin: center; }
+.coin { transform-box: fill-box; transform-origin: 50% 100%; }
+.coin-rim { transform: translateX(calc(var(--k) * var(--o))) scaleX(var(--s)); }
+.coin-face { transform: translateX(var(--f)) scaleX(var(--s)); }
+.hl { --coin-delay: 950ms; }
+.hl.hov { --coin-delay: 0ms; }
+
+.hl.cg .coin { animation: coin 1300ms linear var(--coin-delay, 700ms) both; }
+@keyframes coin {
+  0% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  1.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 2.557%; scale: 1 0.97; }
+  3.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 4.057%; scale: 1 0.952; }
+  5% { --s: 1; --o: 0px; --f: 0px; translate: 0 3.88%; scale: 1 0.954; }
+  6.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 2.1%; scale: 1 0.975; }
+  8.3% { --s: 0.998; --o: 0.093px; --f: 0.186px; translate: 0 -0.774%; scale: 1 1; }
+  10% { --s: 0.94; --o: 0.547px; --f: 1.094px; translate: 0 -4.537%; scale: 1 1; }
+  11.7% { --s: 0.802; --o: 0.955px; --f: 1.911px; translate: 0 -8.12%; scale: 1 1; }
+  13.3% { --s: 0.597; --o: 1.283px; --f: 2.567px; translate: 0 -11.523%; scale: 1 1; }
+  15% { --s: 0.342; --o: 1.504px; --f: 3.007px; translate: 0 -14.745%; scale: 1 1; }
+  16.7% { --s: 0.058; --o: 1.597px; --f: 3.195px; translate: 0 -17.788%; scale: 1 1; }
+  18.3% { --s: 0.231; --o: 1.557px; --f: -3.114px; translate: 0 -20.651%; scale: 1 1; }
+  20% { --s: 0.5; --o: 1.386px; --f: -2.771px; translate: 0 -23.333%; scale: 1 1; }
+  21.7% { --s: 0.727; --o: 1.098px; --f: -2.196px; translate: 0 -25.836%; scale: 1 1; }
+  23.3% { --s: 0.894; --o: 0.718px; --f: -1.436px; translate: 0 -28.158%; scale: 1 1; }
+  25% { --s: 0.985; --o: 0.278px; --f: -0.556px; translate: 0 -30.301%; scale: 1 1; }
+  26.7% { --s: 0.993; --o: -0.186px; --f: 0.371px; translate: 0 -32.263%; scale: 1 1; }
+  28.3% { --s: 0.918; --o: -0.634px; --f: 1.267px; translate: 0 -34.046%; scale: 1 1; }
+  30% { --s: 0.766; --o: -1.028px; --f: 2.057px; translate: 0 -35.648%; scale: 1 1; }
+  31.7% { --s: 0.55; --o: -1.337px; --f: 2.674px; translate: 0 -37.07%; scale: 1 1; }
+  33.3% { --s: 0.287; --o: -1.533px; --f: 3.066px; translate: 0 -38.313%; scale: 1 1; }
+  35% { --s: 0.04; --o: -1.6px; --f: 3.2px; translate: 0 -39.375%; scale: 1 1; }
+  36.7% { --s: 0.287; --o: -1.533px; --f: -3.066px; translate: 0 -40.257%; scale: 1 1; }
+  38.3% { --s: 0.55; --o: -1.337px; --f: -2.674px; translate: 0 -40.959%; scale: 1 1; }
+  40% { --s: 0.766; --o: -1.028px; --f: -2.057px; translate: 0 -41.481%; scale: 1 1; }
+  41.7% { --s: 0.918; --o: -0.634px; --f: -1.267px; translate: 0 -41.824%; scale: 1 1; }
+  43.3% { --s: 0.993; --o: -0.186px; --f: -0.371px; translate: 0 -41.986%; scale: 1 1; }
+  45% { --s: 0.985; --o: 0.278px; --f: 0.556px; translate: 0 -41.968%; scale: 1 1; }
+  46.7% { --s: 0.894; --o: 0.718px; --f: 1.436px; translate: 0 -41.77%; scale: 1 1; }
+  48.3% { --s: 0.727; --o: 1.098px; --f: 2.196px; translate: 0 -41.391%; scale: 1 1; }
+  50% { --s: 0.5; --o: 1.386px; --f: 2.771px; translate: 0 -40.833%; scale: 1 1; }
+  51.7% { --s: 0.231; --o: 1.557px; --f: 3.114px; translate: 0 -40.095%; scale: 1 1; }
+  53.3% { --s: 0.058; --o: 1.597px; --f: -3.195px; translate: 0 -39.177%; scale: 1 1; }
+  55% { --s: 0.342; --o: 1.504px; --f: -3.007px; translate: 0 -38.079%; scale: 1 1; }
+  56.7% { --s: 0.597; --o: 1.283px; --f: -2.567px; translate: 0 -36.8%; scale: 1 1; }
+  58.3% { --s: 0.802; --o: 0.955px; --f: -1.911px; translate: 0 -35.342%; scale: 1 1; }
+  60% { --s: 0.94; --o: 0.547px; --f: -1.094px; translate: 0 -33.704%; scale: 1 1; }
+  61.7% { --s: 0.998; --o: 0.093px; --f: -0.186px; translate: 0 -31.885%; scale: 1 1; }
+  63.3% { --s: 0.973; --o: -0.369px; --f: 0.738px; translate: 0 -29.887%; scale: 1 1; }
+  65% { --s: 0.866; --o: -0.8px; --f: 1.6px; translate: 0 -27.708%; scale: 1 1; }
+  66.7% { --s: 0.686; --o: -1.164px; --f: 2.328px; translate: 0 -25.35%; scale: 1 1; }
+  68.3% { --s: 0.449; --o: -1.43px; --f: 2.86px; translate: 0 -22.811%; scale: 1 1; }
+  70% { --s: 0.174; --o: -1.576px; --f: 3.151px; translate: 0 -20.093%; scale: 1 1; }
+  71.7% { --s: 0.116; --o: -1.589px; --f: -3.178px; translate: 0 -17.194%; scale: 1 1; }
+  73.3% { --s: 0.396; --o: -1.469px; --f: -2.938px; translate: 0 -14.115%; scale: 1 1; }
+  75% { --s: 0.643; --o: -1.226px; --f: -2.451px; translate: 0 -10.856%; scale: 1 1; }
+  76.7% { --s: 0.835; --o: -0.879px; --f: -1.758px; translate: 0 -7.418%; scale: 1 1; }
+  78.3% { --s: 0.958; --o: -0.459px; --f: -0.918px; translate: 0 -3.799%; scale: 1 1; }
+  80% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  81.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 0.932; }
+  83.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 0.9; }
+  85% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 0.922; }
+  86.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 -3.079%; scale: 1 0.985; }
+  88.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 -5.474%; scale: 1 1; }
+  90% { --s: 1; --o: 0px; --f: 0px; translate: 0 -6.652%; scale: 1 1; }
+  91.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 -6.35%; scale: 1 1; }
+  93.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 -4.637%; scale: 1 1; }
+  95% { --s: 1; --o: 0px; --f: 0px; translate: 0 -1.893%; scale: 1 1; }
+  96.7% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  98.3% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+  100% { --s: 1; --o: 0px; --f: 0px; translate: 0 0%; scale: 1 1; }
+}
+
+.coin-o { --coin-delay: 700ms; display: inline-block; width: 0.55em; height: 0.55em; vertical-align: -0.02em; margin: 0 0.012em 0 0.016em; }
+.coin-o.hov { --coin-delay: 0ms; }
+/* mid-air the coin turns gold, then back to its own colour before it lands. Kept outside the generated
+   motion block above; it runs on the same clock as the toss (1300ms, same delay): flight is 8% to 80% */
+.coin-gold { opacity: 0; }
+.hl.cg .coin-gold { animation: coin-gold 1300ms linear var(--coin-delay, 700ms) both; }
+@keyframes coin-gold {
+  0%, 10% { opacity: 0; }
+  24%, 60% { opacity: 1; }
+  76%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .coin-gold { animation: none !important; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hl .coin { animation: none !important; } }
+
+/* white wordmark (Solo Home stage): letters white, the coin a white face with a soft grey edge so the spin still
+   reads; it still flashes gold mid-air */
+.solo-wm-white {
+  --ui-brand: #fff;
+  --coin-face-0: #ffffff; --coin-face-1: #f4f4f2; --coin-face-2: #dcdcd8;
+  --coin-rim-0: #c9c9c5; --coin-rim-1: #ffffff; --coin-rim-2: #a9a9a5; --coin-rim-3: #7d7d79; --coin-rim-4: #b5b5b1;
+}
+
+/* ════ filter chips, from apps/solo/src/app/submissions.css ════ */
+/* filter chips: an icon in the type's hue; the picked one fills with a soft tint that deepens toward its foot
+   (an inner shadow, not a flat fill) under a thin glossy rim */
+.fchip { --c: var(--v-ink); display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 11px;
+  border-radius: 999px; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--v-muted);
+  background: linear-gradient(rgb(255 255 255 / .055), rgb(255 255 255 / .02));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .07);
+  transition: color 200ms, background 260ms, box-shadow 260ms; -webkit-tap-highlight-color: transparent; }
+.fchip svg { color: var(--c); flex: none; transition: transform 260ms cubic-bezier(.3, 1.4, .5, 1); }
+.fchip[aria-pressed="true"] { color: var(--v-ink);
+  background: linear-gradient(color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 12%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent), inset 0 1px 0 rgb(255 255 255 / .3),
+    inset 0 -8px 14px -8px color-mix(in srgb, var(--c) 60%, transparent), inset 0 3px 8px -3px rgb(0 0 0 / .35); }
+.fchip[aria-pressed="true"] svg { transform: scale(1.12) rotate(-6deg); }
+.fchip:active { transform: scale(.96); }
+.fchip-all { --c: var(--v-ink); }
+.fchip-all[aria-pressed="true"] { background: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .07));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), inset 0 1px 0 rgb(255 255 255 / .3), inset 0 3px 8px -3px rgb(0 0 0 / .35); }
+.fchip-barter { --c: var(--v-pink, #ff2e88); }
+.fchip-paid { --c: var(--v-sun, #ffcc2e); }
+.fchip-open { --c: var(--v-cyan, #26e0d0); }
+[data-mode="light"] .fchip { background: linear-gradient(rgb(0 0 0 / .035), rgb(0 0 0 / .015));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), inset 0 1px 0 rgb(255 255 255 / .8); }
+[data-mode="light"] .fchip[aria-pressed="true"] {
+  background: linear-gradient(color-mix(in srgb, var(--c) 18%, #fff), color-mix(in srgb, var(--c) 8%, #fff));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), inset 0 1px 0 #fff,
+    inset 0 -6px 12px -6px color-mix(in srgb, var(--c) 40%, transparent); }
+[data-mode="light"] .fchip-barter { --c: var(--v-pink-lo, #b0004f); }
+[data-mode="light"] .fchip-paid { --c: var(--v-sun-lo, #8a5d00); }
+[data-mode="light"] .fchip-open { --c: var(--v-cyan-lo, #06615c); }
+@media (prefers-reduced-motion: reduce) { .fchip, .fchip svg { transition: none; } }
+
+/* ════ wide tab bar, from apps/solo/src/app/tabbar.css ════ */
+/* Wide tab bar (chrome.tsx WideTabBar). Imported from the component. */
+.wide-bar { --ease: cubic-bezier(.3, .8, .2, 1); --cw: 264px; /* compact width before the scale */ --step: 84.67px; /* (cw - 10) / 3 */
+  pointer-events: none; }
+.wide-scale { transform-origin: 50% 100%; transition: transform 340ms var(--ease); }
+
+/* the glass: two halves, each clipped at the midline, sliding in. Shadow spills up/down freely. */
+.wide-half { position: absolute; top: 0; bottom: 0; overflow-x: clip; overflow-y: visible; }
+.wide-half-l { left: -40px; right: 50%; }
+.wide-half-r { left: 50%; right: -40px; }
+.wide-skin { position: absolute; top: 0; bottom: 0; width: calc(100% - 38px); pointer-events: auto;
+  transition: transform 340ms var(--ease); will-change: transform; }
+.wide-half-l .wide-skin { left: 40px; border-radius: 999px 0 0 999px; }
+.wide-half-r .wide-skin { left: -2px; border-radius: 0 999px 999px 0; }
+.wide-skin { box-shadow: 0 14px 36px -12px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .08); }
+[data-mode="light"] .wide-skin { box-shadow: 0 14px 36px -14px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(0 0 0 / .06); }
+
+/* the open tab: a soft, lighter pill riding a tab-wide track */
+.wide-track { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3);
+  transform: translateX(calc(var(--i) * 100%)); will-change: transform;
+  transition: transform 300ms var(--ease); }
+/* fills the tab, so it sits an even 5px inside the bar's rounded end; in compact it clips (not resizes) to
+   the narrower tab, again 5px all round */
+.wide-on { position: absolute; inset: 0; border-radius: 999px; clip-path: inset(0 0 round 999px);
+  transition: clip-path 340ms var(--ease);
+  background: rgb(255 255 255 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12); }
+.wide-on-ink { color: #fff; }
+[data-mode="light"] .wide-on { background: rgb(0 0 0 / .07); box-shadow: none; }
+[data-mode="light"] .wide-on-ink { color: var(--v-ink, #0c0c0d); }
+[data-theme="classic"] .wide-on { background: var(--brand); }
+[data-theme="classic"] .wide-on-ink { color: var(--brand-ink); }
+
+.wide-tab { position: relative; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease-out, transform 340ms var(--ease); }
+.wide-icon { transform: translateY(-7px); transition: transform 340ms var(--ease); }
+.wide-label { position: absolute; left: 50%; top: calc(50% + 9px); white-space: nowrap;
+  transform: translateX(-50%); opacity: 1;
+  transition: opacity 180ms ease-out 100ms, transform 340ms var(--ease); }
+.wide-icon, .wide-label, .wide-tab { will-change: transform; }
+.wide-tab:active > .wide-icon { transform: translateY(-7px) scale(.88); transition-duration: 120ms; }
+
+/* compact: 264px wide before the .818 scale = 216 x 54 on screen */
+.wide-bar[data-compact] .wide-scale { transform: scale(.818); }
+.wide-bar[data-compact] .wide-half-l .wide-skin { transform: translateX(calc(100% - 2px - var(--cw) / 2)); }
+.wide-bar[data-compact] .wide-half-r .wide-skin { transform: translateX(calc(var(--cw) / 2 + 2px - 100%)); }
+.wide-bar[data-compact] .wide-track { transform: translateX(calc(100% + (var(--i) - 1) * var(--step))); }
+.wide-bar[data-compact] .wide-on { clip-path: inset(0 calc(50% - var(--step) / 2) round 999px); }
+.wide-bar[data-compact] .wide-tab { transform: translateX(calc((var(--i) - 1) * (var(--step) - 100%))); }
+.wide-bar[data-compact] .wide-icon { transform: scale(1.18); }
+.wide-bar[data-compact] .wide-tab:active > .wide-icon { transform: scale(1.04); }
+.wide-bar[data-compact] .wide-label { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.85);
+  transition: opacity 110ms ease-out, transform 340ms var(--ease); }
+
+@media (prefers-reduced-motion: reduce) { .wide-on, .wide-scale, .wide-skin, .wide-track, .wide-tab, .wide-icon, .wide-label { transition: none; } }
+
+/* dark: the bar must read against a near-black page. Lighter glass, a crisp rim, brighter idle icons. */
+[data-theme="vivid"]:not([data-mode="light"]) .wide-skin { background: rgb(44 44 48 / .82);
+  box-shadow: 0 14px 36px -12px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .13); }
+[data-theme="vivid"]:not([data-mode="light"]) .wide-tab:not(.wide-on-ink) { color: rgb(255 255 255 / .62); }
+[data-theme="vivid"]:not([data-mode="light"]) .wide-on { background: rgb(255 255 255 / .16); }

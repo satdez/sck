@@ -22,6 +22,9 @@ const OBJECT_SETS: { id: UiPrefs["objects"]; label: string }[] = [
   { id: "glass", label: "Glass" },
   { id: "butter", label: "Butter" },
   { id: "clay", label: "Clay" },
+  { id: "studio", label: "Studio 3D" },
+  { id: "orb", label: "Gloss orbs" },
+  { id: "neon", label: "Neon glass" },
 ];
 /** each card previews the same five objects, or the first five of its own while a set is still being generated */
 const OBJECT_SAMPLE: Obj[] = ["house", "inbox-tray", "shopping-bags", "high-voltage", "hot-beverage", "gem-stone", "locked", "coin", "rocket", "link"];

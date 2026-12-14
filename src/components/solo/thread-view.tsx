@@ -14,6 +14,7 @@ import { MessageItem } from "./cards";
 import { DealPanel } from "./deal-panel";
 import { Sheet } from "./sheet";
 import { BrandMark, Btn, Chip, CreatorMark, VerifiedBadge } from "./ui";
+import { ObjOr, type Obj } from "./debit-ui";
 import { usePanel } from "./use-panel";
 
 const PHONE = /(\+?\d[\d\s-]{8,}\d)/g;
@@ -133,7 +134,8 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
     );
 
   return (
-    <div className="flex min-h-0 flex-1">
+    // thread-push: Vivid slides an opened chat in from the right (globals.css); other themes cut
+    <div className="thread-push flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
         {/* header */}
         <div className="flex items-center gap-3 border-b border-ui-line bg-ui-bg px-3 py-2.5 sm:px-4">
@@ -383,16 +385,18 @@ export function ThreadView({ thread, viewer, onBack }: { thread: Thread; viewer:
       >
         <ul className="flex flex-col gap-3 pb-2">
           {[
-            [BellRing, "Instant alerts instead of WhatsApp pings"],
-            [UploadCloud, "Big video drafts upload in the background"],
-            [Briefcase, "All your deals and payouts on the go"],
-          ].map(([Icon, t]) => {
+            [BellRing, "Instant alerts instead of WhatsApp pings", "bell"],
+            [UploadCloud, "Big video drafts upload in the background", "cloud-upload"],
+            [Briefcase, "All your deals and payouts on the go", "briefcase"],
+          ].map(([Icon, t, obj]) => {
             const I = Icon as typeof BellRing;
             return (
               <li key={t as string} className="flex items-center gap-3 text-sm">
-                <span className="grid size-9 place-items-center rounded-lg bg-ui-sunken">
-                  <I className="size-4" />
-                </span>
+                <ObjOr obj={obj as Obj} size={36}>
+                  <span className="grid size-9 place-items-center rounded-lg bg-ui-sunken">
+                    <I className="size-4" />
+                  </span>
+                </ObjOr>
                 {t as string}
               </li>
             );

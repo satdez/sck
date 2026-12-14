@@ -1,4 +1,13 @@
 @import "tailwindcss";
+/* Vivid: Solo's glossy "jelly" material layer (synced from packages/vivid; do not edit the copy). Inert unless
+   <html data-theme="vivid">, which ChromePrefs sets for the Vivid app theme. */
+@import "../vivid/vivid.css";
+@import "../vivid/orb.css";
+@import "../vivid/tint.css";
+@import "../vivid/shape.css";
+@import "../vivid/kit.css";
+/* SCK on Solo Vivid (DESIGN.md §5): tab bar, stages, folder tabs, money type. Only under data-theme="vivid". */
+@import "./vivid-sck.css";
 
 /*
  * Two token families:
@@ -2588,3 +2597,225 @@ html[data-ui-skin="butter"] [data-sonner-toaster] { --normal-bg: #2b2416; }
 /* "2 to answer": amber that reads on the page, following the app's mode (Tailwind's dark: follows the OS instead) */
 .ui-alert-text { color: #b45309; }
 html[data-ui-dark="true"] .ui-alert-text { color: #fbbf24; }
+
+
+/* ───────────────── Vivid v2 on SCK's screens: quiet surfaces, light where it matters ─────────────────
+   vivid.css (imported at the top) supplies the --v-* tokens and the aura; ChromePrefs puts data-theme="vivid",
+   data-mode and data-brand on <html> next to data-ui-skin="vivid". These rules map SCK's own classes onto it, so no
+   screen needs new markup:
+   - work surfaces are neutral: flat cards with a hairline, ink-pill primary actions, neutral chips with a status dot
+   - colour is information only: a status, a progress rail, money in
+   - the money hero (.v-hero, see money-heroes.tsx) is the one lit moment per screen */
+
+:root[data-ui-skin="vivid"] { background: var(--v-bg); }
+:root[data-ui-skin="vivid"] .app:not(.lp) { background: var(--v-bg); }
+:root[data-ui-skin="vivid"] .ed-top { background: color-mix(in oklab, var(--v-bg) 80%, transparent); }
+
+/* type: Gilroy SemiBold, tight on titles */
+:root[data-ui-skin="vivid"] :is(h1, h2, h3):not(.portfolio *, .lp *) { font-weight: 700; letter-spacing: -0.03em; }
+:root[data-ui-skin="vivid"] .ui-title { font-weight: 700; letter-spacing: -0.04em; }
+:root[data-ui-skin="vivid"] .ui-eyebrow { text-transform: none; letter-spacing: -0.005em; font-size: 14px; font-weight: 600; color: var(--v-ink); }
+
+/* cards: flat surface + hairline; light mode gets a soft offset shadow instead */
+:root[data-ui-skin="vivid"] :is(.ui-card, .debit-card):not(.portfolio *, .lp *) {
+  border-color: transparent;
+  background: var(--v-surface);
+  box-shadow: inset 0 0 0 1px var(--v-line);
+}
+:root[data-ui-skin="vivid"][data-mode="light"] :is(.ui-card, .debit-card):not(.portfolio *, .lp *) {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px -14px rgb(0 0 0 / .14);
+}
+:root[data-ui-skin="vivid"] .divide-ui-line > :not(:last-child) { border-color: var(--v-line); }
+
+/* the primary action: a plain ink capsule (white on dark, black on light). No gloss, no glow. */
+:root[data-ui-skin="vivid"] :is(.ui-cta, .ui-btn--primary, .pro-cta) {
+  color: var(--v-bg) !important;
+  background: var(--v-ink) !important;
+  border-radius: 999px !important;
+  font-weight: 600;
+  box-shadow: none !important;
+  transition: transform var(--v-dur-fast) var(--v-ease-out), opacity var(--v-dur-fast) !important;
+}
+:root[data-ui-skin="vivid"] :is(.ui-cta, .ui-btn--primary, .pro-cta):not(:disabled):active { transform: scale(.97) !important; transition-duration: var(--v-dur-press) !important; }
+/* on a lit hero the capsule is always white */
+:root[data-ui-skin="vivid"] .v-hero :is(.ui-cta, .ui-btn--primary) { background: #fff !important; color: #0c0c0d !important; }
+
+/* the Pro card: a neutral card; the offer is carried by its copy and the ink button */
+:root[data-ui-skin="vivid"] .pro-card {
+  color: var(--v-ink);
+  border-color: transparent;
+  border-radius: var(--v-r-l) !important;
+  background: var(--v-surface) !important;
+  box-shadow: inset 0 0 0 1px var(--v-line-hi);
+}
+:root[data-ui-skin="vivid"] .pro-card ul { color: var(--v-muted); }
+:root[data-ui-skin="vivid"] .pro-card .pro-cta { height: 44px; padding-inline: 20px; }
+
+/* every other button is a calm capsule */
+:root[data-ui-skin="vivid"] .ui-btn { border-radius: 999px !important; transition: transform var(--v-dur-fast) var(--v-ease-out), background-color var(--v-dur-fast) ease; }
+:root[data-ui-skin="vivid"] .ui-btn:not(:disabled):active { transform: scale(.97); transition-duration: var(--v-dur-press); }
+:root[data-ui-skin="vivid"] .ui-tonal {
+  border-radius: 999px !important;
+  color: var(--v-ink);
+  background: var(--v-raised);
+  box-shadow: inset 0 0 0 1px var(--v-line);
+}
+:root[data-ui-skin="vivid"] .ui-btn--solid { background: var(--v-ink); color: var(--v-bg); box-shadow: none; }
+:root[data-ui-skin="vivid"] :is(.ui-btn--ghost, .ui-btn--danger) { background: transparent; box-shadow: inset 0 0 0 1px var(--v-line-hi); }
+:root[data-ui-skin="vivid"][data-mode="dark"] .ui-btn--danger { color: #ff7d7d; }
+:root[data-ui-skin="vivid"][data-mode="light"] .ui-btn--danger { color: #c0262d; }
+
+/* chips: neutral pill; the tone shows as a dot and the label's colour, never a tinted fill */
+:root[data-ui-skin="vivid"] .ui-chip { font-weight: 600; padding-inline: 9px; background: var(--v-raised); color: var(--v-muted); box-shadow: none; }
+:root[data-ui-skin="vivid"] .ui-chip:is([data-tone="accent"], [data-tone="good"], [data-tone="warn"], [data-tone="bad"]) { background: var(--v-raised); color: var(--c); box-shadow: none; }
+:root[data-ui-skin="vivid"] .ui-chip[data-tone="accent"] { --c: var(--v-ink); }
+:root[data-ui-skin="vivid"] .ui-chip[data-tone="good"] { --c: var(--v-lime); }
+:root[data-ui-skin="vivid"] .ui-chip[data-tone="warn"] { --c: var(--v-sun); }
+:root[data-ui-skin="vivid"] .ui-chip[data-tone="bad"] { --c: #ff8a4c; }
+:root[data-ui-skin="vivid"][data-mode="light"] .ui-chip[data-tone="good"] { --c: #2c6e00; }
+:root[data-ui-skin="vivid"][data-mode="light"] .ui-chip[data-tone="warn"] { --c: #8a5a00; }
+:root[data-ui-skin="vivid"][data-mode="light"] .ui-chip[data-tone="bad"] { --c: #b23a00; }
+
+/* the dock: glass (it floats over scrolling content), the active tab an ink capsule */
+:root[data-ui-skin="vivid"] .dock {
+  background: var(--v-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px var(--v-line-hi), 0 12px 32px -12px rgb(0 0 0 / .6);
+}
+:root[data-ui-skin="vivid"][data-mode="light"] .dock { box-shadow: inset 0 0 0 1px var(--v-line), 0 10px 30px -12px rgb(0 0 0 / .18); }
+:root[data-ui-skin="vivid"] .dock-pill { background: var(--v-ink); box-shadow: none; }
+:root[data-ui-skin="vivid"] .dock-item[aria-current="page"] { color: var(--v-bg); }
+:root[data-ui-skin="vivid"] .dock-item { transition: transform var(--v-dur-fast) var(--v-ease-out), color var(--v-dur) var(--v-ease-out); -webkit-tap-highlight-color: transparent; }
+:root[data-ui-skin="vivid"] .dock-item:active { transform: scale(.97); transition-duration: var(--v-dur-press), var(--v-dur); }
+:root[data-ui-skin="vivid"] main { padding-bottom: 128px; }
+
+/* progress and deal rails: the current step is the brand hue, flat */
+:root[data-ui-skin="vivid"] .rail-now { background: var(--v-brand) !important; box-shadow: none !important; }
+:root[data-ui-skin="vivid"][data-mode="light"] .rail-now { background: color-mix(in oklab, var(--v-brand) 55%, var(--v-brand-lo)) !important; }
+
+/* empty-state icon wells: a neutral squircle */
+:root[data-ui-skin="vivid"] .ui-empty-ico { width: 56px; height: 56px; border-radius: 32%; background: var(--v-raised); color: var(--v-muted); box-shadow: inset 0 0 0 1px var(--v-line); }
+
+:root[data-ui-skin="vivid"] .ui-field { border-radius: 16px !important; }
+
+html[data-ui-skin="vivid"] [data-sonner-toaster] { --normal-bg: var(--v-raised); --normal-text: var(--v-ink); --normal-border: var(--v-line); }
+
+/* ── Vivid motion on SCK ──
+   Numbers come from vivid.css § 9 (--v-ease-out, --v-dur-press 120ms, --v-dur-fast 180ms, --v-dur 240ms,
+   --v-dur-enter 360ms, --v-dur-sheet 420ms). The JS side (tab direction, rolling figures, the Payouts moment) is in
+   components/solo/vivid-motion.tsx. Frequent things stay at or under 240ms; nothing overshoots. */
+
+/* press: every tappable gives 3% (120ms in, ease-out back); rows inside a card tint instead of shrinking, so the
+   card's edges and dividers stay put */
+:root[data-ui-skin="vivid"] .ui-press { transition: transform var(--v-dur-fast) var(--v-ease-out), background-color var(--v-dur-fast), color var(--v-dur-fast), box-shadow var(--v-dur-fast); -webkit-tap-highlight-color: transparent; }
+:root[data-ui-skin="vivid"] .ui-press:not(:disabled):active { transform: scale(.97); transition-duration: var(--v-dur-press); }
+:root[data-ui-skin="vivid"] .v-row { transition: background-color var(--v-dur-fast) var(--v-ease-out); -webkit-tap-highlight-color: transparent; }
+:root[data-ui-skin="vivid"] .v-row:active { background-color: var(--v-raised); transition-duration: var(--v-dur-press); }
+/* small controls keep their look but get a 44px hit area */
+:root[data-ui-skin="vivid"] :is(.v-hit, .ui-btn.h-8) { position: relative; }
+:root[data-ui-skin="vivid"] :is(.v-hit, .ui-btn.h-8)::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+
+/* enter: SCK's sections arrive on vivid's curve (6px, blur 4px, 360ms, 40ms apart, capped). Only on a first load:
+   after a tab switch the stage (TabStage in shell.tsx) carries data-nav="tab" and the page moves as one piece instead,
+   which also stops these replaying when Next un-hides a kept page */
+:root[data-ui-skin="vivid"] .enter { animation: v-enter var(--v-dur-enter) var(--v-ease-out) both; animation-delay: calc(min(var(--i, 0), 6) * 40ms); }
+:root[data-ui-skin="vivid"] .bar-fill { animation-duration: 700ms; animation-delay: calc(200ms + var(--i, 0) * 40ms); }
+:root[data-ui-skin="vivid"] [data-nav="tab"] :is(.enter, .v-enter, .bar-fill) { animation: none; }
+
+/* the Payouts moment (VividHero): the aura brightens once into its resting strength */
+:root[data-ui-skin="vivid"] .v-hero.v-bloom { --aura-k: .95; }
+:root[data-ui-skin="vivid"] .v-hero.v-bloom::before { animation-duration: 800ms; }
+
+/* an opened chat slides in from the right (no fill, so nothing lingers on the element) */
+@keyframes sck-push { from { opacity: 0; transform: translate3d(16px, 0, 0); } }
+:root[data-ui-skin="vivid"] .thread-push { animation: sck-push var(--v-dur) var(--v-ease-out); }
+
+/* sheets (vaul): rise on the iOS curve in 420ms, leave in 260ms; the scrim fades with them */
+:root[data-ui-skin="vivid"] [data-vaul-drawer][data-state="open"],
+:root[data-ui-skin="vivid"] [data-vaul-overlay][data-state="open"] { animation-duration: var(--v-dur-sheet); animation-timing-function: var(--v-ease-sheet); }
+:root[data-ui-skin="vivid"] [data-vaul-drawer][data-state="closed"],
+:root[data-ui-skin="vivid"] [data-vaul-overlay][data-state="closed"] { animation-duration: 260ms; animation-timing-function: var(--v-ease-sheet); }
+
+/* toasts: in on the house curve, out quicker; a calm rounded card, no hard border */
+html[data-ui-skin="vivid"] [data-sonner-toast]:not([data-swiping="true"]) {
+  transition: transform var(--v-dur-enter) var(--v-ease-out), opacity var(--v-dur-enter) var(--v-ease-out), height var(--v-dur) var(--v-ease-out), box-shadow .2s;
+}
+html[data-ui-skin="vivid"] [data-sonner-toast][data-removed="true"]:not([data-swiping="true"]) { transition-duration: 240ms; }
+html[data-ui-skin="vivid"] [data-sonner-toast][data-styled="true"] { border-radius: 16px; padding: 14px 16px; gap: 10px; box-shadow: inset 0 0 0 1px var(--v-line), 0 12px 32px -12px rgb(0 0 0 / .5); border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-skin="vivid"] :is(.ui-cta, .ui-btn--primary, .ui-btn, .dock-item, .ui-press) { transition: none !important; }
+  :root[data-ui-skin="vivid"] :is(.ui-cta, .ui-btn--primary, .ui-btn, .dock-item, .ui-press):active { transform: none !important; }
+  :root[data-ui-skin="vivid"] .enter { animation-name: v-fade; animation-delay: 0ms; }
+  :root[data-ui-skin="vivid"] .thread-push { animation-name: v-fade; }
+}
+
+/* ── Vivid layout on SCK's phone screens: one rhythm on a 4px grid ──
+   gutter 20 · card padding 16 (hero 20) · section gap 28–32 · heading → content 12 · sibling cards 12 ·
+   list rows 14 vertical · tap targets ≥ 44 */
+@media (max-width: 639px) {
+  :root[data-ui-skin="vivid"] .app > header.ed-top > div { padding-inline: 20px; }
+  :root[data-ui-skin="vivid"] main.max-w-6xl { padding-inline: 20px; }
+}
+/* Inbox: title on the same line as every other page title, list rows on the gutter */
+@media (max-width: 1023px) {
+  :root[data-ui-skin="vivid"] .chat-head { padding: 24px 20px 12px; }
+  :root[data-ui-skin="vivid"] .chat-head h1 { font-size: 28px; line-height: 1.25; }
+  :root[data-ui-skin="vivid"] .chat-seg { padding-inline: 20px; padding-bottom: 4px; }
+  :root[data-ui-skin="vivid"] .thread-list { padding: 4px 8px; }
+  :root[data-ui-skin="vivid"] .thread-list button { padding: 14px 12px; }
+}
+/* Home (the ranked kit): 12 between sibling cards, 28 before each headed section, 12 from heading to content */
+:root[data-ui-skin="vivid"] .kit-ranked { gap: 28px; }
+:root[data-ui-skin="vivid"] .kit-ranked__grid { gap: 12px; }
+:root[data-ui-skin="vivid"] :is(.kit-addons, .kit-soon) { gap: 12px; }
+@media (max-width: 1023px) { :root[data-ui-skin="vivid"] .kit-addons { margin-top: 16px; } }
+/* same heading as Add-ons; kept muted, since none of it works yet */
+:root[data-ui-skin="vivid"] .kit-soon > h3 { padding-inline: 0; font-size: 14px; letter-spacing: -0.005em; }
+/* the page card's art sits on the card's own 20px padding, and its live dot holds still (status, not decoration) */
+:root[data-ui-skin="vivid"] .kit-page-art { top: 20px; right: 20px; }
+:root[data-ui-skin="vivid"] .kit-page-card .animate-ping { display: none; }
+/* two-up widgets: icon over the name, so a long name ("DM automation") gets the tile's whole width */
+:root[data-ui-skin="vivid"] .kit-widget--slim { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; min-height: 0; }
+:root[data-ui-skin="vivid"] .kit-widget--slim > span:last-child { width: 100%; }
+/* Payouts: a row's second line may wrap once rather than cut off the fee */
+:root[data-ui-skin="vivid"] .pay-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Profile: heading → card 12 */
+:root[data-ui-skin="vivid"] .profile-group { gap: 12px; }
+/* segmented controls: in dark the selected thumb is lifted above its track (it was darker than the track, so the
+   choice read backwards); the Inbox switch gets a 44px track */
+:root[data-ui-skin="vivid"][data-mode="dark"] .ui-seg { background: var(--v-surface); box-shadow: inset 0 0 0 1px var(--v-line); }
+:root[data-ui-skin="vivid"][data-mode="dark"] .ui-seg-thumb { background: color-mix(in oklab, var(--v-ink) 11%, var(--v-surface)); box-shadow: inset 0 0 0 1px var(--v-line-hi); }
+:root[data-ui-skin="vivid"] .chat-seg .ui-seg button { height: 36px; font-size: 13px; font-weight: 600; }
+
+/* No visible scrollbars anywhere: these are phone screens, scrolling stays (touch, wheel, trackpad). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Phones: iOS Safari zooms the page into any text field under 16px on focus, and the layout looks broken until
+   you pinch back out. On touch screens, fields are at least 16px. Large display fields (amounts, titles) keep theirs. */
+@media (pointer: coarse) {
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [class*="text-[2"], [class*="text-[3"], [class*="text-[4"], [class*="text-[5"]) {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* phones: lab controls live in the shake / three-finger sheet (components/app-switcher.tsx), so the floating role dial steps out */
+@media (max-width: 767px) and (pointer: coarse) {
+  .role-dial { display: none !important; }
+}
+
+/* Phones: an open chat takes the whole screen (inbox-screen.tsx sets html[data-thread]).
+   The floating tab bar and the corner role button would sit on the composer, so they step aside, like Messages. */
+@media (max-width: 1023px) {
+  html[data-thread] .kb-hide { display: none !important; }
+  html[data-thread] .chat-frame { height: calc(100dvh - var(--bar-h)) !important; }
+}
+
+/* Vivid Home: end-of-feed sign-off (kit-tools.tsx SckSignoff). The big chrome SCK logo, last thing above the tabs. */
+.sck-signoff { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 48px; padding: 56px 0 40px; isolation: isolate; }
+.sck-signoff-logo { display: block; width: 188px; height: auto; aspect-ratio: 1846 / 608; overflow: visible; }
+.sck-signoff-by { margin: -2px 0 0; display: inline-flex; align-items: baseline; gap: 5px; line-height: 1; font-size: 13px; font-weight: 500; letter-spacing: -0.01em; color: var(--ui-muted); }
+.sck-signoff-by img { display: block; height: 15px; width: auto; user-select: none; } /* bottom edge = the wordmark's baseline */
+.sck-signoff-tag { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ui-muted); letter-spacing: -0.005em; }

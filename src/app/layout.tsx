@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { AppToaster } from "@/components/app-toaster";
+import { AppSwitcher } from "@/components/app-switcher";
 import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
 
@@ -20,6 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         {children}
         <AppToaster />
+        {/* reads the URL (usePathname), so it streams in after prerender instead of blocking routes like /[slug]/shop */}
+        <Suspense fallback={null}>
+          <AppSwitcher />
+        </Suspense>
       </body>
     </html>
   );

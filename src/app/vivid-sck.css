@@ -1,0 +1,135 @@
+/* SCK on Solo Vivid (DESIGN.md). Everything here is scoped to html[data-theme="vivid"] (the Vivid look);
+   Classic (Debit) never sees it. The bio page / editor are not themed by this file. */
+
+/* money in the display serif (Gloock), as in Solo */
+[data-theme="vivid"]:not([data-display="sans"]) .v-display { font-family: var(--f-gloock), var(--f-gilroy), Georgia, serif !important; }
+
+/* ── wide tab bar (shell.tsx VividTabBar) ── */
+.vtb { --ease: cubic-bezier(.3, .8, .2, 1); position: relative; height: 66px; pointer-events: none;
+  transform-origin: 50% 100%; transition: transform 340ms var(--ease); }
+.vtb-skin { position: absolute; inset: 0; border-radius: 999px; pointer-events: auto; }
+[data-theme="vivid"]:not([data-mode="light"]) .vtb-skin { background: rgb(44 44 48 / .82);
+  box-shadow: 0 14px 36px -12px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .13); }
+[data-theme="vivid"][data-mode="light"] .vtb-skin { background: rgb(255 255 255 / .9);
+  box-shadow: 0 14px 36px -14px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(0 0 0 / .06); }
+.vtb-on { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--n)); border-radius: 999px;
+  transform: translateX(calc(var(--i) * 100%)); transition: transform 300ms var(--ease); will-change: transform;
+  background: rgb(255 255 255 / .16); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12); }
+[data-mode="light"] .vtb-on { background: rgb(0 0 0 / .07); box-shadow: none; }
+.vtb-row { position: relative; display: flex; height: 100%; padding: 5px; }
+.vtb-tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: auto; -webkit-tap-highlight-color: transparent; color: rgb(255 255 255 / .62); transition: color 160ms ease-out; }
+[data-mode="light"] .vtb-tab { color: var(--v-muted, #66666b); }
+.vtb-tab.is-on { color: #fff; }
+[data-mode="light"] .vtb-tab.is-on { color: var(--v-ink, #0c0c0d); }
+.vtb-icon { position: relative; transform: translateY(-7px); transition: transform 340ms var(--ease); }
+.vtb-tab:active .vtb-icon { transform: translateY(-7px) scale(.88); transition-duration: 120ms; }
+.vtb-label { position: absolute; left: 50%; top: calc(50% + 9px); transform: translateX(-50%); white-space: nowrap;
+  font-size: 11px; line-height: 1; font-weight: 600; transition: opacity 180ms ease-out 100ms, transform 340ms var(--ease); }
+.vtb-badge { position: absolute; top: -5px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  display: grid; place-items: center; background: #ff3b30; color: #fff; font-size: 9.5px; font-weight: 700; }
+/* compact: labels fade, icons centre, the bar settles smaller */
+.vtb[data-compact] { transform: scale(.86); }
+.vtb[data-compact] .vtb-icon { transform: none; }
+.vtb[data-compact] .vtb-label { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.85); transition: opacity 110ms ease-out, transform 340ms var(--ease); }
+@media (prefers-reduced-motion: reduce) { .vtb, .vtb-on, .vtb-icon, .vtb-label { transition: none; } }
+
+/* ── folder tab hues (each tab its own; lime stays the CTA's) ── */
+.ft-scope[data-hue="pink"] { --ft-hue: #ff2e88; }
+.ft-scope[data-hue="gold"] { --ft-hue: #ffae1f; }
+[data-mode="light"] .ft-scope[data-hue="pink"] { --ft-hue: #d0106a; }
+[data-mode="light"] .ft-scope[data-hue="gold"] { --ft-hue: #c27a00; }
+/* isolate: the panel tint (::after, z-index -1) stays inside the tabs block on every page (Store too), not behind the page */
+.sck-ft { margin: 0 -16px; isolation: isolate; }
+.sck-ft-panel { padding: 16px 16px 8px; }
+.sck-ft .ft-tab { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+
+/* ── stage + sheet (vivid-stage.tsx). The header rides on the stage: it stops being sticky and the stage tucks
+   up under it, so the page opens as one dark field, as Solo's Home does. ── */
+html[data-theme="vivid"] body:has(.sck-stage) .ed-top { position: relative !important; background: transparent !important; --tw-backdrop-blur: blur(0) !important; backdrop-filter: blur(0) !important; }
+/* the header sits on the dark stage in both modes, so in light it takes the dark-mode ink (lime logo, white text, dark glass) */
+html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top { --ui-ink: #f5f5f3; --ui-muted: #a1a1a6; --ui-brand: #96ff43; --ui-panel: #151516; --ui-line: #2a2a2c; color: #f5f5f3; }
+html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top .v-glass { background: rgb(255 255 255 / .1) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14) !important; color: #f5f5f3; }
+.sck-stage { position: relative; margin: -88px -16px 0; padding: 88px 16px 0; isolation: isolate; overflow: hidden; border-radius: 0; }
+@media (min-width: 640px) { .sck-stage { margin: -88px -24px 0; padding-left: 24px; padding-right: 24px; } }
+.sck-stage-body { position: relative; z-index: 1; color: #fff; }
+.sck-guilloche { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sck-stage-asset { position: absolute; right: 14px; top: 70px; width: 94px; height: 94px; z-index: 0; pointer-events: none; }
+.sck-stage-asset img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; }
+.sck-sheet { position: relative; margin: 0 -16px; z-index: 1; }
+@media (min-width: 640px) { .sck-sheet { margin: 0 -24px; } }
+.sck-sheet ~ * { position: relative; z-index: 1; }
+/* stage copy */
+.sck-stage-label { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / .72); display: flex; align-items: center; gap: 8px; }
+.sck-stage-big { margin-top: 6px; font-size: 52px; line-height: .95; letter-spacing: .01em; color: #fff; }
+.sck-stage-title { margin-top: 6px; font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; color: #fff; }
+.sck-stage-sub { margin-top: 8px; font-size: 13px; color: rgb(255 255 255 / .72); }
+.sck-stage-sub b { color: var(--v-lime); font-weight: 600; }
+.sck-stage-ctas { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.sck-cta { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  background: #fff; color: #0a0a0b; transition: transform 160ms ease-out; }
+.sck-cta.soft { background: rgb(255 255 255 / .1); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+[data-theme="vivid"] img.creator-mark { box-shadow: none !important; }
+.sck-cta.sck-cta-icon { width: 36px; padding: 0; justify-content: center; }
+.sck-cta:active { transform: scale(.96); }
+.sck-stage-row { margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px;
+  background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #fff; }
+.sck-stage-row small { display: block; font-size: 12px; color: rgb(255 255 255 / .62); }
+.sck-stage-row b { display: block; font-size: 15px; font-weight: 600; }
+.chat-frame .sck-ft { margin: 0; }
+.fchip-violet { --c: var(--v-violet, #8b5cf6); }
+/* anything after a stage+sheet block (not just its direct siblings) sits above the sheet's fill */
+main :has(> .sck-sheet) ~ * { position: relative; z-index: 1; }
+/* the wordmark sets its own --ui-brand (black in light); over the stage it stays lime */
+html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top .solo-wm { --ui-brand: #96ff43;
+  --coin-face-0: #C4FF85; --coin-face-1: #96FF43; --coin-face-2: #74D82A;
+  --coin-rim-0: #6FBE2A; --coin-rim-1: #C2FB7A; --coin-rim-2: #4F9A1C; --coin-rim-3: #37710F; --coin-rim-4: #5EA224; }
+html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top .solo-wm .coin-sheen { display: revert; }
+html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top :is(button, a):not(.v-glass *) { color: #f5f5f3; }
+/* Home stage: the count of what needs you (Gilroy: it's a count, not money) */
+.sck-stage-count { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; max-width: 60%;
+  font-size: 56px; line-height: .9; font-weight: 700; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.sck-stage-count span { font-size: 17px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; color: rgb(255 255 255 / .72); }
+.sck-stage-row b, .sck-stage-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* header notch: on Home the stage already shows the page, so the pill tucks away; it grows back on every
+   other screen (the frame stays mounted, so this animates on navigation) */
+.sck-notch { max-width: 360px; transition: max-width .42s cubic-bezier(.2,.8,.2,1), opacity .25s ease, margin .42s cubic-bezier(.2,.8,.2,1), padding .42s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+.sck-notch[data-home] { max-width: 0; opacity: 0; margin-inline: 0; padding-inline: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sck-notch { transition: none; } }
+
+/* Home stage: the live page */
+.sck-site { display: flex; align-items: center; gap: 14px; padding: 2px 0 10px; }
+.sck-site-copy { min-width: 0; flex: 1; }
+/* the live dot breathes: it dims and brightens, with no ring around it */
+.sck-live { width: 7px; height: 7px; border-radius: 50%; background: var(--v-lime, #b6f23a); animation: sck-live-dim 1.8s ease-in-out infinite; }
+@keyframes sck-live-dim { 0%, 100% { opacity: 1; } 50% { opacity: .28; } }
+@media (prefers-reduced-motion: reduce) { .sck-live { animation: none; } }
+.sck-site-name { margin-top: 10px; font-size: 26px; line-height: 1.05; font-weight: 700; letter-spacing: -.025em; color: #fff; overflow-wrap: anywhere; }
+/* Home stage: the creator-kit keychain (Gemini render, cut out) hangs on the right and sways from its ring */
+.sck-stage-asset:has(.sck-keychain) { top: 70px; right: 12px; width: 140px; height: 180px; }
+.sck-stage-asset .sck-keychain { object-position: center top; transform-origin: 54% 6%; filter: drop-shadow(0 14px 22px rgb(0 0 0 / .45));
+  animation: sck-keychain-sway 5.5s ease-in-out infinite; }
+@keyframes sck-keychain-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .sck-stage-asset .sck-keychain { animation: none; } }
+.sck-stage:has(.sck-keychain) .sck-site-copy { padding-right: 132px; }
+/* …on the Gemini sky (sck-banner-halftone / -dreamy are unused alternates in /hero), scaled to 150% and slid left so
+   only clear blue sits behind the copy (the left-edge cloud falls out of frame; the rest gather on the right behind
+   the keychain). A navy shade deepens the left side so the copy stays white with full contrast. */
+.sck-stage:has(.sck-keychain) .stage-bg-glow {
+  background:
+    linear-gradient(90deg, rgb(4 22 46 / .62) 0%, rgb(4 22 46 / .42) 38%, rgb(4 22 46 / 0) 68%),
+    url(/hero/sck-banner-sky.webp) 64% 20% / 150% auto no-repeat #2f7fae; }
+.sck-stage:has(.sck-keychain) :is(.sck-site-name span, .sck-stage-label) { color: rgb(255 255 255 / .8); }
+/* the profile photo in the top bar: a white ring with a soft shadow, so it reads on any backdrop */
+html[data-theme="vivid"] .hdr-avatar img.creator-mark { box-shadow: 0 0 0 2px #fff, 0 4px 14px rgb(0 0 0 / .35) !important; }
+@media (min-width: 640px) { .sck-stage-asset:has(.sck-keychain) { right: 28px; width: 150px; height: 193px; } .sck-stage:has(.sck-keychain) .sck-site-copy { padding-right: 190px; } }
+.sck-site-name span { display: block; margin-top: 4px; font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: rgb(255 255 255 / .5); }
+
+/* Inbox: the folder panel's tint runs down behind the list and fades out, instead of stopping at the panel's
+   short edge. Same tint as the tab foot (hue over the page), so the join stays seamless. */
+.sck-ft .sck-ft-panel { position: relative; background: none; }
+.sck-ft .sck-ft-panel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 280px; z-index: -1; pointer-events: none;
+  border-radius: 10px 10px 0 0; background: linear-gradient(color-mix(in srgb, var(--ft-hue) 10%, transparent), color-mix(in srgb, var(--ft-hue) 4%, transparent) 45%, transparent); }
+[data-mode="light"] .sck-ft .sck-ft-panel::after { background: linear-gradient(color-mix(in srgb, var(--ft-hue) 6.5%, transparent), color-mix(in srgb, var(--ft-hue) 2.5%, transparent) 45%, transparent); }
+.sck-ft .ft-tab:focus:not(:focus-visible) { outline: none; box-shadow: none; }

@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import { toneById, toneTokens, UI_FONTS } from "../editor/prefs";
 import { loadUiPrefs } from "../editor/use-ui-prefs";
-import { skinTokens } from "./skins";
+import { paletteById, skinTokens } from "./skins";
 
-const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner", "data-ui-art", "data-ui-objects", "data-ui-dbtn"] as const;
+const ATTRS = ["data-ui-skin", "data-ui-dark", "data-ui-button", "data-ui-density", "data-ui-motion", "data-ui-canvas", "data-ui-corner", "data-ui-art", "data-ui-objects", "data-ui-dbtn", "data-theme", "data-mode", "data-brand"] as const;
 
 /**
  * Applies the editor's chrome preferences (tone, corners, font, button style, density,
@@ -75,6 +75,16 @@ export function ChromePrefs() {
       root.style.colorScheme = dark ? "dark" : "light";
       root.classList.add("ed");
       root.setAttribute("data-ui-skin", p.skin);
+      // Vivid runs on vivid.css, which switches on with data-theme="vivid" + data-mode (+ data-brand for the hue)
+      if (p.skin === "vivid") {
+        root.setAttribute("data-theme", "vivid");
+        root.setAttribute("data-mode", dark ? "dark" : "light");
+        root.setAttribute("data-brand", paletteById(p.skin, p.palette).id);
+      } else {
+        root.removeAttribute("data-theme");
+        root.removeAttribute("data-mode");
+        root.removeAttribute("data-brand");
+      }
       root.setAttribute("data-ui-dark", String(dark));
       root.setAttribute("data-ui-button", p.button);
       root.setAttribute("data-ui-dbtn", p.debitButton);

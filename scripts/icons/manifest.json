@@ -56,6 +56,18 @@
     "butter": {
       "label": "Butter: warm matte clay, butter yellow and leaf green (Butter theme)",
       "bg": "#808080"
+    },
+    "orb": {
+      "label": "Glass orb: lit coloured glass lens with a frosted white glyph (on black, cut-orbs.mjs)",
+      "bg": "#000000"
+    },
+    "aura": {
+      "label": "Aura squircle: frosted glass tile over an emissive colour field (on black, cut-orbs.mjs --shape squircle)",
+      "bg": "#000000"
+    },
+    "studio": {
+      "label": "Studio: real materials (leather, kraft, ceramic, glass, steel) with one accent per object",
+      "bg": "#FFFFFF"
     }
   },
   "sheets": {
@@ -130,6 +142,70 @@
       "x-book",
       "cash",
       "x-globe"
+    ],
+    "c": [
+      "social-links",
+      "insights",
+      "audience",
+      "collabs",
+      "testimonials",
+      "moments",
+      "featured-work",
+      "custom-links",
+      "timeline",
+      "work-with-me",
+      "award",
+      "viral",
+      "press",
+      "milestone",
+      "theme",
+      "share-qr"
+    ],
+    "solo": [
+      "challenge",
+      "paid-collab",
+      "barter-deal",
+      "open-collab",
+      "submission",
+      "wallet",
+      "withdraw",
+      "boost",
+      "refer",
+      "views",
+      "rank",
+      "in-review",
+      "post-live",
+      "cash-coin",
+      "invoice-upload",
+      "verify-ig"
+    ],
+    "local": [
+      "cafe",
+      "salon",
+      "gamezone",
+      "spark",
+      "qr",
+      "gift",
+      "coin",
+      "wallet",
+      "story",
+      "reel",
+      "verified",
+      "trophy",
+      "megaphone",
+      "hourglass",
+      "success",
+      "fire"
+    ],
+    "local2": [
+      "restaurant",
+      "gym",
+      "bakery",
+      "scan",
+      "pass",
+      "pin",
+      "bell",
+      "payout"
     ]
   }
 }

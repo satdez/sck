@@ -30,15 +30,15 @@ function Row({ label, value, href, external, className = "" }: { label: string; 
   const cls = `flex min-h-[52px] items-center gap-4 px-4 py-3 ${className}`;
   if (!href) return <div className={cls}>{body}</div>;
   return (
-    <Link href={href} target={external ? "_blank" : undefined} className={`${cls} transition-colors hover:bg-ui-sunken focus-visible:bg-ui-sunken focus-visible:outline-none`}>
+    <Link href={href} target={external ? "_blank" : undefined} className={`v-row ${cls} transition-colors hover:bg-ui-sunken focus-visible:bg-ui-sunken focus-visible:outline-none`}>
       {body}
     </Link>
   );
 }
 
-function Group({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
+function Group({ title, children, className = "", i = 0 }: { title: string; children: ReactNode; className?: string; /** first-load stagger slot (Vivid) */ i?: number }) {
   return (
-    <section className={`flex flex-col gap-2.5 ${className}`}>
+    <section className={`profile-group v-enter flex flex-col gap-2.5 ${className}`} style={{ ["--i" as string]: i }}>
       <SectionTitle>{title}</SectionTitle>
       <Card className="divide-y divide-ui-line overflow-hidden">{children}</Card>
     </section>
@@ -73,7 +73,7 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
     <AppShell role={role}>
       <div className="mx-auto flex w-full max-w-xl flex-col gap-7">
         {/* who you are */}
-        <div className="flex flex-col items-center gap-3 pt-2 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
+        <div className="v-enter flex flex-col items-center gap-3 pt-2 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
           {isBrand ? <BrandMark brand={brand} size={72} /> : <CreatorMark name={creator.name} src={creator.avatar} size={72} />}
           <div className="min-w-0">
             <h1 className="ui-title ui-name flex items-center justify-center gap-1.5 font-heading text-[clamp(1.5rem,5vw,1.875rem)] leading-tight font-semibold tracking-tight sm:justify-start">
@@ -107,7 +107,7 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
             <Row label="Verification" value={brand.verification === "verified" ? "Verified" : brand.verification === "pending" ? "In review" : "Get verified"} href="/brand/verify" />
           </Group>
         ) : (
-          <Group title="Account">
+          <Group title="Account" i={1}>
             <Row label="Your page" value={`${creator.slug}.sck.bio`} href={`/${creator.slug}`} external />
             <Row label="Payouts to" value={<span className="font-mono">{creator.payoutTo}</span>} href="/kit/payouts" className={payoutsHere ? "max-md:hidden" : ""} />
             <Row label="Identity" value={creator.idVerified ? "Verified" : "Not verified"} />
@@ -150,7 +150,7 @@ export function ProfileScreen({ role }: { role: "creator" | "brand" }) {
           </section>
         )}
 
-        <Group title="App">
+        <Group title="App" i={2}>
           <Row label="Theme and display" value="Preferences" href="/preferences" />
         </Group>
 

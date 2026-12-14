@@ -6,6 +6,7 @@ import { agreedBrief, dealMoney, fanNet, fmtDay, inr, settled } from "@/lib/solo
 import { STAGE_LABEL } from "@/lib/solo/stages";
 import { useSolo } from "@/lib/solo/store";
 import type { Stage } from "@/lib/solo/types";
+import { Obj3D } from "./debit-ui";
 import { PageHero } from "./page-hero";
 import { SkinHero } from "./money-heroes";
 import { useSkin } from "./skins";
@@ -27,7 +28,7 @@ export function PayoutsScreen() {
   return (
     <AppShell role="creator">
       <div className="flex flex-col gap-8">
-        <PageHero title="Payouts" />
+        {skin.id !== "vivid" && <PageHero title="Payouts" />}
 
         {/* each app theme brings its own money view; Studio keeps the three plain cards */}
         {skin.home !== "today" ? (
@@ -70,11 +71,12 @@ export function PayoutsScreen() {
           <section className="flex flex-col gap-3">
             <SectionTitle>Coming up</SectionTitle>
             <Card className="divide-y divide-ui-line overflow-hidden">
-              {held.map((t) => {
+              {held.map((t, i) => {
                 const b = s.brands.find((x) => x.id === t.brandId)!;
                 const m = dealMoney(agreedBrief(t)!.budget, s.creator.plan);
                 return (
-                  <div key={t.id} className="flex items-center gap-3 px-4 py-3.5">
+                  // .v-enter: Vivid staggers a real list in on first load only (40ms apart); a no-op elsewhere
+                  <div key={t.id} className="v-enter flex items-center gap-3 px-4 py-3.5" style={{ ["--i" as string]: i + 2 }}>
                     <BrandMark brand={b} size={36} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold">{b.name}</p>
@@ -91,10 +93,13 @@ export function PayoutsScreen() {
         <section className="flex flex-col gap-3">
           <SectionTitle>Fan sales</SectionTitle>
           <Card className="flex items-center gap-3 px-4 py-3.5">
-            <span className="grid size-9 place-items-center rounded-lg bg-ui-sunken">🛍️</span>
+            <span className="shrink-0">
+              <span className="ui-ico-flat grid size-9 place-items-center rounded-lg bg-ui-sunken">🛍️</span>
+              <span className="ui-ico-3d hidden size-9 place-items-center"><Obj3D name="shopping-bags" size={36} /></span>
+            </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-semibold">{fanOrders.length} orders from your shop</p>
-              <p className="truncate text-[12.5px] text-ui-muted">
+              <p className="pay-sub truncate text-[12.5px] text-ui-muted">
                 Settled daily to {s.creator.payoutTo} · {inr(fanFees)} Solo fees
               </p>
             </div>
@@ -106,20 +111,20 @@ export function PayoutsScreen() {
           <SectionTitle>Brand deal history</SectionTitle>
           {paid.length === 0 ? (
             <Card>
-              <Empty icon={<Wallet className="size-5" />} title="No payouts yet" body="Your first Solo payout shows up here with its invoice." />
+              <Empty icon={<Wallet className="size-5" />} obj={"money-bag"} title="No payouts yet" body="Your first Solo payout shows up here with its invoice." />
             </Card>
           ) : (
             <Card className="divide-y divide-ui-line overflow-hidden">
-              {paid.map((t) => {
+              {paid.map((t, i) => {
                 const b = s.brands.find((x) => x.id === t.brandId)!;
                 const brief = agreedBrief(t)!;
                 const m = dealMoney(brief.budget, s.creator.plan);
                 return (
-                  <div key={t.id} className="flex items-center gap-3 px-4 py-3.5">
+                  <div key={t.id} className="v-enter flex items-center gap-3 px-4 py-3.5" style={{ ["--i" as string]: i + 4 }}>
                     <BrandMark brand={b} size={36} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold">{brief.title}</p>
-                      <p className="truncate text-[12.5px] text-ui-muted">
+                      <p className="pay-sub truncate text-[12.5px] text-ui-muted">
                         {b.name} · {t.paidAt ? fmtDay(t.paidAt) : ""} · {inr(m.budget)} − {inr(m.creatorFee)} fee
                       </p>
                     </div>

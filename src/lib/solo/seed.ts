@@ -54,7 +54,7 @@ export const SEED: SoloState = {
     ],
   },
   brands: [
-    { id: "boat", name: "boAt", initials: "bA", tint: "#e4002b", logo: "/demo/brands/boat.png", category: "Audio · D2C", site: "boat-lifestyle.com", handle: "@boat.nirvana", contact: "Neha · collabs team", verification: "verified", paidOnTime: 4, gst: "29ABCDE1234F1Z5" },
+    { id: "boat", name: "boAt", initials: "bA", tint: "#e4002b", logo: "/demo/brands/boat.svg", category: "Audio · D2C", site: "boat-lifestyle.com", handle: "@boat.nirvana", contact: "Neha · collabs team", verification: "verified", paidOnTime: 4, gst: "29ABCDE1234F1Z5" },
     { id: "spigen", name: "Spigen", initials: "Sp", tint: "#111111", logo: "/demo/brands/spigen.png", category: "Phone accessories", site: "spigen.com", handle: "@spigen", contact: "Partnerships team", verification: "verified", paidOnTime: 2 },
     { id: "hue", name: "Philips Hue", initials: "Hu", tint: "#0b5ed7", logo: "/demo/brands/hue.png", category: "Smart home", site: "philips-hue.com", handle: "@philipshue", contact: "Partnerships team", verification: "verified", paidOnTime: 7 },
     { id: "wildcraft", name: "Wildcraft", initials: "Wc", tint: "#ef7d00", logo: "/demo/brands/wildcraft.png", category: "Travel gear", site: "wildcraft.com", handle: "@wildcraftindia", contact: "Marketing team", verification: "verified", paidOnTime: 3 },

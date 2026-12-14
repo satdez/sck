@@ -11,6 +11,11 @@ import type { ContourHue } from "./art/contour";
 import { Obj3D, type Obj } from "./debit-ui";
 import { useHomeLayout, useSkin } from "./skins";
 import { Card } from "./ui";
+import { VSheet, VStage } from "./vivid-stage";
+import { sharePage } from "./shell";
+import { Share2 } from "lucide-react";
+import { motion } from "motion/react";
+import { SckLogoMorph } from "../sck-logo-morph";
 
 type Tool = { name: string; body: string; icon: React.ReactNode; obj: Obj; href: string; meta?: string; alert?: boolean; hue: ContourHue };
 
@@ -28,6 +33,127 @@ export function KitTools() {
   if (layout === "grid") return <KitGrid {...kit} />;
   if (layout === "icons") return <KitIcons {...kit} />;
   return <KitList {...kit} />;
+}
+
+/**
+ * Vivid (DESIGN.md 3.1): Home opens on a dark stage holding the one thing every creator here has, the sck.bio page
+ * (live dot, address, Edit + Share), with the 3D phone on the right. The sheet edge rises into "Your tools", and the
+ * tools sit on the sheet as quiet neutral cards: line icons, no tints (colour is for moments, not chrome).
+ */
+export type NeedItem = { key: string; mark: React.ReactNode; title: string; sub: string; href?: string; onOpen?: () => void };
+
+/**
+ * Vivid Home (DESIGN.md 3.1). The address pill in the header already carries the page (live dot, address, Share,
+ * Edit) on every screen, so the stage doesn't repeat it. It holds the one thing Home is for: what needs you now.
+ * A count, then the first two items as glass rows you can act on; any more wait in a list after the tools.
+ */
+export function VividKit({ needs }: { needs: NeedItem[] }) {
+  const { dm, store, addOns } = useKit();
+  const slug = useSolo((st) => st.creator.slug);
+  const rest = needs;
+  return (
+    <>
+      {/* the product is the page: the stage leads with the live sck.bio address and its two actions */}
+      <VStage asset={<img src="/hero/sck-keychain.webp" alt="" className="sck-keychain" draggable={false} />}>
+        <div className="sck-site">
+          <div className="sck-site-copy">
+            <span className="sck-stage-label">
+              <span className="sck-live" aria-hidden />
+              Live now
+            </span>
+            <h1 className="sck-site-name">
+              {slug}
+              <span>.sck.bio</span>
+            </h1>
+            <div className="sck-stage-ctas">
+              <Link href="/editor" className="sck-cta">
+                <PenLine className="size-4" />
+                Edit page
+              </Link>
+              <button type="button" onClick={() => sharePage(slug)} className="sck-cta soft sck-cta-icon" aria-label="Share your page">
+                <Share2 className="size-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </VStage>
+      <VSheet title="Your tools" />
+      <div className="flex flex-col gap-4 pt-1">
+        <div className="grid grid-cols-2 gap-3">
+          {[dm, store].map((t) => (
+            <Widget key={t.name} t={t} slim />
+          ))}
+        </div>
+        <section aria-label="Add-ons" className="flex flex-col gap-2">
+          <h3 className="ui-eyebrow">Add-ons</h3>
+          <Card className="grid grid-cols-3 overflow-hidden">
+            {addOns.map((t, i) => (
+              <Link
+                key={t.name}
+                href={t.href}
+                className={`v-row relative flex min-w-0 flex-col items-center gap-1.5 px-2 pt-4 pb-3.5 text-center ${i > 0 ? "before:absolute before:inset-y-4 before:left-0 before:w-px before:bg-ui-line" : ""}`}
+              >
+                <ToolIcon t={t} size={36} />
+                <span className="w-full truncate text-[13px] font-semibold">{t.name}</span>
+                <span className={`-mt-1 w-full truncate text-[12px] tabular-nums ${t.alert ? "ui-alert-text font-semibold" : "text-ui-muted"}`}>{t.meta}</span>
+              </Link>
+            ))}
+          </Card>
+        </section>
+        {rest.length > 0 && (
+          <section aria-label="Needs you" className="flex flex-col gap-2">
+            <h3 className="ui-eyebrow">Needs you</h3>
+            <Card className="divide-y divide-ui-line overflow-hidden">
+              {rest.map((n) => {
+                const inner = (
+                  <>
+                    <span className="shrink-0">{n.mark}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-semibold">{n.title}</span>
+                      <span className="block truncate text-[13px] text-ui-muted">{n.sub}</span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-ui-muted" />
+                  </>
+                );
+                const cls = "v-row flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-ui-sunken/60";
+                return n.href ? (
+                  <Link key={n.key} href={n.href} className={cls}>{inner}</Link>
+                ) : (
+                  <button key={n.key} type="button" onClick={n.onOpen} className={cls}>{inner}</button>
+                );
+              })}
+            </Card>
+          </section>
+        )}
+        <Soon />
+      </div>
+      <SckSignoff />
+    </>
+  );
+}
+
+/**
+ * End-of-feed sign-off (same idea as Hyperlocal's poster footer): the live SCK chrome logo, big and centred, with "by solo"
+ * and one line under it. It rises in once when scrolled into view; the letters keep their roll-and-return loop.
+ */
+function SckSignoff() {
+  return (
+    <motion.footer
+      className="sck-signoff"
+      aria-label="Solo Creator Kit"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ type: "spring", stiffness: 90, damping: 18 }}
+    >
+      <SckLogoMorph className="sck-signoff-logo" />
+      <p className="sck-signoff-by" aria-label="by Solo">
+        <span>by</span>
+        <img src="/logo/21-solo-white.svg" alt="" draggable={false} />
+      </p>
+      <p className="sck-signoff-tag">Made for creators who get booked</p>
+    </motion.footer>
+  );
 }
 
 /** what each tool is, and how it's doing */
@@ -53,6 +179,22 @@ function useKit() {
 type Kit = ReturnType<typeof useKit>;
 
 /** the chosen object, or the line icon when the set has none (CSS swaps the two) */
+/** Vivid: each card is washed, faintly, in its own object's colour (packages/vivid/tint.css). Same hues as the orbs. */
+const TINT: Partial<Record<Obj, string>> = {
+  "globe-with-meridians": "lime",
+  robot: "pink",
+  package: "violet",
+  "telephone-receiver": "lime",
+  "high-voltage": "orange",
+  "hot-beverage": "sun",
+};
+function Tint({ t, at = "bl" }: { t: Tool; at?: "bl" | "br" | "b" }) {
+  // Solo Vivid (DESIGN.md 1): work surfaces stay neutral, colour only for moments. The per-tool washes are retired.
+  void t;
+  void at;
+  return null;
+}
+
 function ToolIcon({ t, size, well = "rounded-xl bg-ui-sunken" }: { t: Tool; size: number; well?: string }) {
   return (
     <>
@@ -115,11 +257,13 @@ function SpringKit({ slug, page, dm, store, addOns }: Kit) {
     setTimeout(() => setCopied(false), 1600);
   };
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    // kit-* hooks: Vivid re-spaces this layout in globals.css (12px between sibling cards, 28px before a new section)
+    <div className="kit-ranked flex flex-col gap-4">
+      <div className="kit-ranked__grid grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* the page: the one thing every creator here has */}
-        <Card className="relative flex min-h-[208px] flex-col overflow-hidden p-5 lg:row-span-2">
-          <span aria-hidden className="pointer-events-none absolute top-4 right-4">
+        <Card className="kit-page-card relative flex min-h-[208px] flex-col overflow-hidden p-5 lg:row-span-2">
+          <Tint t={page} />
+          <span aria-hidden className="kit-page-art pointer-events-none absolute top-4 right-4">
             <ToolIcon t={page} size={104} well="rounded-[28px] bg-ui-sunken [&_svg]:size-10" />
           </span>
           {vault ? (
@@ -149,29 +293,35 @@ function SpringKit({ slug, page, dm, store, addOns }: Kit) {
               onClick={copy}
               className="ui-btn ui-btn--ghost ui-press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ui-sunken px-5 text-[15px] font-semibold sm:flex-none"
             >
-              {copied ? <Check className="size-4" strokeWidth={2.4} /> : <ArrowUpRight className="size-4" strokeWidth={2.2} />}
-              {copied ? "Copied" : "Share"}
+              {/* keyed so the new icon and label materialise (Vivid's .v-swap / .v-fade); other themes just swap */}
+              <span key={copied ? "c" : "s"} className="v-swap inline-flex">
+                {copied ? <Check className="size-4" strokeWidth={2.4} /> : <ArrowUpRight className="size-4" strokeWidth={2.2} />}
+              </span>
+              <span key={copied ? "cl" : "sl"} className="v-fade">
+                {copied ? "Copied" : "Share"}
+              </span>
             </button>
           </div>
         </Card>
 
         {/* the two everyday tools, as widgets */}
         <div className="grid grid-cols-2 gap-4">
-          {[dm, store].map((t) => (
-            <Widget key={t.name} t={t} slim />
+          {[dm, store].map((t, i) => (
+            <Widget key={t.name} t={t} slim tint={i ? "br" : "b"} />
           ))}
         </div>
 
         {/* add-ons: one strip, three equal cells */}
-        <section aria-label="Add-ons" className="flex flex-col gap-2">
+        <section aria-label="Add-ons" className="kit-addons flex flex-col gap-2">
           <h3 className="ui-eyebrow">Add-ons</h3>
           <Card className="grid grid-cols-3 overflow-hidden">
             {addOns.map((t, i) => (
               <Link
                 key={t.name}
                 href={t.href}
-                className={`relative flex min-w-0 flex-col items-center gap-1.5 px-2 pt-4 pb-3.5 text-center ${i > 0 ? "before:absolute before:inset-y-4 before:left-0 before:w-px before:bg-ui-line" : ""}`}
+                className={`v-row relative flex min-w-0 flex-col items-center gap-1.5 px-2 pt-4 pb-3.5 text-center ${i > 0 ? "before:absolute before:inset-y-4 before:left-0 before:w-px before:bg-ui-line" : ""}`}
               >
+                <Tint t={t} at={(["bl", "b", "br"] as const)[i % 3]} />
                 <ToolIcon t={t} size={36} />
                 <span className="w-full truncate text-[13px] font-semibold">{t.name}</span>
                 <span className={`-mt-1 w-full truncate text-[12px] tabular-nums ${t.alert ? "ui-alert-text font-semibold" : "text-ui-muted"}`}>{t.meta}</span>
@@ -196,10 +346,11 @@ function PixelHeart() {
 }
 
 /** a tool as a widget: object up top, name and live status at the foot. Slim: half the height, object beside the name, no chevron (the names need the width on phones) */
-function Widget({ t, slim }: { t: Tool; slim?: boolean }) {
+function Widget({ t, slim, tint = "bl" }: { t: Tool; slim?: boolean; tint?: "bl" | "br" | "b" }) {
   if (slim)
     return (
-      <Link href={t.href} className="ui-card ui-press group flex min-h-[74px] min-w-0 items-center gap-2.5 rounded-2xl border border-ui-line bg-ui-panel py-3 pr-3 pl-3">
+      <Link href={t.href} className="kit-widget--slim ui-card ui-press group relative flex min-h-[74px] min-w-0 items-center gap-2.5 overflow-hidden rounded-2xl border border-ui-line bg-ui-panel py-3 pr-3 pl-3">
+        <Tint t={t} at={tint} />
         <ToolIcon t={t} size={36} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[14px] leading-tight font-semibold">{t.name}</span>
@@ -261,7 +412,7 @@ const SOON: { name: string; icon: typeof Package; obj: Obj; pro?: boolean }[] = 
 
 function Soon() {
   return (
-    <section className="flex flex-col gap-2">
+    <section className="kit-soon flex flex-col gap-2">
       <h3 className="px-1 text-[12px] font-semibold text-ui-muted">Coming soon</h3>
       <div className="flex flex-wrap gap-2">
         {SOON.map(({ name, icon: I, obj, pro }) => (
