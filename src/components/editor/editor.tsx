@@ -179,7 +179,7 @@ export default function Editor() {
   // tidy the URL after taking the claimed name (in an effect: initializers can run twice)
   useEffect(() => {
     if (window.location.search.includes("slug="))
-      window.history.replaceState(null, "", "/editor");
+      window.history.replaceState(null, "", `${process.env.NEXT_PUBLIC_BASE_PATH}/editor`);
   }, []);
 
   // Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z (or Ctrl+Y). Inside a text field the browser's own undo handles the typing.
@@ -260,7 +260,7 @@ export default function Editor() {
         description: `${r.slug}.sck.bio is live`,
         action: {
           label: "View",
-          onClick: () => window.open(`/${r.slug}`, "_blank"),
+          onClick: () => window.open(`${process.env.NEXT_PUBLIC_BASE_PATH}/${r.slug}`, "_blank"),
         },
       });
     });

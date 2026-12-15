@@ -7,6 +7,11 @@ const lanHosts = Object.values(networkInterfaces()).flat()
   .filter((a) => a && a.family === "IPv4" && !a.internal).map((a) => a!.address);
 
 const nextConfig: NextConfig = {
+  // Live, SCK sits inside solo-dex.vercel.app at /sck (Solo's next.config forwards /sck/* here), so the Vercel
+  // build gets that prefix. Local dev stays at the root of its own port (:3001).
+  basePath: process.env.VERCEL ? "/sck" : undefined,
+  // the same prefix for the few raw URLs Next doesn't prefix itself (history.replaceState, window.open)
+  env: { NEXT_PUBLIC_BASE_PATH: process.env.VERCEL ? "/sck" : "" },
   cacheComponents: true,
   partialPrefetching: true,
   // no "N" badge: the comparison board frames these screens; compile/runtime errors still surface

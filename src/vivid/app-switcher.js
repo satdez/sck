@@ -18,7 +18,7 @@
 //   - the ` key on a desktop
 // Each app runs on its own port, so switching keeps the host you are on and swaps the port:
 // http://192.168.1.189:3000 -> :3001; over the local HTTPS proxy (npm run https), :4000 -> :4001.
-// Deployed (no port in the address), each app has its own Vercel site instead: `live` below.
+// Deployed (no port in the address), all three share solo-dex.vercel.app: `live` is the app's path there.
 //
 // Plain DOM with its own scoped styles, so it looks the same whether or not the page has Vivid on.
 // Each row shows the app's own logo (app-logos.js), not a letter or a platform label.
@@ -26,9 +26,9 @@
 import { APP_LOGOS } from "./app-logos.js";
 
 export const LAB_APPS = [
-  { id: "solo", name: "Solo", note: "Native app", port: 3000, path: "/", live: "https://solo-dex.vercel.app" },
-  { id: "sck", name: "SCK", note: "Creator bio · web", port: 3001, path: "/kit", live: "https://solo-dex-sck.vercel.app" },
-  { id: "hyperlocal", name: "Hyperlocal", note: "Local · web", port: 3002, path: "/", live: "https://solo-dex-hyperlocal.vercel.app" },
+  { id: "solo", name: "Solo", note: "Native app", port: 3000, path: "/", live: "/" },
+  { id: "sck", name: "SCK", note: "Creator bio · web", port: 3001, path: "/kit", live: "/sck/kit" },
+  { id: "hyperlocal", name: "Hyperlocal", note: "Local · web", port: 3002, path: "/", live: "/hyperlocal/" },
 ];
 
 const SHAKE_DELTA = 14;     // m/s² jump between readings that counts as one jolt
@@ -86,8 +86,8 @@ const CSS = `
 // mirror on :4000-4002 (tailscale serve --https=4000 -> localhost:3000, ...) both switch correctly.
 function urlFor(app, current, apps) {
   const { protocol, hostname, port } = window.location;
-  // on a deployed site (no port) go to the other app's own live address
-  if (!port && app.live) return app.live.replace(/\/$/, "") + app.path;
+  // deployed (no port): every app is a path on this same domain
+  if (!port && app.live) return `${protocol}//${hostname}${app.live}`;
   const here = apps.find((a) => a.id === current);
   const offset = here && port ? Number(port) - here.port : 0;
   return `${protocol}//${hostname}:${app.port + offset}${app.path}`;
