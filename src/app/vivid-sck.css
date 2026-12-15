@@ -113,14 +113,33 @@ html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top :is(but
 @keyframes sck-keychain-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .sck-stage-asset .sck-keychain { animation: none; } }
 .sck-stage:has(.sck-keychain) .sck-site-copy { padding-right: 132px; }
-/* …on the Gemini sky (sck-banner-halftone / -dreamy are unused alternates in /hero), scaled to 150% and slid left so
-   only clear blue sits behind the copy (the left-edge cloud falls out of frame; the rest gather on the right behind
-   the keychain). A navy shade deepens the left side so the copy stays white with full contrast. */
-.sck-stage:has(.sck-keychain) .stage-bg-glow {
+/* …on a Gemini backdrop, picked from the shake sheet while we choose (lib/sck-banner.ts sets html[data-sck-banner]
+   and html[data-sck-ink]; remove the extras once one is chosen). Square light gradients (halftone, peach, mint,
+   butter, tangerine, lavender) cover the stage like the original halftone, with dark copy. drive and vinyl are
+   portrait, shown full width with their light behind the keychain; sky is scaled and slid left under a navy shade;
+   all three keep white copy. Prompts: docs/gemini-asset-prompts.md 14. */
+.sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-lavender.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-halftone.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="peach"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-peach.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="mint"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-mint.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="butter"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-butter.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="tangerine"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-tangerine.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="drive"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-night-drive.webp) center 44% / 100% auto no-repeat #070708; }
+html[data-sck-banner="vinyl"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-vinyl.webp) center 42% / 100% auto no-repeat #070708; }
+html[data-sck-banner="sky"] .sck-stage:has(.sck-keychain) .stage-bg-glow {
   background:
     linear-gradient(90deg, rgb(4 22 46 / .62) 0%, rgb(4 22 46 / .42) 38%, rgb(4 22 46 / 0) 68%),
     url(/hero/sck-banner-sky.webp) 64% 20% / 150% auto no-repeat #2f7fae; }
+/* white copy (drive, vinyl, sky): the label and .sck.bio a touch brighter than the stage default */
 .sck-stage:has(.sck-keychain) :is(.sck-site-name span, .sck-stage-label) { color: rgb(255 255 255 / .8); }
+/* dark copy on the light backdrops (and before the script runs, since lavender is the default) */
+html:not([data-sck-ink="light"]) .sck-stage:has(.sck-keychain) .sck-site-name { color: #0a0a0b; }
+html:not([data-sck-ink="light"]) .sck-stage:has(.sck-keychain) :is(.sck-site-name span, .sck-stage-label) { color: rgb(10 10 11 / .62); }
+html:not([data-sck-ink="light"]) .sck-stage:has(.sck-keychain) .sck-live { background: #3fae2a; }
+html:not([data-sck-ink="light"]) .sck-stage:has(.sck-keychain) .sck-cta { background: #0a0a0b; color: #fff; }
+html:not([data-sck-ink="light"]) .sck-stage:has(.sck-keychain) .sck-cta.soft { background: rgb(10 10 11 / .08); color: #0a0a0b; box-shadow: inset 0 0 0 1px rgb(10 10 11 / .14); }
+/* the live mark on the Home banner is a small rhombus (a square on its point) rather than a dot; it still breathes */
+.sck-stage:has(.sck-keychain) .sck-live { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); margin: 0 1px; }
 /* the profile photo in the top bar: a white ring with a soft shadow, so it reads on any backdrop */
 html[data-theme="vivid"] .hdr-avatar img.creator-mark { box-shadow: 0 0 0 2px #fff, 0 4px 14px rgb(0 0 0 / .35) !important; }
 @media (min-width: 640px) { .sck-stage-asset:has(.sck-keychain) { right: 28px; width: 150px; height: 193px; } .sck-stage:has(.sck-keychain) .sck-site-copy { padding-right: 190px; } }

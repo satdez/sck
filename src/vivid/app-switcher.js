@@ -35,15 +35,17 @@ const SHAKE_HITS = 3;       // jolts needed...
 const SHAKE_WINDOW = 900;   // ...within this many ms
 const SHAKE_COOLDOWN = 1200;
 
+// Closed, the sheet is also visibility:hidden (after its slide-out), so neither its shadow nor a mobile toolbar
+// resize while scrolling can let it peek up from the bottom edge.
 const CSS = `
 .sx-root{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:var(--font-gilroy,"Gilroy"),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.sx-scrim{position:absolute;inset:0;background:rgb(0 0 0/.45);opacity:0;transition:opacity 280ms cubic-bezier(.23,1,.32,1)}
+.sx-scrim{position:absolute;inset:0;background:rgb(0 0 0/.45);opacity:0;transition:opacity 280ms cubic-bezier(.23,1,.32,1);touch-action:none}
 .sx-sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;
   background:#151516;color:#f5f5f3;border:1px solid rgb(255 255 255/.08);border-radius:28px;padding:8px 8px 10px;
-  box-shadow:0 20px 60px rgb(0 0 0/.5);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transform:translateY(calc(100% + 24px));transition:transform 300ms cubic-bezier(.32,.72,0,1);touch-action:pan-y}
+  box-shadow:0 20px 60px rgb(0 0 0/.5);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform 300ms cubic-bezier(.32,.72,0,1),visibility 0s linear 300ms;touch-action:pan-y}
 .sx-root[data-open] {pointer-events:auto}
 .sx-root[data-open] .sx-scrim{opacity:1}
-.sx-root[data-open] .sx-sheet{transform:translateY(var(--sx-drag,0px));transition-duration:420ms}
+.sx-root[data-open] .sx-sheet{transform:translateY(var(--sx-drag,0px));visibility:visible;transition:transform 420ms cubic-bezier(.32,.72,0,1),visibility 0s}
 .sx-root[data-dragging] .sx-sheet{transition:none}
 .sx-grab{position:sticky;top:-8px;z-index:1;height:26px;margin:-8px -8px 0;touch-action:none;cursor:grab;background:linear-gradient(#151516 70%,transparent)}
 .sx-grab::after{content:"";position:absolute;left:50%;top:10px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgb(255 255 255/.18)}
@@ -64,7 +66,7 @@ const CSS = `
 .sx-tag{font-size:12px;font-weight:600;color:#a1a1a6}
 .sx-sec{display:grid;gap:8px;padding:12px 6px 2px;margin-top:8px;border-top:1px solid rgb(255 255 255/.07)}
 .sx-sec .sx-title{padding:0 8px}
-.sx-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:0 2px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.sx-row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;padding:0 2px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 .sx-row::-webkit-scrollbar{display:none}
 .sx-row.sx-fit{-webkit-mask-image:none}
 .sx-row.sx-fit .sx-chip{flex:1}
@@ -86,6 +88,12 @@ function urlFor(app, current, apps) {
   const here = apps.find((a) => a.id === current);
   const offset = here && port ? Number(port) - here.port : 0;
   return `${protocol}//${hostname}:${app.port + offset}${app.path}`;
+}
+
+/** The URL of another lab app from inside `current` (same host, its port), e.g. a Solo banner that opens Hyperlocal. */
+export function labAppUrl(id, current = "solo", apps = LAB_APPS) {
+  const app = apps.find((a) => a.id === id);
+  return app ? urlFor(app, current, apps) : "/";
 }
 
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -193,6 +201,19 @@ export function mountAppSwitcher({ current, apps = LAB_APPS, theme, extra } = {}
 
   let isOpen = false;
   let lastFocus = null;
+  const html = document.documentElement;
+  let saved = null;
+  function lockScroll(on) {
+    if (on && !saved) {
+      saved = { overflow: html.style.overflow, overscroll: html.style.overscrollBehavior };
+      html.style.overflow = "hidden";
+      html.style.overscrollBehavior = "none";
+    } else if (!on && saved) {
+      html.style.overflow = saved.overflow;
+      html.style.overscrollBehavior = saved.overscroll;
+      saved = null;
+    }
+  }
   function open() {
     if (isOpen) return;
     isOpen = true;
@@ -200,6 +221,8 @@ export function mountAppSwitcher({ current, apps = LAB_APPS, theme, extra } = {}
     sheet.removeAttribute("inert");
     root.style.setProperty("--sx-drag", "0px");
     renderAppearance();
+    // the page behind must not scroll while the sheet is up (a swipe on the sheet used to scroll the app under it)
+    lockScroll(true);
     root.setAttribute("data-open", "");
     if (navigator.vibrate) navigator.vibrate(12);
     (list.querySelector('[aria-current="true"]') || list.querySelector("button"))?.focus({ preventScroll: true });
@@ -208,6 +231,7 @@ export function mountAppSwitcher({ current, apps = LAB_APPS, theme, extra } = {}
     if (!isOpen) return;
     isOpen = false;
     root.removeAttribute("data-open");
+    lockScroll(false);
     sheet.setAttribute("inert", "");
     lastFocus?.focus?.({ preventScroll: true });
   }

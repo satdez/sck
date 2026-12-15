@@ -385,6 +385,29 @@
       rgb(150 240 80 / .26) 0%, rgb(150 240 80 / .18) 28%, rgb(150 240 80 / .085) 55%, rgb(150 240 80 / .024) 80%, transparent 100%);
 }
 
+/* paper: a near-white banner (the Hyperlocal promo), so its multicolour poster art reads cleanly. A faint lilac
+   wash keeps it from looking like a blank card. The hero's type, pill and wordmark flip to ink while it shows. */
+.stage-bg-paper {
+  background:
+    radial-gradient(60% 70% at 80% 30%, #ffffff 0%, transparent 70%),
+    radial-gradient(90% 100% at 0% 100%, #e9e3ff 0%, transparent 70%),
+    linear-gradient(165deg, #fbfaff 0%, #f3f0fb 100%);
+}
+[data-theme="vivid"] .v-hero.stage-paper {
+  --ink: #0c0c0d; --muted: rgb(12 12 13 / .62); --faint: rgb(12 12 13 / .4); --line: rgb(12 12 13 / .1);
+  --v-ink: #0c0c0d; --v-muted: rgb(12 12 13 / .62); --v-faint: rgb(12 12 13 / .4); --v-line: rgb(12 12 13 / .1);
+  color: #0c0c0d; color-scheme: light;
+  transition: color 420ms cubic-bezier(.2, .8, .2, 1);
+}
+[data-theme="vivid"] .v-hero.stage-paper::after { opacity: .18; }
+[data-theme="vivid"] .v-hero.stage-paper .v-jelly { background: #0c0c0d; color: #fff; }
+.stage-paper .solo-wm-white {
+  --ui-brand: #0c0c0d;
+  --coin-face-0: #2a2a2d; --coin-face-1: #18181a; --coin-face-2: #0c0c0d;
+  --coin-rim-0: #3a3a3e; --coin-rim-1: #55555a; --coin-rim-2: #1f1f22; --coin-rim-3: #0c0c0d; --coin-rim-4: #2c2c30;
+}
+html[data-theme="vivid"]:has(.stage-paper) .statusbar { color: #0c0c0d; }
+
 /* ── Profile slide asset: avatar + progress ring (profile-ring.tsx) ── */
 .profile-ring-arc { stroke-dashoffset: var(--off); animation: profile-ring-draw 1100ms cubic-bezier(.2, .8, .2, 1) 120ms backwards; }
 @keyframes profile-ring-draw { from { stroke-dashoffset: var(--len); } }

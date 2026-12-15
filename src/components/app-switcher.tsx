@@ -6,6 +6,7 @@ import type { Role } from "@/lib/solo/types";
 import { mountAppSwitcher } from "@/vivid/app-switcher.js";
 import { normalizePrefs, prefsKey } from "@/components/editor/prefs";
 import { LOOKS, SKINS, setUiMode, skinById } from "@/components/solo/skins";
+import { BANNERS, getBanner, setBanner } from "@/lib/sck-banner";
 
 // Shake (HTTPS), three-finger tap or the ` key opens a sheet to jump between the lab apps
 // and to pick SCK's theme (the same list as Preferences › Theme) and light / dark.
@@ -80,6 +81,11 @@ export function AppSwitcher() {
                   router.push(homeFor(r.role));
                 },
               })),
+            },
+            // temporary, while we pick the Home banner (lib/sck-banner.ts): switches it live behind the open sheet
+            {
+              title: "Banner",
+              items: BANNERS.map((b) => ({ label: b.label, on: b.id === getBanner(), onPick: () => setBanner(b.id) })),
             },
             {
               title: "Tools",

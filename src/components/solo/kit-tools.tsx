@@ -2,7 +2,8 @@
 
 import { ArrowUpRight, BarChart3, CalendarDays, Check, ChevronRight, Coffee, FileText, Globe, MessageCircleReply, Package, PenLine, PhoneCall, Zap } from "@/components/icons";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { applyBanner } from "@/lib/sck-banner";
 import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
 import { fanNet, fmtSlot, inr, settled } from "@/lib/solo/money";
@@ -51,6 +52,8 @@ export function VividKit({ needs }: { needs: NeedItem[] }) {
   const { dm, store, addOns } = useKit();
   const slug = useSolo((st) => st.creator.slug);
   const rest = needs;
+  // Home banner backdrop while we pick one (lib/sck-banner.ts; switch it from the shake sheet or ?banner=)
+  useEffect(() => applyBanner(), []);
   return (
     <>
       {/* the product is the page: the stage leads with the live sck.bio address and its two actions */}
