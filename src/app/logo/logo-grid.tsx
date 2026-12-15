@@ -50,7 +50,7 @@ function SealCard({ kind, name, note, n }: { kind: SealKind; name: string; note:
       <VerifiedSeal kind={kind} size={64} />
       <span className="seal-avatar">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/brands/boat.png" alt="" />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/boat.png`} alt="" />
         <VerifiedSeal kind={kind} size={28} />
       </span>
       <span>

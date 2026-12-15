@@ -58,7 +58,7 @@ function Node({ step, open, onToggle }: { step: Step; open: boolean; onToggle: (
   return (
     <div className={s.node} data-open={open || undefined}>
       <button type="button" className={s.head} aria-expanded={open} aria-controls={panel} onClick={onToggle}>
-        <Image className={s.icon} src={`/icons/butter/${step.icon}.png`} alt="" width={48} height={48} />
+        <Image className={s.icon} src={`${process.env.NEXT_PUBLIC_BASE_PATH}/icons/butter/${step.icon}.png`} alt="" width={48} height={48} />
         <span className={s.text}>
           <span className={s.title}>{step.title}</span>
           <span className={s.note}>{step.note}</span>

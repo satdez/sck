@@ -1,7 +1,7 @@
 import { SAMPLE } from "../sample";
 import type { Brief, SoloState } from "./types";
 
-const yt = (id: string) => `/demo/work/yt-${id}.jpg`;
+const yt = (id: string) => `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/yt-${id}.jpg`;
 
 /**
  * Demo world for the prototype. Brands are real (logos from their sites) for a realistic demo; the creator, contacts, fans,
@@ -54,11 +54,11 @@ export const SEED: SoloState = {
     ],
   },
   brands: [
-    { id: "boat", name: "boAt", initials: "bA", tint: "#e4002b", logo: "/demo/brands/boat.svg", category: "Audio · D2C", site: "boat-lifestyle.com", handle: "@boat.nirvana", contact: "Neha · collabs team", verification: "verified", paidOnTime: 4, gst: "29ABCDE1234F1Z5" },
-    { id: "spigen", name: "Spigen", initials: "Sp", tint: "#111111", logo: "/demo/brands/spigen.png", category: "Phone accessories", site: "spigen.com", handle: "@spigen", contact: "Partnerships team", verification: "verified", paidOnTime: 2 },
-    { id: "hue", name: "Philips Hue", initials: "Hu", tint: "#0b5ed7", logo: "/demo/brands/hue.png", category: "Smart home", site: "philips-hue.com", handle: "@philipshue", contact: "Partnerships team", verification: "verified", paidOnTime: 7 },
-    { id: "wildcraft", name: "Wildcraft", initials: "Wc", tint: "#ef7d00", logo: "/demo/brands/wildcraft.png", category: "Travel gear", site: "wildcraft.com", handle: "@wildcraftindia", contact: "Marketing team", verification: "verified", paidOnTime: 3 },
-    { id: "bluetokai", name: "Blue Tokai", initials: "BT", tint: "#1d3c6e", logo: "/demo/brands/bluetokai.png", category: "Coffee · D2C", site: "bluetokaicoffee.com", handle: "@bluetokaicoffee", contact: "Brand team", verification: "pending", paidOnTime: 0, gst: "07AAACB5521K1ZQ", chatsThisWeek: 2 },
+    { id: "boat", name: "boAt", initials: "bA", tint: "#e4002b", logo: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/boat.svg`, category: "Audio · D2C", site: "boat-lifestyle.com", handle: "@boat.nirvana", contact: "Neha · collabs team", verification: "verified", paidOnTime: 4, gst: "29ABCDE1234F1Z5" },
+    { id: "spigen", name: "Spigen", initials: "Sp", tint: "#111111", logo: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/spigen.png`, category: "Phone accessories", site: "spigen.com", handle: "@spigen", contact: "Partnerships team", verification: "verified", paidOnTime: 2 },
+    { id: "hue", name: "Philips Hue", initials: "Hu", tint: "#0b5ed7", logo: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/hue.png`, category: "Smart home", site: "philips-hue.com", handle: "@philipshue", contact: "Partnerships team", verification: "verified", paidOnTime: 7 },
+    { id: "wildcraft", name: "Wildcraft", initials: "Wc", tint: "#ef7d00", logo: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/wildcraft.png`, category: "Travel gear", site: "wildcraft.com", handle: "@wildcraftindia", contact: "Marketing team", verification: "verified", paidOnTime: 3 },
+    { id: "bluetokai", name: "Blue Tokai", initials: "BT", tint: "#1d3c6e", logo: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/bluetokai.png`, category: "Coffee · D2C", site: "bluetokaicoffee.com", handle: "@bluetokaicoffee", contact: "Brand team", verification: "pending", paidOnTime: 0, gst: "07AAACB5521K1ZQ", chatsThisWeek: 2 },
     { id: "viralboost", name: "Viral Boost Media", initials: "VB", tint: "#8a8a8a", category: "Unknown", site: "", handle: "", contact: "+91 9XXXX XXXXX", verification: "basic", paidOnTime: 0, flagged: true, chatsThisWeek: 5 },
   ],
   threads: [
@@ -246,16 +246,16 @@ export const SEED: SoloState = {
     homePreview: true,
   },
   orders: [
-    { id: "f1", offerId: "o-pdm", kind: "pdm", buyer: "Kabir S.", avatar: "/demo/people/kabir.jpg", email: "kabir@example.com", amount: 299, at: T0 - 20 * 60 * min, status: "awaiting", note: "Pixel 9a or Galaxy A56 for photos of my kids indoors? Budget is ₹40k max." },
-    { id: "f2", offerId: "o-pdm", kind: "pdm", buyer: "Meghna R.", avatar: "/demo/people/meghna.jpg", email: "meghna@example.com", amount: 299, at: T0 - 3 * 60 * min, status: "awaiting", note: "Is it worth upgrading from my old neckband to proper ANC earbuds for the gym?" },
-    { id: "f3", offerId: "o-call", kind: "call", buyer: "Rohan D.", avatar: "/demo/people/rohan.jpg", email: "rohan@example.com", amount: 1499, at: T0 - 2 * day, status: "booked", note: "Planning a ₹1.5L YouTube starter setup", slot: "2026-11-27T18:00:00+05:30" },
-    { id: "f4", offerId: "o-presets", kind: "product", buyer: "Ananya P.", avatar: "/demo/people/ananya.jpg", email: "ananya@example.com", amount: 499, at: T0 - 5 * 60 * min, status: "paid" },
-    { id: "f5", offerId: "o-guide", kind: "product", buyer: "Vikram T.", avatar: "/demo/people/vikram.jpg", email: "vikram@example.com", amount: 199, at: T0 - 9 * 60 * min, status: "paid" },
-    { id: "f6", offerId: "o-tip", kind: "tip", buyer: "Sana M.", avatar: "/demo/people/sana.jpg", email: "sana@example.com", amount: 100, at: T0 - 26 * 60 * min, status: "paid", note: "Your camera comparison saved me ₹20k!" },
-    { id: "f7", offerId: "o-guide", kind: "product", buyer: "Aditya K.", avatar: "/demo/people/aditya.jpg", email: "aditya@example.com", amount: 199, at: T0 - 2 * day, status: "paid" },
-    { id: "f8", offerId: "o-call", kind: "call", buyer: "Ishita B.", avatar: "/demo/people/ishita.jpg", email: "ishita@example.com", amount: 1499, at: T0 - 6 * day, status: "done", note: "Laptop for video editing under ₹1L" },
-    { id: "f9", offerId: "o-pdm", kind: "pdm", buyer: "Dev N.", avatar: "/demo/people/dev.jpg", email: "dev@example.com", amount: 299, at: T0 - 4 * day, status: "answered", note: "Best phone gimbal under ₹8k?", answer: "Get the one with the magnetic clamp; the cheaper ones wobble with heavy phones." },
-    { id: "f10", offerId: "o-presets", kind: "product", buyer: "Tara L.", avatar: "/demo/people/tara.jpg", email: "tara@example.com", amount: 499, at: T0 - 8 * day, status: "paid" },
+    { id: "f1", offerId: "o-pdm", kind: "pdm", buyer: "Kabir S.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/kabir.jpg`, email: "kabir@example.com", amount: 299, at: T0 - 20 * 60 * min, status: "awaiting", note: "Pixel 9a or Galaxy A56 for photos of my kids indoors? Budget is ₹40k max." },
+    { id: "f2", offerId: "o-pdm", kind: "pdm", buyer: "Meghna R.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/meghna.jpg`, email: "meghna@example.com", amount: 299, at: T0 - 3 * 60 * min, status: "awaiting", note: "Is it worth upgrading from my old neckband to proper ANC earbuds for the gym?" },
+    { id: "f3", offerId: "o-call", kind: "call", buyer: "Rohan D.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/rohan.jpg`, email: "rohan@example.com", amount: 1499, at: T0 - 2 * day, status: "booked", note: "Planning a ₹1.5L YouTube starter setup", slot: "2026-11-27T18:00:00+05:30" },
+    { id: "f4", offerId: "o-presets", kind: "product", buyer: "Ananya P.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/ananya.jpg`, email: "ananya@example.com", amount: 499, at: T0 - 5 * 60 * min, status: "paid" },
+    { id: "f5", offerId: "o-guide", kind: "product", buyer: "Vikram T.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/vikram.jpg`, email: "vikram@example.com", amount: 199, at: T0 - 9 * 60 * min, status: "paid" },
+    { id: "f6", offerId: "o-tip", kind: "tip", buyer: "Sana M.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/sana.jpg`, email: "sana@example.com", amount: 100, at: T0 - 26 * 60 * min, status: "paid", note: "Your camera comparison saved me ₹20k!" },
+    { id: "f7", offerId: "o-guide", kind: "product", buyer: "Aditya K.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/aditya.jpg`, email: "aditya@example.com", amount: 199, at: T0 - 2 * day, status: "paid" },
+    { id: "f8", offerId: "o-call", kind: "call", buyer: "Ishita B.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/ishita.jpg`, email: "ishita@example.com", amount: 1499, at: T0 - 6 * day, status: "done", note: "Laptop for video editing under ₹1L" },
+    { id: "f9", offerId: "o-pdm", kind: "pdm", buyer: "Dev N.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/dev.jpg`, email: "dev@example.com", amount: 299, at: T0 - 4 * day, status: "answered", note: "Best phone gimbal under ₹8k?", answer: "Get the one with the magnetic clamp; the cheaper ones wobble with heavy phones." },
+    { id: "f10", offerId: "o-presets", kind: "product", buyer: "Tara L.", avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/tara.jpg`, email: "tara@example.com", amount: 499, at: T0 - 8 * day, status: "paid" },
   ],
   instagram: {
     connected: true,

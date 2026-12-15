@@ -103,8 +103,8 @@ export function ChatScreen({ viewer }: { viewer: "creator" | "brand" }) {
                 value={tab}
                 onChange={(v: string) => setTab(v as "inbox" | "requests")}
                 tabs={[
-                  { id: "inbox", label: `Inbox${inbox.filter((t) => t.unread.creator).length ? ` · ${inbox.filter((t) => t.unread.creator).length}` : ""}`, icon: "/icons/neon/paid-collab.png" },
-                  { id: "requests", label: `Requests${requests.length ? ` · ${requests.length}` : ""}`, icon: "/icons/neon/open-collab.png" },
+                  { id: "inbox", label: `Inbox${inbox.filter((t) => t.unread.creator).length ? ` · ${inbox.filter((t) => t.unread.creator).length}` : ""}`, icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/neon/paid-collab.png` },
+                  { id: "requests", label: `Requests${requests.length ? ` · ${requests.length}` : ""}`, icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/neon/open-collab.png` },
                 ]}
               />
               <div className="ft-panel sck-ft-panel !pb-0">

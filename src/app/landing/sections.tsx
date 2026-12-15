@@ -11,7 +11,7 @@ import { TILE } from "./soft-art";
 import { Pals } from "./pals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-const yt = (id: string) => `/demo/work/yt-${id}.jpg`;
+const yt = (id: string) => `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/yt-${id}.jpg`;
 
 /** Everything under the hero: a sheet that rises out of the cloud bank, one chapter per thing the kit does. */
 export function LandingSections() {
@@ -106,7 +106,7 @@ function CommentCard() {
         <Image src={yt("eYBEJBfq_Zs")} alt="" width={440} height={248} className="aspect-video w-full object-cover" />
       </div>
       <div className="flex items-center gap-2.5 px-1.5 pt-3 pb-1.5">
-        <Image src="/demo/people/ishita.jpg" alt="" width={56} height={56} className="size-7 shrink-0 rounded-full object-cover" />
+        <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/ishita.jpg`} alt="" width={56} height={56} className="size-7 shrink-0 rounded-full object-cover" />
         <p className="min-w-0 text-[13px] leading-tight">
           <span className="font-semibold">ishita.k</span> <span className="font-bold tracking-wide">GUIDE</span>
         </p>
@@ -137,7 +137,7 @@ function DmScreen() {
         </p>
         <Bubble t={900}>Here&rsquo;s the guide you asked for 📱</Bubble>
         <div className="dm-k w-[78%] overflow-hidden rounded-[22px] bg-[#f1f1f2]" style={v({ "--t": "1500ms" })}>
-          <Image src="/demo/work/phone.jpg" alt="" width={560} height={315} className="aspect-video w-full object-cover" />
+          <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/phone.jpg`} alt="" width={560} height={315} className="aspect-video w-full object-cover" />
           <div className="p-3">
             <p className="text-[15px] leading-snug font-semibold">Budget phone buying guide 2027</p>
             <div className="mt-3 flex items-center justify-between">
@@ -176,9 +176,9 @@ function Bubble({ t, children }: { t: number; children: ReactNode }) {
 
 /* ── 03 · the store: small things, fanned out like a hand of cards ── */
 const OFFERS = [
-  { title: "Lightroom presets", price: "₹499", img: "/demo/work/desk.jpg", x: -2, r: -9, y: 46 },
+  { title: "Lightroom presets", price: "₹499", img: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/desk.jpg`, x: -2, r: -9, y: 46 },
   { title: "Ask me anything tech", price: "₹299", art: "bolt", x: -1, r: -4.5, y: 12 },
-  { title: "Budget phone buying guide 2027", price: "₹199", img: "/demo/work/phone.jpg", x: 0, r: 0, y: 0, focus: true },
+  { title: "Budget phone buying guide 2027", price: "₹199", img: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/phone.jpg`, x: 0, r: 0, y: 0, focus: true },
   { title: "1:1 setup consult", price: "₹1,499", art: "phone", meta: "30 min", x: 1, r: 4.5, y: 12 },
   { title: "Buy me a chai", price: "₹50", art: "chai", x: 2, r: 9, y: 46 },
 ] as const;
@@ -245,7 +245,7 @@ function DealsChapter() {
         {/* a thread, cropped by the tile's foot: the brief arrives, they type, you say yes, the brief lands (once) */}
         <InView className="lp-thread lp-window mx-5 mt-auto -mb-6 rounded-t-[22px] p-4 pb-10 sm:mx-10">
           <div className="flex items-center gap-2.5 pb-4">
-            <Image src="/demo/brands/boat.png" alt="" width={64} height={64} className="size-8 rounded-full bg-white object-contain" />
+            <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/boat.png`} alt="" width={64} height={64} className="size-8 rounded-full bg-white object-contain" />
             <span className="flex items-center gap-1 text-[15px] font-semibold">
               boAt <VerifiedSeal size={18} />
             </span>

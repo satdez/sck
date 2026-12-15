@@ -1,6 +1,6 @@
 import type { Portfolio } from "./types";
 
-const yt = (id: string) => `/demo/work/yt-${id}.jpg`;
+const yt = (id: string) => `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/yt-${id}.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 /**
@@ -21,11 +21,11 @@ export const SAMPLE: Portfolio = {
     name: "Arun Maini",
     handle: "@Mrwhosetheboss",
     // local copy: the Google image host intermittently refuses hotlinked requests
-    avatar: "/demo/people/arun-channel.jpg",
+    avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/arun-channel.jpg`,
     banner: {
       type: "image",
       // full 16:9 banner artwork (not the 6:1 desktop crop), so square/wide covers both work
-      url: "/demo/work/channel-banner.jpg",
+      url: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/channel-banner.jpg`,
     },
     bio: "Let's build the greatest tech community on the planet 🌏",
     tags: ["Tech", "Smartphones", "Gadgets", "Explainers"],

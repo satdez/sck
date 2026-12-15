@@ -154,8 +154,8 @@ export function StoreScreen() {
             value={tab}
             onChange={(v) => setTab(v as typeof tab)}
             tabs={[
-              { id: "sales", label: "Sales", icon: "/icons/neon/sales.png", hue: "violet" },
-              { id: "design", label: "Shop page", icon: "/icons/neon/shop-page.png", hue: "pink" },
+              { id: "sales", label: "Sales", icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/neon/sales.png`, hue: "violet" },
+              { id: "design", label: "Shop page", icon: `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/neon/shop-page.png`, hue: "pink" },
             ]}
           >
             <div className="flex flex-col gap-6">

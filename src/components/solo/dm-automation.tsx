@@ -1246,7 +1246,7 @@ function OfferThumb({ o, size }: { o: Offer; size: number }) {
 const FAN = {
   handle: "ananya.shoots",
   name: "Ananya",
-  avatar: "/demo/people/ananya.jpg",
+  avatar: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/ananya.jpg`,
   email: "ananya.p@gmail.com",
 };
 

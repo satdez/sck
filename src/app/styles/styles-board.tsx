@@ -435,7 +435,7 @@ export default function StylesBoard() {
                       style={{ background: (chrome[s.id]?.botDark ?? s.prefs.mode !== "light") ? "rgba(255,255,255,.85)" : "rgba(0,0,0,.85)" }}
                     />
                   </div>
-                  <img src="/styles/bezel-iphone17.png" alt="" draggable={false} className="pointer-events-none absolute inset-0 z-20 size-full select-none" />
+                  <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/styles/bezel-iphone17.png`} alt="" draggable={false} className="pointer-events-none absolute inset-0 z-20 size-full select-none" />
                 </div>
               </div>
             </figure>
@@ -561,11 +561,11 @@ function StatusBar({ light }: { light: boolean }) {
   const f = { filter: light ? "invert(1)" : "none" };
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between pt-1.5 pr-8 pl-[50px]" style={{ height: SB }}>
-      <img src="/styles/time.svg" width={35} height={20} alt="9:41" style={f} />
+      <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/styles/time.svg`} width={35} height={20} alt="9:41" style={f} />
       <span className="flex items-center gap-[7px]">
-        <img src="/styles/signal.svg" width={20} height={14} alt="" style={f} />
-        <img src="/styles/wifi.svg" width={20} height={12} alt="" style={f} />
-        <img src="/styles/battery.svg" width={28} height={14} alt="" style={f} />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/styles/signal.svg`} width={20} height={14} alt="" style={f} />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/styles/wifi.svg`} width={20} height={12} alt="" style={f} />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/styles/battery.svg`} width={28} height={14} alt="" style={f} />
       </span>
     </div>
   );

@@ -140,7 +140,7 @@ export function DebitHome() {
                 {HERO_BIO.has(objects) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={`/hero-bio/${objects}.webp`}
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH}/hero-bio/${objects}.webp`}
                     alt=""
                     draggable={false}
                     className="debit-bio-art absolute right-4 bottom-0 h-[84%] max-w-[42%] object-contain object-right-bottom select-none sm:right-6"

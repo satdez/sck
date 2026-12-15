@@ -5,7 +5,7 @@
  */
 export function localizeDemoAssets(raw: string): string {
   return raw
-    .replace(/https:\/\/yt3\.googleusercontent\.com\/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A[^"\s]*/g, "/demo/people/arun-channel.jpg")
-    .replace(/https:\/\/yt3\.googleusercontent\.com\/LMWJHfAWq4USLdbuHfbJv4r6HtCl7YM6O63sVL3j0xLjyLBaAjc_5KocBtUAiqJjZJqmpVwnnw[^"\s]*/g, "/demo/work/channel-banner.jpg")
-    .replace(/https:\/\/i\.ytimg\.com\/vi\/([\w-]+)\/[\w]+\.jpg/g, "/demo/work/yt-$1.jpg");
+    .replace(/https:\/\/yt3\.googleusercontent\.com\/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A[^"\s]*/g, `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/arun-channel.jpg`)
+    .replace(/https:\/\/yt3\.googleusercontent\.com\/LMWJHfAWq4USLdbuHfbJv4r6HtCl7YM6O63sVL3j0xLjyLBaAjc_5KocBtUAiqJjZJqmpVwnnw[^"\s]*/g, `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/channel-banner.jpg`)
+    .replace(/https:\/\/i\.ytimg\.com\/vi\/([\w-]+)\/[\w]+\.jpg/g, `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/work/yt-$1.jpg`);
 }

@@ -14,7 +14,7 @@ import { Obj3D, type Obj } from "./debit-ui";
 
 /** Logos replaced since brands were first saved: a device keeps its saved brands (and their old logo paths), so swap here.
  * boAt: the small black app icon became the official vector wordmark (boat-lifestyle.com). */
-const LOGO_SWAPS: Record<string, string> = { "/demo/brands/boat.png": "/demo/brands/boat.svg" };
+const LOGO_SWAPS: Record<string, string> = { "/demo/brands/boat.png": `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/boat.svg` };
 
 export function BrandMark({ brand, size = 40 }: { brand: Pick<Brand, "initials" | "tint" | "name" | "logo">; size?: number }) {
   if (brand.logo) {

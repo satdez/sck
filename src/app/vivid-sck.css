@@ -118,18 +118,18 @@ html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top :is(but
    butter, tangerine, lavender) cover the stage like the original halftone, with dark copy. drive and vinyl are
    portrait, shown full width with their light behind the keychain; sky is scaled and slid left under a navy shade;
    all three keep white copy. Prompts: docs/gemini-asset-prompts.md 14. */
-.sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-lavender.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-halftone.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="peach"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-peach.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="mint"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-mint.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="butter"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-butter.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="tangerine"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-tangerine.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="drive"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-night-drive.webp) center 44% / 100% auto no-repeat #070708; }
-html[data-sck-banner="vinyl"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(/hero/sck-banner-vinyl.webp) center 42% / 100% auto no-repeat #070708; }
+.sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-lavender.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-halftone.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="peach"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-peach.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="mint"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-mint.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="butter"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-butter.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="tangerine"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-tangerine.webp) center 40% / cover no-repeat; }
+html[data-sck-banner="drive"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-night-drive.webp) center 44% / 100% auto no-repeat #070708; }
+html[data-sck-banner="vinyl"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-vinyl.webp) center 42% / 100% auto no-repeat #070708; }
 html[data-sck-banner="sky"] .sck-stage:has(.sck-keychain) .stage-bg-glow {
   background:
     linear-gradient(90deg, rgb(4 22 46 / .62) 0%, rgb(4 22 46 / .42) 38%, rgb(4 22 46 / 0) 68%),
-    url(/hero/sck-banner-sky.webp) 64% 20% / 150% auto no-repeat #2f7fae; }
+    url(../../public/hero/sck-banner-sky.webp) 64% 20% / 150% auto no-repeat #2f7fae; }
 /* white copy (drive, vinyl, sky): the label and .sck.bio a touch brighter than the stage default */
 .sck-stage:has(.sck-keychain) :is(.sck-site-name span, .sck-stage-label) { color: rgb(255 255 255 / .8); }
 /* dark copy on the light backdrops (and before the script runs, since lavender is the default) */

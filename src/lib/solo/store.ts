@@ -26,6 +26,9 @@ function load() {
     if (raw) {
       // saved states from before images went local still point at hotlinked hosts
       raw = localizeDemoAssets(raw);
+      // live, SCK's images sit under its /sck prefix; states saved before that still point at the bare paths
+      const bp = process.env.NEXT_PUBLIC_BASE_PATH;
+      if (bp) raw = raw.replace(/"\/(demo|icons|hero|hero-bio|landing|logo|debit|styles)\//g, `"${bp}/$1/`);
       const s = JSON.parse(raw) as SoloState;
       if (s.v === SEED.v) state = s;
     }
@@ -347,7 +350,7 @@ export function cancelDeal(id: string) {
 
 /* ───────────── brands ───────────── */
 
-const KNOWN_LOGOS: Record<string, string> = { minimalist: "/demo/brands/minimalist.png" };
+const KNOWN_LOGOS: Record<string, string> = { minimalist: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/brands/minimalist.png` };
 
 export function reachOut(input: { brand: string; email: string; phone: string; note: string; creatorName: string }) {
   const s = getSnapshot();

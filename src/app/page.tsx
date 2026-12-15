@@ -15,18 +15,18 @@ import { SmoothScroll } from "./landing/smooth-scroll";
 // The sky (Gemini, watermark cropped): day, and night when the app theme is dark (Preferences › Light / Dark / System,
 // applied by <ChromePrefs> as html[data-ui-dark]). The CSS sky under it shows while it loads. The cloud layer
 // (.lp-clouds in globals.css) swaps with it.
-const SKY = "/landing/sky.webp";
-const SKY_NIGHT = "/landing/sky-night.webp";
+const SKY = `${process.env.NEXT_PUBLIC_BASE_PATH}/landing/sky.webp`;
+const SKY_NIGHT = `${process.env.NEXT_PUBLIC_BASE_PATH}/landing/sky-night.webp`;
 
 // Creators floating around the hero. x/y are % of the hero box; r = tilt; s = size (px); d = float phase (s);
 // z = parallax depth (1 far, drifts with the sky; 3 near, rushes past). Bigger faces sit nearer.
 const FLOATERS = [
-  { src: "/demo/people/ananya.jpg", shape: "clover", x: 10, y: 10, r: -8, s: 84, d: 0, z: 3 },
-  { src: "/demo/people/kabir.jpg", shape: "circle", x: 4, y: 52, r: 0, s: 64, d: 1.6, z: 2 },
-  { src: "/demo/people/meghna.jpg", shape: "arch", x: 17, y: 86, r: -5, s: 62, d: 3.1, z: 1 },
-  { src: "/demo/people/rohan.jpg", shape: "flower", x: 89, y: 8, r: 10, s: 78, d: 0.8, z: 2 },
-  { src: "/demo/people/tara.jpg", shape: "pill", x: 96, y: 46, r: -7, s: 74, d: 2.4, z: 3 },
-  { src: "/demo/people/vikram.jpg", shape: "cookie", x: 83, y: 84, r: 0, s: 60, d: 3.8, z: 1 },
+  { src: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/ananya.jpg`, shape: "clover", x: 10, y: 10, r: -8, s: 84, d: 0, z: 3 },
+  { src: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/kabir.jpg`, shape: "circle", x: 4, y: 52, r: 0, s: 64, d: 1.6, z: 2 },
+  { src: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/meghna.jpg`, shape: "arch", x: 17, y: 86, r: -5, s: 62, d: 3.1, z: 1 },
+  { src: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/rohan.jpg`, shape: "flower", x: 89, y: 8, r: 10, s: 78, d: 0.8, z: 2 },
+  { src: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/tara.jpg`, shape: "pill", x: 96, y: 46, r: -7, s: 74, d: 2.4, z: 3 },
+  { src: `${process.env.NEXT_PUBLIC_BASE_PATH}/demo/people/vikram.jpg`, shape: "cookie", x: 83, y: 84, r: 0, s: 60, d: 3.8, z: 1 },
 ] satisfies { shape: FaceShape; [k: string]: unknown }[];
 
 // back to front: the side phones fan out behind the centre one
@@ -124,7 +124,7 @@ export default function Home() {
         >
           {PHONES.map((p) => (
             <div key={p.slot} className={`lp-ph lp-ph-${p.slot}`}>
-              <Image src={`/hero/phone-${p.slot}.webp`} alt="" width={760} height={1440} priority sizes="(min-width: 640px) 340px, 60vw" className="lp-ph-img h-auto w-full select-none" draggable={false} />
+              <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH}/hero/phone-${p.slot}.webp`} alt="" width={760} height={1440} priority sizes="(min-width: 640px) 340px, 60vw" className="lp-ph-img h-auto w-full select-none" draggable={false} />
             </div>
           ))}
         </div>

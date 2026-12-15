@@ -134,7 +134,7 @@ export const objHas = (name: Obj, set: string) => !!(folder(name, set) || folder
 export const objTwoTone = (name: Obj, set: string) => folder(name, set) !== folder(name, set, "black");
 
 export function objSrc(name: Obj, set: string, ink?: "black") {
-  return `/icons/${folder(name, set, ink) ?? folder(name, set, ink ? undefined : "black") ?? set}/${MEANING[name]}.png`;
+  return `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/${folder(name, set, ink) ?? folder(name, set, ink ? undefined : "black") ?? set}/${MEANING[name]}.png`;
 }
 
 export function Obj3D({ name, size = 32, metal, className = "" }: { name: Obj; size?: number; metal?: boolean; className?: string }) {

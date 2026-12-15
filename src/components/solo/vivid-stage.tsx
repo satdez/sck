@@ -46,7 +46,7 @@ export function VTabs({ tabs, value, onChange, children }: { tabs: VTab[]; value
   const hue = tabs.find((t) => t.id === value)?.hue ?? "violet";
   return (
     <div className="ft-scope sck-ft" data-hue={hue}>
-      <FolderTabs value={value} onChange={onChange} tabs={tabs.map((t) => ({ id: t.id, label: t.label, icon: t.icon.startsWith("/") ? t.icon : `/icons/studio/sm/${t.icon}.webp` }))} />
+      <FolderTabs value={value} onChange={onChange} tabs={tabs.map((t) => ({ id: t.id, label: t.label, icon: t.icon.startsWith("/") ? t.icon : `${process.env.NEXT_PUBLIC_BASE_PATH}/icons/studio/sm/${t.icon}.webp` }))} />
       <div className="ft-panel sck-ft-panel">{children}</div>
     </div>
   );

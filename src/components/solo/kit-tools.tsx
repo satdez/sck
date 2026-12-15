@@ -57,7 +57,7 @@ export function VividKit({ needs }: { needs: NeedItem[] }) {
   return (
     <>
       {/* the product is the page: the stage leads with the live sck.bio address and its two actions */}
-      <VStage asset={<img src="/hero/sck-keychain.webp" alt="" className="sck-keychain" draggable={false} />}>
+      <VStage asset={<img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/hero/sck-keychain.webp`} alt="" className="sck-keychain" draggable={false} />}>
         <div className="sck-site">
           <div className="sck-site-copy">
             <span className="sck-stage-label">
@@ -152,7 +152,7 @@ function SckSignoff() {
       <SckLogoMorph className="sck-signoff-logo" />
       <p className="sck-signoff-by" aria-label="by Solo">
         <span>by</span>
-        <img src="/logo/21-solo-white.svg" alt="" draggable={false} />
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo/21-solo-white.svg`} alt="" draggable={false} />
       </p>
       <p className="sck-signoff-tag">Made for creators who get booked</p>
     </motion.footer>

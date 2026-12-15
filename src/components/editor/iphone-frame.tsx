@@ -122,7 +122,7 @@ export function IPhoneFrame({ children, barBg, barInk, still }: Props) {
           {/* bezel artwork on top; transparent screen lets the page show through */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/iphone-17.png"
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH}/iphone-17.png`}
             alt=""
             width={DEVICE_W}
             height={DEVICE_H}

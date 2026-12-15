@@ -1421,7 +1421,7 @@ html[data-kb] .kb-hide { display: none !important; }
 }
 /* same box, size and position as the sky <Image> (cover, bottom), so it lines up exactly; only the bottom band shows */
 .lp-clouds {
-  background-image: url(/landing/sky.webp);
+  background-image: url(../../public/landing/sky.webp);
   background-size: cover;
   background-position: bottom;
   -webkit-mask-image: linear-gradient(transparent calc(100% - 380px), #000 calc(100% - 210px));
@@ -1469,13 +1469,13 @@ html[data-kb] .kb-hide { display: none !important; }
 :root[data-ui-dark="true"] .lp :is(.lp-day) { display: none; }
 :root[data-ui-dark="true"] .lp .lp-night { display: block; }
 :root[data-ui-dark="true"] .lp .lp-sky { background: linear-gradient(180deg, #0a1426 0%, #13233f 45%, #2a3d5c 72%, #4f6b8f 84%, #1d2f4d 100%); }
-:root[data-ui-dark="true"] .lp .lp-clouds { background-image: url(/landing/sky-night.webp); }
+:root[data-ui-dark="true"] .lp .lp-clouds { background-image: url(../../public/landing/sky-night.webp); }
 :root[data-ui-dark="true"] .lp :is(.lp-title, .lp-sub) { text-shadow: 0 2px 24px rgb(0 0 0 / 0.35); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-ui-dark]) .lp .lp-day { display: none; }
   :root:not([data-ui-dark]) .lp .lp-night { display: block; }
   :root:not([data-ui-dark]) .lp .lp-sky { background: linear-gradient(180deg, #0a1426 0%, #13233f 45%, #2a3d5c 72%, #4f6b8f 84%, #1d2f4d 100%); }
-  :root:not([data-ui-dark]) .lp .lp-clouds { background-image: url(/landing/sky-night.webp); }
+  :root:not([data-ui-dark]) .lp .lp-clouds { background-image: url(../../public/landing/sky-night.webp); }
   :root:not([data-ui-dark]) .lp :is(.lp-title, .lp-sub) { text-shadow: 0 2px 24px rgb(0 0 0 / 0.35); }
 }
 
@@ -1560,7 +1560,7 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
   --s-sunk: #edece8;
   --s-line: rgb(0 0 0 / 0.07);
   --s-stage: #dfe9f2; /* the sky's blue, pale */
-  --s-cloud: url(/landing/sky.webp);
+  --s-cloud: url(../../public/landing/sky.webp);
   background: var(--s-bg);
   color: var(--s-ink);
 }
@@ -1589,12 +1589,12 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
 }
 :root[data-ui-dark="true"] .lp-sheet {
   --s-bg: #0b1322; --s-ink: #f2f4f8; --s-muted: #98a2b4; --s-card: #131d30; --s-sunk: #18233a;
-  --s-line: rgb(255 255 255 / 0.08); --s-stage: #15233c; --s-cloud: url(/landing/sky-night.webp);
+  --s-line: rgb(255 255 255 / 0.08); --s-stage: #15233c; --s-cloud: url(../../public/landing/sky-night.webp);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-ui-dark]) .lp-sheet {
     --s-bg: #0b1322; --s-ink: #f2f4f8; --s-muted: #98a2b4; --s-card: #131d30; --s-sunk: #18233a;
-    --s-line: rgb(255 255 255 / 0.08); --s-stage: #15233c; --s-cloud: url(/landing/sky-night.webp);
+    --s-line: rgb(255 255 255 / 0.08); --s-stage: #15233c; --s-cloud: url(../../public/landing/sky-night.webp);
   }
 }
 .lp-muted { color: var(--s-muted); }
@@ -2043,10 +2043,10 @@ select.ed-input:not([multiple]):disabled { cursor: default; }
   inset: -4% -6%;
   z-index: -2;
   pointer-events: none;
-  background: url(/landing/sky.webp) 50% 100% / cover no-repeat;
+  background: url(../../public/landing/sky.webp) 50% 100% / cover no-repeat;
   animation: dh-drift 48s ease-in-out infinite alternate;
 }
-:root[data-ui-dark="true"] .dh-light { background-image: url(/landing/sky-night.webp); }
+:root[data-ui-dark="true"] .dh-light { background-image: url(../../public/landing/sky-night.webp); }
 @keyframes dh-drift { to { transform: translate3d(-4%, 0, 0) scale(1.04); } }
 .dh-grain {
   position: absolute;
@@ -2221,7 +2221,7 @@ html:not([data-ui-dark="true"]) img[src*="/icons/glass/"]:not(.debit-dark *) { f
   inset: -4% -6%;
   z-index: -2;
   pointer-events: none;
-  background: url(/landing/sky.webp) 50% 100% / cover no-repeat;
+  background: url(../../public/landing/sky.webp) 50% 100% / cover no-repeat;
   animation: dh-drift 48s ease-in-out infinite alternate;
 }
 .debit-hero::after {
@@ -2253,10 +2253,10 @@ html:not([data-ui-dark="true"]) img[src*="/icons/glass/"]:not(.debit-dark *) { f
   :root[data-ui-skin="debit"][data-sky] .skin-bar { border-color: transparent; transition: background-color 200ms var(--ease-out); }
   :root[data-ui-skin="debit"][data-sky="top"] .skin-bar { background: transparent !important; backdrop-filter: none; }
   :root[data-ui-skin="debit"][data-sky="under"] .skin-bar {
-    background: linear-gradient(rgb(8 34 72 / 0.5), rgb(8 34 72 / 0.38)), url(/landing/sky.webp) 50% 0 / cover no-repeat !important;
+    background: linear-gradient(rgb(8 34 72 / 0.5), rgb(8 34 72 / 0.38)), url(../../public/landing/sky.webp) 50% 0 / cover no-repeat !important;
   }
   :root[data-ui-skin="debit"][data-ui-dark="true"][data-sky="under"] .skin-bar {
-    background: linear-gradient(rgb(6 16 36 / 0.72), rgb(6 16 36 / 0.6)), url(/landing/sky.webp) 50% 0 / cover no-repeat #1d3f66 !important;
+    background: linear-gradient(rgb(6 16 36 / 0.72), rgb(6 16 36 / 0.6)), url(../../public/landing/sky.webp) 50% 0 / cover no-repeat #1d3f66 !important;
   }
   :root[data-ui-skin="debit"][data-sky] .skin-bar .solo-wm > svg { fill: #fff !important; filter: drop-shadow(0 1px 8px rgb(4 14 32 / 0.25)); }
 }
