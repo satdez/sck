@@ -7,11 +7,6 @@
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  Briefcase, ChartBar, ChatCircleDots, Coffee, Coins, Diamond, DeviceMobile, House, Images, LinkSimple, Lightning,
-  Lock, Package, PenNib, Phone, Rocket, ShoppingBag, Tray, User, Wallet, CalendarDots,
-} from "@phosphor-icons/react";
-import { Orb, type OrbGlyph, type OrbHue } from "../orb";
 import { useObjects } from "./skins";
 
 export type Obj =
@@ -123,34 +118,6 @@ const BLACK: Record<string, string> = { glass: "glass-black" };
 /** While a set is being generated, the set it borrows its missing objects from. */
 const BORROW: Record<string, string> = {};
 
-/**
- * "orb": no PNGs, the object is drawn in code as a Vivid glass orb (packages/vivid/orb.css) lit by the page's shared
- * light. Glyph and hue per meaning; hues follow Vivid's roles (lime money, pink social, violet rewards, cyan data).
- */
-const ORB: Record<string, [OrbGlyph, OrbHue]> = {
-  home: [House, "blue"],
-  inbox: [Tray, "blue"],
-  deals: [Briefcase, "violet"],
-  store: [ShoppingBag, "pink"],
-  payouts: [Wallet, "lime"],
-  profile: [User, "blue"],
-  "bio-page": [DeviceMobile, "lime"],
-  "dm-automation": [ChatCircleDots, "pink"],
-  "digital-product": [Package, "violet"],
-  "paid-call": [Phone, "lime"],
-  "priority-dm": [Lightning, "orange"],
-  tips: [Coffee, "sun"],
-  analytics: [ChartBar, "cyan"],
-  "media-kit": [Images, "violet"],
-  calendar: [CalendarDots, "orange"],
-  caption: [PenNib, "pink"],
-  pro: [Diamond, "violet"],
-  link: [LinkSimple, "cyan"],
-  coins: [Coins, "lime"],
-  escrow: [Lock, "violet"],
-  launch: [Rocket, "pink"],
-};
-
 /** the set itself has this object */
 export const objOwn = (name: Obj, set: string) => (PARTIAL[set] ? PARTIAL[set].has(MEANING[name]) : !LISTED_ONLY.has(MEANING[name]));
 /**
@@ -172,12 +139,6 @@ export function objSrc(name: Obj, set: string, ink?: "black") {
 
 export function Obj3D({ name, size = 32, metal, className = "" }: { name: Obj; size?: number; metal?: boolean; className?: string }) {
   const set = useObjects();
-  if (set === "orb") {
-    // meanings the orb set has no glyph for show the line icon (CSS), not a stray house
-    if (!ORB[MEANING[name]]) return <span data-obj-missing hidden />;
-    const [glyph, hue] = ORB[MEANING[name]];
-    return <Orb icon={glyph} hue={hue} size={size} className={`debit-obj pointer-events-none shrink-0 select-none ${className}`} />;
-  }
   // the set has no such object yet: mark the spot, and CSS shows the line icon beside it instead (globals.css)
   if (!objHas(name, set)) return <span data-obj-missing hidden />;
   const cls = `debit-obj pointer-events-none shrink-0 select-none ${metal ? "debit-metal" : ""} ${className}`;

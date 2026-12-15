@@ -36,7 +36,7 @@ export interface UiPrefs {
   frame: "device" | "minimal";
   device: "mobile" | "desktop";
   /** 3D objects in place of line icons: a generated set (public/icons/<set>). Debit always draws them */
-  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "butter" | "clay" | "studio" | "orb" | "neon";
+  objects: "flat" | "candy" | "spot" | "pop" | "brand3d" | "brandspot" | "glass" | "butter" | "clay" | "studio" | "neon";
   /** how Home lays out the kit, in any theme (solo/kit-tools.tsx); auto = the theme's own (Debit's home, Spring ranked, else list) */
   homeLayout: "auto" | "list" | "ranked" | "grid" | "icons";
   /** Home's Pro card (solo/pro-card.tsx); auto = the theme's own (Debit's teal card, the dark card elsewhere) */
@@ -169,7 +169,9 @@ export function normalizePrefs(raw: Partial<Record<string, unknown>> | null | un
   if (out.objIcons !== "on" && out.objIcons !== "off") out.objIcons = DEFAULT_PREFS.objIcons;
   // Gilt was retired (it looked the same as Glass, which it borrowed most objects from)
   if (out.objects === "gilt") out.objects = "glass";
-  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "butter", "clay", "studio", "orb", "neon"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
+  // Gloss orbs were retired: neon glass took their place
+  if ((out.objects as string) === "orb") out.objects = "neon";
+  if (!["flat", "candy", "spot", "pop", "brand3d", "brandspot", "glass", "butter", "clay", "studio", "neon"].includes(out.objects as string)) out.objects = DEFAULT_PREFS.objects;
   if (!["auto", "list", "ranked", "grid", "icons"].includes(out.homeLayout as string)) out.homeLayout = DEFAULT_PREFS.homeLayout;
   if (!["auto", "night", "block", "ticket", "strip", "quiet"].includes(out.proCard as string)) out.proCard = DEFAULT_PREFS.proCard;
   if (!["edge", "pill", "mono", "solo"].includes(out.debitButton as string)) out.debitButton = DEFAULT_PREFS.debitButton;
