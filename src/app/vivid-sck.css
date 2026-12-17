@@ -118,12 +118,25 @@ html[data-theme="vivid"][data-mode="light"] body:has(.sck-stage) .ed-top :is(but
    butter, tangerine, lavender) cover the stage like the original halftone, with dark copy. drive and vinyl are
    portrait, shown full width with their light behind the keychain; sky is scaled and slid left under a navy shade;
    all three keep white copy. Prompts: docs/gemini-asset-prompts.md 14. */
-.sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-lavender.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-halftone.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="peach"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-peach.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="mint"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-mint.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="butter"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-butter.webp) center 40% / cover no-repeat; }
-html[data-sck-banner="tangerine"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-tangerine.webp) center 40% / cover no-repeat; }
+/* the six square gradients are drawn in code (exact colours sampled from the Gemini images, ~3 KB in all instead of
+   ~1 MB of images, and no corner mark). The hero's own film grain sits on top. ::before is the image, as a square
+   cropped like background: cover at 40% (top .4 of the height, minus .4 of its own); ::after is its texture. */
+.sck-stage:has(.sck-keychain) .stage-bg-glow { background: none; overflow: hidden; }
+.sck-stage:has(.sck-keychain) .stage-bg-glow::before, .sck-stage:has(.sck-keychain) .stage-bg-glow::after { content: ""; position: absolute; left: 0; top: 40%; width: 100%; aspect-ratio: 1; translate: 0 -40%; }
+.sck-stage:has(.sck-keychain) .stage-bg-glow::before { background: var(--bn); }
+.sck-stage:has(.sck-keychain) .stage-bg-glow::after { background: var(--bn-tex, none); -webkit-mask: var(--bn-mask, none); mask: var(--bn-mask, none); }
+html[data-sck-banner="butter"] .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn: linear-gradient(180deg, #feeeb9 0%, #fdeeb9 5%, #feeeb9 10%, #fdeeb9 15%, #feeeb9 20%, #fdeeb9 25%, #fdeeb8 30%, #fbe8b4 35%, #f8deae 40%, #f5c99e 45%, #f5b28e 50%, #f6a382 55%, #f99c7e 60%, #f8907c 65%, #f27c7d 70%, #ef647e 75%, #ed547e 80%, #ef4880 85%, #f13f82 90%, #f33c84 95%, #f23b83 100%); }
+html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn: linear-gradient(180deg, #fbe0a2 0%, #fae0a2 5%, #fae0a2 10%, #fbe1a3 15%, #fae0a4 20%, #f9dea4 25%, #f8daa4 30%, #f8d5a6 35%, #f6c9a5 40%, #f3c2ab 45%, #d3bbb6 50%, #b0b9c6 55%, #74b2d1 60%, #43b0e0 65%, #2dabe2 70%, #1aa5e6 75%, #14a4e7 80%, #11a2e7 85%, #11a1e8 90%, #11a1e7 95%, #13a1e5 100%); }
+.sck-stage:has(.sck-keychain) .stage-bg-glow { --bn: linear-gradient(180deg, #eae6fc 0%, #eae6fc 30%, #e8e4fa 35%, #dcdcfc 40%, #cacefb 45%, #b4bdf9 50%, #a5b2f8 55%, #97adf2 60%, #77a8e3 65%, #4fa1c9 70%, #2c9cb2 75%, #1a9aa8 80%, #1798a5 85%, #1798a5 90%, #1797a5 95%, #1797a5 100%); }
+html[data-sck-banner="mint"] .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn: linear-gradient(180deg, #e2efe4 0%, #e1efe4 5%, #e1efe3 10%, #e2f0e4 15%, #e2f0e4 20%, #e1f0e4 25%, #dceee2 30%, #d4ecdf 35%, #c4e8dc 40%, #a9e2d5 45%, #92dccf 50%, #83d6cd 55%, #78cbcd 60%, #6ab8cd 65%, #5699cd 70%, #4379cf 75%, #335ecf 80%, #2a4ecf 85%, #2746cf 90%, #2644d0 95%, #2847d1 100%); }
+html[data-sck-banner="peach"] .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn: linear-gradient(180deg, #fde4ca 0%, #fde4c9 5%, #fde4c9 15%, #fde4ca 20%, #fde4ca 35%, #fce1c9 40%, #fbd9c5 45%, #faccc3 50%, #f8bcbd 55%, #f5b0ba 60%, #efa8bb 65%, #dc9eca 70%, #c794dc 75%, #b08beb 80%, #a386f4 85%, #a285f5 90%, #a284f5 95%, #9f81f5 100%); }
+html[data-sck-banner="tangerine"] .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn: linear-gradient(180deg, #f2ead9 0%, #f1e9d8 5%, #f2e9d9 10%, #f1ead9 15%, #f1e9d9 20%, #f1e9d8 25%, #f1e9d7 30%, #f2e4cf 35%, #f4dbbf 40%, #f4cea8 45%, #f3bc8b 50%, #f2ad75 55%, #f2a66a 60%, #f19b60 65%, #f1864f 70%, #f06b39 75%, #ef5829 80%, #ef4f21 85%, #f04d1f 90%, #ef4d1f 95%, #ef5224 100%); }
+/* halftone: a fine dot screen only where the two colours meet */
+html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn-tex: radial-gradient(circle, rgb(17 161 231 / .55) 0 .6px, transparent .9px) 0 0 / 2.5px 2.5px; --bn-mask: linear-gradient(transparent 36%, #000 48%, #000 56%, transparent 68%); }
+/* lavender: fine vertical threads in the teal */
+.sck-stage:has(.sck-keychain) .stage-bg-glow { --bn-tex: repeating-linear-gradient(90deg, rgb(255 255 255 / .09) 0 .75px, transparent .75px 1.6px); --bn-mask: linear-gradient(transparent 45%, #000 78%); }
+html[data-sck-banner]:not([data-sck-banner="lavender"]):not([data-sck-banner="halftone"]) .sck-stage:has(.sck-keychain) .stage-bg-glow { --bn-tex: none; }
+html[data-sck-banner="halftone"] .sck-stage:has(.sck-keychain) .stage-bg-glow::after { -webkit-mask: var(--bn-mask); mask: var(--bn-mask); }
 html[data-sck-banner="drive"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-night-drive.webp) center 44% / 100% auto no-repeat #070708; }
 html[data-sck-banner="vinyl"] .sck-stage:has(.sck-keychain) .stage-bg-glow { background: url(../../public/hero/sck-banner-vinyl.webp) center 42% / 100% auto no-repeat #070708; }
 html[data-sck-banner="sky"] .sck-stage:has(.sck-keychain) .stage-bg-glow {
@@ -152,3 +165,14 @@ html[data-theme="vivid"] .hdr-avatar img.creator-mark { box-shadow: 0 0 0 2px #f
   border-radius: 10px 10px 0 0; background: linear-gradient(color-mix(in srgb, var(--ft-hue) 10%, transparent), color-mix(in srgb, var(--ft-hue) 4%, transparent) 45%, transparent); }
 [data-mode="light"] .sck-ft .sck-ft-panel::after { background: linear-gradient(color-mix(in srgb, var(--ft-hue) 6.5%, transparent), color-mix(in srgb, var(--ft-hue) 2.5%, transparent) 45%, transparent); }
 .sck-ft .ft-tab:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+html:is([data-sck-banner="drive"],[data-sck-banner="vinyl"],[data-sck-banner="sky"]) .sck-stage:has(.sck-keychain) .stage-bg-glow::before, html:is([data-sck-banner="drive"],[data-sck-banner="vinyl"],[data-sck-banner="sky"]) .sck-stage:has(.sck-keychain) .stage-bg-glow::after { content: none; }
+
+/* the right-click menu (laptop) */
+.bn-menu { position: fixed; z-index: 9999; min-width: 196px; padding: 6px; border-radius: 16px; background: rgb(24 24 27 / .96); color: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 18px 40px -12px rgb(0 0 0 / .6); font: 500 14px/1.2 var(--font-sans, system-ui); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.bn-menu p { margin: 0; padding: 8px 10px 6px; font-size: 12px; color: rgb(255 255 255 / .55); }
+.bn-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left; }
+.bn-menu button:hover, .bn-menu button:focus-visible { background: rgb(255 255 255 / .1); outline: none; }
+.bn-menu b { margin-left: auto; font-weight: 600; }
+
